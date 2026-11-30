@@ -42,10 +42,10 @@ export const services: Service[] = [
 
     shortTitle: "Emergency Plumbing",
 
-    seoTitle: "Emergency Plumber & 24-Hour Help in Houston, TX",
+    seoTitle: "24/7 Emergency Plumbing Services Houston, TX | Call Now",
 
     metaDescription:
-      "Need emergency plumbing services in Houston, TX? Reach independent local plumbers for burst pipes, active leaks & sewer backups. Call (877) 587-3986.",
+      "Need 24/7 emergency plumbing in Houston & surrounding areas? Fast local response & same-day service from licensed technicians. Call (877) 587-3986 now.",
 
     keywords: [
       "emergency plumbing houston tx",
@@ -252,10 +252,10 @@ export const services: Service[] = [
 
     shortTitle: "Sewer Line Repair",
 
-    seoTitle: "Emergency Sewer Line Repair in Houston, TX",
+    seoTitle: "24/7 Sewer Line Repair Houston, TX | Fast Local Dispatch",
 
     metaDescription:
-      "Main sewer stoppage or backup in Houston or Cypress, TX? Get camera checks, hydro-jetting & sewer line repair referrals. Call (877) 587-3986.",
+      "Main sewer backup or broken line in Houston, TX? Fast local response & same-day service from licensed local technicians. Call (877) 587-3986 right now.",
 
     keywords: [
       "sewer line repair houston tx",
@@ -449,5 +449,292 @@ export const services: Service[] = [
     image: "/images/services/residential-plumbing.webp",
 
     icon: Home,
+  },
+
+  {
+    slug: "expansion-tank-repair",
+
+    title: "Expansion Tank Repair & Replacement",
+
+    shortTitle: "Expansion Tank Repair",
+
+    seoTitle: "Expansion Tank Repair Houston TX | Same-Day Service",
+
+    metaDescription:
+      "Leaking or waterlogged thermal expansion tank in Houston, TX? Call (877) 587-3986 now for same-day service & 24/7 emergency dispatch by local pros.",
+
+    keywords: [
+      "expansion tank repair houston",
+      "water heater expansion tank replacement houston",
+      "thermal expansion tank houston tx",
+      "waterlogged expansion tank houston",
+      "attic water heater expansion tank",
+    ],
+
+    heroTitle: "Water Heater Expansion Tank Repair in Houston, TX",
+
+    heroDescription:
+      "Connect with licensed local technicians in Houston & surrounding areas for thermal expansion tank testing, pressure calibration, and code-compliant replacement.",
+
+    description:
+      "Closed-loop municipal water systems across Greater Houston rely on properly pressurized thermal expansion tanks to protect water heaters, T&P relief valves, and supply piping from pressure spikes. PipeResque connects you with licensed local plumbers for same-day expansion tank replacement.",
+
+    benefits: [
+      "Bladder Pressure Testing & Calibration",
+      "Code-Compliant Thermal Expansion Replacement",
+      "T&P Relief Valve & PRV Diagnostics",
+      "Attic & Garage Water Heater Protection",
+      "Independent Licensed Local Technicians",
+    ],
+
+    image: "/images/services/water-heater-repair.webp",
+
+    icon: Flame,
+  },
+
+  {
+    slug: "slab-leak-repair",
+
+    title: "Slab Leak Repair Services",
+
+    shortTitle: "Slab Leak Repair",
+
+    seoTitle: "Slab Leak Repair Houston TX | Fast Local Response",
+
+    metaDescription:
+      "Warm floor spot or high water bill from a slab leak in Houston? Call (877) 587-3986 now for same-day service & 24/7 emergency dispatch by local pros.",
+
+    keywords: [
+      "slab leak repair houston tx",
+      "under slab water leak houston",
+      "slab leak reroute houston",
+      "concrete slab pipe leak houston",
+      "foundation water leak repair houston",
+    ],
+
+    heroTitle: "Slab Leak Repair & Rerouting in Houston, TX",
+
+    heroDescription:
+      "Connect with licensed local Houston specialists for acoustic slab leak locating, copper line rerouting, and foundation-safe pipe repair across Greater Houston.",
+
+    description:
+      "Expansive Beaumont clay soil shifts Houston concrete slab foundations seasonally, stressing under-slab hot and cold copper supply lines. PipeResque connects homeowners with licensed local technicians for non-invasive pinpointing, spot repairs, and overhead PEX reroutes.",
+
+    benefits: [
+      "Electronic Acoustic & Thermal Pinpointing",
+      "Overhead PEX Rerouting Options",
+      "Targeted Under-Slab Tunneling & Spot Fixes",
+      "Hydrostatic Line Isolation Testing",
+      "Independent Licensed Local Technicians",
+    ],
+
+    image: "/images/services/leak-detection.webp",
+
+    icon: Pipette,
+  },
+
+  {
+    slug: "hydro-jetting",
+
+    title: "Hydro-Jetting Drain & Sewer Clearing",
+
+    shortTitle: "Hydro-Jetting",
+
+    seoTitle: "Hydro-Jetting Houston TX | Same-Day Drain Clearing",
+
+    metaDescription:
+      "Recurring grease clogs or tree roots in Houston sewer lines? Call (877) 587-3986 now for same-day service & fast local response by licensed pros.",
+
+    keywords: [
+      "hydro jetting houston tx",
+      "sewer hydro jetting houston",
+      "high pressure drain cleaning houston",
+      "root clearing sewer line houston",
+      "grease clog hydro jetting houston",
+    ],
+
+    heroTitle: "High-Pressure Hydro-Jetting in Houston, TX",
+
+    heroDescription:
+      "Connect with licensed local Houston plumbers equipped with 3,000–4,000 PSI hydro-jetters and video camera verification to clear heavy grease, scale, and roots.",
+
+    description:
+      "When cable snaking only punches a temporary hole through heavy kitchen grease or invasive tree roots, high-pressure hydro-jetting scours the full interior diameter of residential and commercial sewer laterals across Houston & surrounding areas.",
+
+    benefits: [
+      "Full-Diameter Pipe Scouring (3,000–4,000 PSI)",
+      "Pre- and Post-Jetting Camera Checks",
+      "Tree Root & Hardened Grease Removal",
+      "Safe for Structurally Sound PVC & Cast Iron",
+      "Independent Licensed Local Technicians",
+    ],
+
+    image: "/images/services/drain-cleaning.webp",
+
+    icon: Droplets,
+  },
+
+  {
+    slug: "trenchless-sewer-repair",
+
+    title: "Trenchless Sewer Repair & CIPP Relining",
+
+    shortTitle: "Trenchless Sewer Repair",
+
+    seoTitle: "Trenchless Sewer Repair Houston | Same-Day Dispatch",
+
+    metaDescription:
+      "Need cracked sewer pipe repair in Houston without yard excavation? Call (877) 587-3986 now for fast local response & CIPP relining by local technicians.",
+
+    keywords: [
+      "trenchless sewer repair houston",
+      "cipp pipe lining houston tx",
+      "no dig sewer line replacement houston",
+      "pipe bursting houston tx",
+      "sewer pipe relining houston",
+    ],
+
+    heroTitle: "Trenchless Sewer Line Repair in Houston, TX",
+
+    heroDescription:
+      "Connect with licensed local Houston sewer contractors for cured-in-place pipe (CIPP) relining and pipe bursting that minimize disruption to lawns and driveways.",
+
+    description:
+      "Trenchless sewer rehabilitation restores cracked, root-intruded, or corroded underground sewer pipes through minimal access points—helping protect mature landscaping, patios, and driveways across Houston & surrounding areas.",
+
+    benefits: [
+      "Cured-in-Place Pipe (CIPP) Structural Lining",
+      "Minimal Yard & Driveway Disruption",
+      "HD Video Camera Pre-Qualification",
+      "Pipe Bursting for Collapsed Laterals",
+      "Independent Licensed Local Technicians",
+    ],
+
+    image: "/images/services/sewer-line-repair.webp",
+
+    icon: ShowerHead,
+  },
+
+  {
+    slug: "sewer-camera-inspection",
+
+    title: "Sewer Camera Inspection Services",
+
+    shortTitle: "Sewer Camera Inspection",
+
+    seoTitle: "Sewer Camera Inspection Houston TX | Same-Day Help",
+
+    metaDescription:
+      "Recurring sewer backups or buying an older home in Houston? Call (877) 587-3986 now for same-day service & HD sewer camera diagnostics by local pros.",
+
+    keywords: [
+      "sewer camera inspection houston tx",
+      "video sewer scope houston",
+      "main sewer line inspection houston",
+      "cast iron sewer scope houston",
+      "sewer line locator houston tx",
+    ],
+
+    heroTitle: "HD Sewer Camera Inspection in Houston, TX",
+
+    heroDescription:
+      "Connect with licensed local Houston plumbers for waterproof fiber-optic sewer video inspections that pinpoint cracks, pipe bellies, offsets, and tree roots.",
+
+    description:
+      "Before authorizing excavation or repeated drain snaking, a fiber-optic sewer camera inspection reveals the exact condition, depth, and fault location inside underground main sewer lines across Houston & surrounding areas.",
+
+    benefits: [
+      "Real-Time HD Fiber-Optic Pipe Diagnostics",
+      "Pinpoint Depth & Sonde Pipe Locating",
+      "Root, Crack & Pipe-Belly Identification",
+      "Pre-Purchase Older Home Sewer Scopes",
+      "Independent Licensed Local Technicians",
+    ],
+
+    image: "/images/services/sewer-line-repair.webp",
+
+    icon: ShowerHead,
+  },
+
+  {
+    slug: "gas-line-repair",
+
+    title: "Gas Line Repair & Pressure Testing",
+
+    shortTitle: "Gas Line Repair",
+
+    seoTitle: "Gas Line Repair Houston TX | Licensed Local Pros",
+
+    metaDescription:
+      "Need gas line leak testing, repair, or City of Houston permit help? Call (877) 587-3986 now for fast local response from licensed local technicians.",
+
+    keywords: [
+      "gas line repair houston tx",
+      "gas leak detection houston tx",
+      "gas line pressure test houston permit",
+      "natural gas plumber houston",
+      "red tag gas line repair houston",
+    ],
+
+    heroTitle: "Gas Line Leak Testing & Repair in Houston, TX",
+
+    heroDescription:
+      "Connect with licensed local Houston plumbers for natural gas pressure testing, CenterPoint red-tag restoration, underground gas line repair, and municipal permitting.",
+
+    description:
+      "If you smell gas, evacuate immediately and call your gas utility. Once your line is isolated or red-tagged, PipeResque connects Houston homeowners with licensed local technicians for pressure testing, leak repair, and city permit inspection support.",
+
+    benefits: [
+      "Static Pressure & Isolation Leak Testing",
+      "CenterPoint Red-Tag Clearance Repairs",
+      "City of Houston Permit Coordination",
+      "Underground & Appliance Gas Line Repair",
+      "Independent Licensed Local Technicians",
+    ],
+
+    image: "/images/services/pipe-repair.webp",
+
+    icon: Wrench,
+  },
+
+  {
+    slug: "polybutylene-pipe-replacement",
+
+    title: "Polybutylene Pipe Replacement & Repiping",
+
+    shortTitle: "Polybutylene Pipe Replacement",
+
+    seoTitle: "Polybutylene Pipe Replacement Houston, TX | Local Pros",
+
+    metaDescription:
+      "Gray polybutylene water pipes leaking in Houston, TX? Upgrade to PEX or copper with licensed local technicians in Houston & nearby. Call (877) 587-3986.",
+
+    keywords: [
+      "polybutylene pipe replacement houston",
+      "polybutylene repipe houston tx",
+      "gray water pipe replacement houston",
+      "pex repipe houston tx",
+      "whole home repiping houston",
+    ],
+
+    heroTitle: "Polybutylene Pipe Replacement in Houston, TX",
+
+    heroDescription:
+      "Connect with licensed local Houston plumbers to replace aging 1978–1995 gray polybutylene water lines with durable Type A PEX or Type L copper piping.",
+
+    description:
+      "Gray polybutylene supply lines installed in Houston homes between the late 1970s and mid-1990s become brittle from chlorinated municipal water and can burst without warning. PipeResque connects homeowners with licensed local technicians for whole-home PEX or copper repiping and pressure-tested code upgrades.",
+
+    benefits: [
+      "Whole-Home PEX-A & Copper Repiping",
+      "Chlorine-Degraded Pipe Replacement",
+      "New Quarter-Turn Isolation & Shutoff Valves",
+      "Pressure-Tested Attic & Wall Supply Lines",
+      "Independent Licensed Local Technicians",
+    ],
+
+    image: "/images/services/pipe-repair.webp",
+
+    icon: Wrench,
   },
 ];

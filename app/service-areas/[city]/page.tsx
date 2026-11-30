@@ -7,6 +7,7 @@ import { locationContent, locations } from "@/lib/data/locations";
 import { services } from "@/lib/data/services";
 import { siteConfig } from "@/lib/config/site";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
+import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
@@ -75,13 +76,13 @@ export async function generateMetadata({
   const pageTitle =
     seoOverride?.title ||
     (isCypress
-      ? "Plumber in Cypress, TX | Sewer & Emergency Help"
-      : `Plumber & Plumbing Help in ${city.name}, TX`);
+      ? "24/7 Emergency Plumber Cypress, TX | Fast Local Dispatch"
+      : `24/7 Plumber & Plumbing Help in ${city.name}, TX`);
   const pageDescription =
     seoOverride?.description ||
     (isCypress
-      ? "Need a plumber in Cypress, TX (77410, 77429, 77433)? Call (877) 587-3986 for sewer stoppages, emergency leaks, drain cleaning & water heater referrals."
-      : `Need a plumber in ${city.name}, TX (${city.county})? Call (877) 587-3986 to connect with independent local plumbers for leaks, sewer backups, drains & water heaters.`);
+      ? "Need an emergency plumber in Cypress, TX (77410, 77429, 77433)? Fast local response & same-day service from licensed technicians. Call (877) 587-3986."
+      : `Need a plumber in ${city.name}, TX (${city.county})? Fast local response & same-day service from licensed local technicians. Call (877) 587-3986 now.`);
 
   return {
     title: pageTitle,
@@ -139,12 +140,13 @@ export default async function CityPage({ params }: PageProps) {
   const zipText = city.zipCodes.join(", ");
 
   const isCypress = city.slug === "cypress";
-  const faqs = [
+  const pagePath = `/service-areas/${city.slug}`;
+  const baseFaqs = [
     ...(isCypress
       ? [
           {
             question: "What should I do first for a sewer stoppage in Cypress, TX?",
-            answer: `If multiple drains are backing up or water rises into a downstairs tub or shower in Cypress, stop running washers, dishwashers, and toilets immediately and avoid pouring chemical drain cleaners into standing water. Call ${siteConfig.phoneDisplay} or submit the estimate form below to connect with an independent Cypress plumber who can inspect your backyard cleanout, run a sewer camera, and clear or repair the main line.`,
+            answer: `If multiple drains are backing up or water rises into a downstairs tub or shower in Cypress, stop running washers, dishwashers, and toilets immediately and avoid pouring chemical drain cleaners into standing water. Call ${siteConfig.phoneDisplay} or submit the service request form below to connect with an independent Cypress plumber who can inspect your backyard cleanout, run a sewer camera, and clear or repair the main line.`,
           },
           {
             question: "Why do sewer backups and high water pressure happen frequently in Cypress neighborhoods?",
@@ -153,7 +155,7 @@ export default async function CityPage({ params }: PageProps) {
         ]
       : []),
     {
-      question: `How can I request plumbing help or a free estimate in ${city.name}, TX?`,
+      question: `How can I request plumbing help or same-day service in ${city.name}, TX?`,
       answer: `Call PipeResque at ${siteConfig.phoneDisplay} or submit the callback request form on this page to connect with independent plumbing contractors serving ${city.name} (${zipText}). Provider availability, scheduling, and pricing are determined directly by the servicing contractor.`,
     },
     {
@@ -165,6 +167,7 @@ export default async function CityPage({ params }: PageProps) {
       answer: `No. PipeResque is a plumbing referral platform. All diagnostic evaluations, estimates, workmanship, and warranties are provided solely by independent third-party contractors.`,
     },
   ];
+  const faqs = mergeCompliantFaqs(baseFaqs, pagePath);
 
   return (
     <>
@@ -180,7 +183,7 @@ export default async function CityPage({ params }: PageProps) {
           },
         ]}
       />
-      <FAQSchema faqs={faqs} />
+      <FAQSchema faqs={faqs} pagePath={pagePath} />
 
       <main className="min-h-screen">
         {/* Hero Section */}
@@ -287,7 +290,7 @@ export default async function CityPage({ params }: PageProps) {
                     href="/contact"
                     className="rounded-lg border border-amber-300 bg-white px-4 py-2 text-blue-800 hover:bg-blue-50 transition"
                   >
-                    Request a Free Estimate →
+                    Request Same-Day Service →
                   </Link>
                 </div>
               </div>

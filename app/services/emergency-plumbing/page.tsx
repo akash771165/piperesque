@@ -6,16 +6,16 @@ import { Phone, AlertTriangle, Clock, Users, Wrench } from "lucide-react";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import CTA from "@/components/sections/cta";
+import FAQSection, { type FAQItem } from "@/components/sections/faq-section";
 import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
-import FAQSchema from "@/components/seo/faq-schema";
 import JsonLd from "@/components/seo/json-ld";
 import LeadSmartEmbedSection from "@/components/contact/leadsmart-embed-section";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
 
 const DEFAULT_EMERGENCY_TITLE =
-  "Emergency Plumber & 24-Hour Help in Houston, TX";
+  "24/7 Emergency Plumbing Services Houston, TX | Call Now";
 const DEFAULT_EMERGENCY_DESCRIPTION =
-  "Need emergency plumbing services in Houston, TX? Follow shutoff steps & call (877) 587-3986 to reach independent local plumbers or get a free estimate.";
+  "Need 24/7 emergency plumbing in Houston & surrounding areas? Fast local response & same-day service from licensed technicians. Call (877) 587-3986 now.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const override = getPageSeoOverride("/services/emergency-plumbing");
@@ -83,6 +83,55 @@ const emergencyServiceSchema = {
   },
 };
 
+const EMERGENCY_PLUMBING_FAQS: FAQItem[] = [
+  {
+    question: "What qualifies as a plumbing emergency?",
+    answer:
+      "A plumbing emergency includes an active burst pipe, major water leak, raw sewage backup, overflowing toilet or tub drain, leaking attic or gas water heater, or any plumbing failure threatening immediate water damage or loss of essential water service.",
+  },
+  {
+    question:
+      "Can I reach a 24-hour or after-hours emergency plumber in Houston or Cypress, TX?",
+    answer:
+      "You can call the PipeResque referral line at (877) 587-3986 or submit a callback request on this page anytime to seek connection with independent local plumbers serving Houston and Cypress. Independent third-party providers determine their own after-hours availability, response times, pricing, and service terms.",
+  },
+  {
+    question: "How quickly can a plumbing professional respond?",
+    answer:
+      "Response times vary by provider, location, time of day, and current demand. The independent plumbing provider handling the request determines availability and scheduling.",
+  },
+  {
+    question: "Does emergency plumbing cost more?",
+    answer:
+      "Emergency plumbing pricing varies by provider and may depend on the type of problem, time of service, labor, materials, equipment, accessibility, and whether repair or replacement is required. Ask the provider about applicable service or diagnostic fees before authorizing work.",
+  },
+  {
+    question: "How do I request emergency plumbing assistance or same-day service?",
+    answer:
+      "Call our referral line directly at (877) 587-3986 or submit the request form on this page to seek connection with independent plumbing professionals serving Greater Houston and Cypress, subject to provider availability.",
+  },
+  {
+    question: "Are plumbing providers licensed?",
+    answer:
+      "Licensing, insurance, qualifications, warranties, and service terms are determined by the independent plumbing provider. Homeowners should confirm applicable credentials and terms directly with the provider before authorizing work.",
+  },
+  {
+    question: "What should I do if a pipe bursts?",
+    answer:
+      "If it is safe to do so, stop or limit the water supply using the appropriate shutoff valve and move belongings away from active water. Avoid electrical hazards and seek professional plumbing assistance for the damaged pipe.",
+  },
+  {
+    question: "What should I do if I smell gas?",
+    answer:
+      "Do not attempt to locate or repair a suspected gas leak. Leave the area and contact the appropriate emergency service or gas utility provider according to local safety guidance.",
+  },
+  {
+    question: "Does PipeResque perform the plumbing work?",
+    answer:
+      "No. PipeResque does not employ or directly perform plumbing services. PipeResque helps homeowners connect with independent plumbing professionals who determine availability, pricing, qualifications, warranties, and workmanship.",
+  },
+];
+
 export default function EmergencyPlumbingPage() {
   return (
     <main className="overflow-x-hidden bg-white">
@@ -104,41 +153,6 @@ export default function EmergencyPlumbingPage() {
       />
 
       <JsonLd schema={emergencyServiceSchema} />
-
-      <FAQSchema
-        faqs={[
-          {
-            question: "What qualifies as a plumbing emergency?",
-            answer:
-              "A plumbing emergency includes an active burst pipe, major water leak, raw sewage backup, overflowing toilet or tub drain, leaking attic or gas water heater, or any plumbing failure threatening immediate water damage or loss of essential water service.",
-          },
-          {
-            question: "Can I reach a 24-hour or after-hours emergency plumber in Houston or Cypress, TX?",
-            answer:
-              "You can call the PipeResque referral line at (877) 587-3986 or submit an estimate request on this page anytime to seek connection with independent local plumbers serving Houston and Cypress. Independent third-party providers determine their own after-hours availability, response times, pricing, and service terms. PipeResque does not employ plumbers, perform physical repairs, or guarantee technician dispatch.",
-          },
-          {
-            question: "How quickly can a plumbing professional respond?",
-            answer:
-              "Response times vary by provider, location, time of day, and current demand. The independent plumbing provider handling the request determines availability and scheduling.",
-          },
-          {
-            question: "Does emergency plumbing cost more?",
-            answer:
-              "Emergency plumbing pricing varies by provider and may depend on the type of problem, time of service, labor, materials, equipment, accessibility, and whether repair or replacement is required. Ask the provider about applicable service or diagnostic fees before authorizing work.",
-          },
-          {
-            question: "How do I request emergency plumbing assistance or a free estimate?",
-            answer:
-              "Call our referral line directly at (877) 587-3986 or submit the estimate form on this page to seek connection with independent plumbing professionals serving Greater Houston and Cypress, subject to provider availability.",
-          },
-          {
-            question: "Are plumbing providers licensed?",
-            answer:
-              "Licensing, insurance, qualifications, warranties, and service terms are determined by the independent plumbing provider. Homeowners should confirm applicable credentials and terms directly with the provider before authorizing work.",
-          },
-        ]}
-      />
 
       <Navbar />
 
@@ -173,7 +187,7 @@ export default function EmergencyPlumbingPage() {
               Dealing with a burst pipe, active water leak, main sewer backup,
               or leaking gas water heater right now? Shut off your nearest
               fixture or main water valve first, then call (877) 587-3986 or
-              request a free estimate below to connect with independent local
+              request same-day service below to connect with independent local
               plumbers serving Houston and Cypress, TX.
             </p>
 
@@ -1049,7 +1063,7 @@ export default function EmergencyPlumbingPage() {
                     href="/contact"
                     className="block text-blue-700 font-semibold hover:underline"
                   >
-                    Request a Free Plumbing Estimate
+                    Request Same-Day Plumbing Service
                   </Link>
                 </div>
               </div>
@@ -1184,161 +1198,18 @@ export default function EmergencyPlumbingPage() {
 
             </div>
           </div>
-
-          {/* FAQ */}
-          <div>
-            <h2 className="text-3xl md:text-4xl font-black mb-8">
-              Emergency Plumbing FAQs
-            </h2>
-
-            <div className="space-y-5">
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  What qualifies as a plumbing emergency?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  A plumbing emergency may include an active burst pipe,
-                  major water leak, sewer backup, overflowing fixture,
-                  significant loss of water service, or another problem that
-                  could cause property damage or require prompt professional
-                  attention.
-                </p>
-              </details>
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  Can I reach a 24-hour or after-hours emergency plumber in Houston or Cypress, TX?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  You can call the PipeResque referral line at (877) 587-3986 or submit an estimate request on this page anytime to seek connection with independent local plumbers serving Houston and Cypress. Independent third-party providers determine their own after-hours availability, response times, pricing, and service terms. PipeResque does not employ plumbers, perform physical repairs, or guarantee technician dispatch.
-                </p>
-              </details>
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  How quickly can a plumbing professional respond?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  Response times vary by provider, location, time of day,
-                  current demand, and the type of plumbing problem. The
-                  independent plumbing provider handling the request
-                  determines availability and scheduling.
-                </p>
-              </details>
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  Does emergency plumbing cost more?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  Emergency plumbing pricing varies by provider and may depend
-                  on the type of problem, time of service, labor, materials,
-                  equipment, accessibility, and whether repair or replacement
-                  is required. Ask the provider about applicable service or
-                  diagnostic fees before authorizing work.
-                </p>
-              </details>
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  How do I request emergency plumbing assistance?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  Call our referral line directly at (877) 587-3986 or submit a callback request on this page to seek connection with independent plumbing professionals serving Greater Houston, subject to provider availability.
-                </p>
-              </details>
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  Are plumbing providers licensed?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  Licensing, insurance, qualifications, warranties, and
-                  service terms are determined by the independent plumbing
-                  provider. Homeowners should confirm applicable credentials
-                  and terms directly with the provider before authorizing
-                  work.
-                </p>
-              </details>
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  What should I do if a pipe bursts?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  If it is safe to do so, stop or limit the water supply using
-                  the appropriate shutoff valve and move belongings away from
-                  active water. Avoid electrical hazards and seek professional
-                  plumbing assistance for the damaged pipe.
-                </p>
-              </details>
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  What should I do if I smell gas?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  Do not attempt to locate or repair a suspected gas leak.
-                  Leave the area and contact the appropriate emergency service
-                  or gas utility provider according to local safety guidance.
-                </p>
-              </details>
-
-              <details className="group rounded-xl bg-white border border-slate-200 p-6">
-                <summary className="cursor-pointer list-none font-bold text-lg pr-8 relative">
-                  Does Piperesque perform the plumbing work?
-                  <span className="absolute right-0 top-0 text-blue-600">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 text-slate-600 leading-7">
-                  No. Piperesque does not employ or directly perform plumbing
-                  services. Piperesque helps homeowners connect with
-                  independent plumbing professionals. Service availability,
-                  pricing, qualifications, warranties, and workmanship are
-                  determined by the provider handling the request.
-                </p>
-              </details>
-
-            </div>
-          </div>
-
         </div>
       </section>
+
+      <FAQSection
+        faqs={EMERGENCY_PLUMBING_FAQS}
+        pagePath="/services/emergency-plumbing"
+        title="Emergency Plumbing FAQs"
+        subtitle="Answers to common questions about urgent plumbing repairs, response times, and independent local technicians serving Houston, TX."
+        schemaUrl="https://www.piperesque.com/services/emergency-plumbing"
+        phoneEvent="phone_click_service"
+        background="white"
+      />
 
       {/* Plumbing Estimate Embed */}
       <section className="py-16 bg-white border-t border-slate-200">

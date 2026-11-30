@@ -5,10 +5,39 @@ import Link from "next/link";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import CTA from "@/components/sections/cta";
+import FAQSection, { type FAQItem } from "@/components/sections/faq-section";
 import ServiceListingSection from "@/components/sections/service-listing";
 
 import { Phone, ArrowRight, ShieldCheck, Clock3 } from "lucide-react";
 import { services } from "@/lib/data/services";
+
+const SERVICES_HUB_FAQS: FAQItem[] = [
+  {
+    question: "Which plumbing services are available across Houston and surrounding areas?",
+    answer:
+      "PipeResque connects property owners across Greater Houston with independent licensed local technicians for 24/7 emergency plumbing, sewer line repair, hydro-jetting, drain cleaning, slab leak detection, water heater repair, expansion tank repair, and pipe replacement.",
+  },
+  {
+    question: "How quickly can I connect with a licensed local plumber for urgent repairs?",
+    answer:
+      "Call (877) 587-3986 anytime for 24/7 emergency dispatch routing to independent plumbing professionals serving Houston, Katy, Cypress, Sugar Land, Spring, Pearland, and nearby communities. Same-day arrival windows depend on live contractor availability.",
+  },
+  {
+    question: "How is pricing determined for plumbing repairs in Houston, TX?",
+    answer:
+      "Pricing is set directly by the independent plumbing contractor after inspecting the issue and depends on problem severity, pipe accessibility, parts, diagnostic equipment, and local code requirements.",
+  },
+  {
+    question: "What should I do before a plumber arrives for an active water leak or sewer backup?",
+    answer:
+      "Shut off the nearest fixture supply valve or main water shutoff valve if safe to reach, pause appliances during a sewer backup, avoid caustic chemical drain cleaners, and call (877) 587-3986 for fast local response.",
+  },
+  {
+    question: "Does PipeResque perform plumbing repairs directly?",
+    answer:
+      "No. PipeResque is an informational resource and referral platform that connects Houston homeowners and businesses with independent, locally operating plumbing contractors.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Plumbing Services in Houston, TX",
@@ -138,6 +167,16 @@ export default function ServicesPage() {
 
       {/* Consistent Service Listing Section */}
       <ServiceListingSection items={services} />
+
+      {/* Services Hub FAQs with FAQPage JSON-LD */}
+      <FAQSection
+        faqs={SERVICES_HUB_FAQS}
+        pagePath="/services"
+        title="Houston Plumbing Services FAQs"
+        subtitle="Answers to common questions about urgent plumbing dispatch, service scope, and independent local technicians across Greater Houston."
+        schemaUrl="https://www.piperesque.com/services"
+        phoneEvent="phone_click_service"
+      />
 
       {/* Transparent Service Notice */}
       <section className="bg-slate-50 py-12 border-t border-slate-200">

@@ -242,7 +242,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-4 text-base font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-[0.98]"
               >
-                Get a Free Estimate
+                Request Same-Day Service
                 <ExternalLink size={18} aria-hidden="true" />
               </a>
 
@@ -829,7 +829,7 @@ export default function Home() {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-4 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-[0.98]"
             >
-              Get a Free Estimate
+              Request Same-Day Service
               <ExternalLink size={18} aria-hidden="true" />
             </a>
 

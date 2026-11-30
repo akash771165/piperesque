@@ -19,12 +19,14 @@ import { ClosedLoopControlPanel } from "@/components/growth/closed-loop-control-
 import { GscManualSyncHeader } from "@/components/growth/gsc-manual-sync-button";
 import { GscOpportunitySummary } from "@/components/growth/gsc-opportunity-summary";
 import { GrowthVelocity } from "@/components/growth/growth-velocity";
+import { OrganicTrafficCtrChart } from "@/components/growth/organic-traffic-ctr-chart";
 import { QualifiedLeadRevenueChart } from "@/components/growth/qualified-lead-revenue-chart";
 import { RevenueConversionCard } from "@/components/growth/revenue-conversion-card";
 import { SystemHealthAlert } from "@/components/growth/system-health-alert";
 import { ensureClosedLoopDataStores } from "@/lib/growth/closed-loop-store";
 import { resolveDailyLeadTarget } from "@/lib/growth/daily-lead-goal";
 import { loadTopLowCtrQueries } from "@/lib/growth/gsc-opportunities";
+import { buildLast30DaysGscTrend } from "@/lib/growth/gsc-trend";
 import { buildLast30DaysRevenueTrend } from "@/lib/growth/revenue-trend";
 import { sanitizeClientErrorReport } from "@/lib/growth/system-health";
 import { readGscErrorReport } from "@/lib/services/gsc";
@@ -249,6 +251,9 @@ interface ResearchStoreData {
     dailyRevenueHistory: mergedDailyRevenueHistory,
   });
 
+  // 7. Build 30-day daily organic traffic & CTR time series from data/gsc-store.json
+  const organicTrafficTrend30d = buildLast30DaysGscTrend(closedLoopGsc);
+
   // Sync rolling 7-day vs prior 7-day qualified leads from data/revenue-store.json into Growth Velocity
   const nowUtcMs = Date.parse(`${currentTimestamp}T00:00:00.000Z`);
   const dayMs = 24 * 60 * 60 * 1000;
@@ -414,6 +419,9 @@ interface ResearchStoreData {
             <QualifiedLeadRevenueChart trend={qualifiedLeadRevenue30d} />
           </div>
         </div>
+
+        {/* 30-Day Daily Organic Traffic & CTR Changes Visualization (from data/gsc-store.json) */}
+        <OrganicTrafficCtrChart trend={organicTrafficTrend30d} />
 
         {/* Closed-Loop Leads Smart, Free GSC Sync & Self-Updating SEO Control Panel */}
         <ClosedLoopControlPanel

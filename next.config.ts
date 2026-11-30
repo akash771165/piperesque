@@ -61,6 +61,11 @@ const nextConfig: NextConfig = {
       { source: "/blog/emergency-drain-cleaning-houston-tx", destination: "/blog/emergency-drain-cleaning-houston", permanent: true },
       { source: "/blog/burst-pipe-repair-houston", destination: "/blog/burst-pipe-repair-houston-tx", permanent: true },
 
+      // Resolve keyword cannibalization & remove superlative blog URL → Houston emergency hub (explicit HTTP 301)
+      { source: "/blog/best-plumber-houston-tx", destination: "/location/houston/emergency-plumbing", statusCode: 301 },
+      { source: "/blog/24-hour-plumber-houston-tx", destination: "/location/houston/emergency-plumbing", statusCode: 301 },
+      { source: "/blog/24-hour-emergency-plumber-houston", destination: "/location/houston/emergency-plumbing", statusCode: 301 },
+
       // Service area city pages for deleted cities
       { source: "/service-areas/tomball", destination: "/service-areas", permanent: true },
       { source: "/service-areas/conroe", destination: "/service-areas", permanent: true },

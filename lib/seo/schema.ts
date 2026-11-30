@@ -1,3 +1,5 @@
+import { enforceAffiliateCompliance } from "@/lib/growth/closed-loop-store";
+
 export const SCHEMA_CONTEXT = "https://schema.org";
 
 export interface FAQItem {
@@ -10,18 +12,41 @@ export interface BreadcrumbItem {
   url: string;
 }
 
-export function faqPageSchema(faqs: FAQItem[]) {
-  return {
-    "@context": SCHEMA_CONTEXT,
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
+function cleanSchemaText(raw: string): string {
+  const plain = raw.replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1");
+  return enforceAffiliateCompliance(plain);
+}
+
+export interface FAQPageSchemaOptions {
+  url?: string;
+  name?: string;
+}
+
+export function faqPageSchema(
+  faqs: FAQItem[],
+  options?: FAQPageSchemaOptions
+) {
+  const mainEntity = faqs
+    .map((faq) => ({
+      question: cleanSchemaText(faq.question),
+      answer: cleanSchemaText(faq.answer),
+    }))
+    .filter((faq) => faq.question.length > 0 && faq.answer.length > 0)
+    .map((faq) => ({
+      "@type": "Question" as const,
       name: faq.question,
       acceptedAnswer: {
-        "@type": "Answer",
+        "@type": "Answer" as const,
         text: faq.answer,
       },
-    })),
+    }));
+
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "FAQPage" as const,
+    ...(options?.url ? { "@id": `${options.url}#faq`, url: options.url } : {}),
+    ...(options?.name ? { name: cleanSchemaText(options.name) } : {}),
+    mainEntity,
   };
 }
 

@@ -23,6 +23,7 @@ import FAQSchema from "@/components/seo/faq-schema";
 import JsonLd from "@/components/seo/json-ld";
 import RelatedServices from "@/components/blog/related-services";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
+import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 
 import { getBlogData } from "@/lib/blog/get-blog-data";
 import { getAllBlogData } from "@/lib/blog/get-all-blog-data";
@@ -325,6 +326,9 @@ export default async function BlogPostPage({
   }
   const curatedLinks = Array.from(resourceLinksMap.values()).slice(0, 6);
 
+  const pagePath = `/blog/${blog.slug}`;
+  const mergedFaqs = mergeCompliantFaqs(blog.faqs ?? [], pagePath);
+
   return (
     <main className="min-h-screen bg-white">
       <BreadcrumbSchema
@@ -346,7 +350,9 @@ export default async function BlogPostPage({
 
       <JsonLd schema={articleSchema} />
 
-      {blog.faqs && blog.faqs.length > 0 && <FAQSchema faqs={blog.faqs} />}
+      {mergedFaqs.length > 0 && (
+        <FAQSchema faqs={mergedFaqs} pagePath={pagePath} />
+      )}
 
       <Navbar />
 
@@ -768,14 +774,14 @@ export default async function BlogPostPage({
         })}
 
         {/* FAQs */}
-        {blog.faqs && blog.faqs.length > 0 && (
+        {mergedFaqs.length > 0 && (
           <section className="mb-14 border-t border-slate-200 pt-12">
             <h2 className="mb-8 text-3xl font-black text-slate-900">
               Frequently Asked Questions
             </h2>
 
             <div className="space-y-4">
-              {blog.faqs.map((faq, index) => (
+              {mergedFaqs.map((faq, index) => (
                 <div
                   key={index}
                   className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"

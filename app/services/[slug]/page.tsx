@@ -6,21 +6,19 @@ import {
   AlertTriangle,
   ArrowRight,
   BadgeCheck,
-  ChevronRight,
   MapPin,
   Phone,
   ShieldCheck,
-  Sparkles,
   Wrench,
 } from "lucide-react";
 
-import FAQSchema from "@/components/seo/faq-schema";
 import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
 import JsonLd from "@/components/seo/json-ld";
 
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import CTA from "@/components/sections/cta";
+import FAQSection from "@/components/sections/faq-section";
 import LeadSmartEmbedSection from "@/components/contact/leadsmart-embed-section";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
 
@@ -114,7 +112,7 @@ const serviceContent: Record<string, ServiceContent> = {
     intro: [
       "When multiple drains slow down at once, toilets gurgle, or wastewater backs up into a downstairs tub, you are usually facing a main sewer stoppage or damaged sewer lateral—not a single fixture clog. Across Houston and nearby Cypress, TX, shifting Beaumont clay soil, aging cast-iron piping, and tree roots are the leading causes of sudden sewer backups.",
       "Effective emergency sewer repair starts with a high-definition video camera inspection through your ground-level cleanout. An independent licensed technician can confirm whether hydro-jetting clears grease and roots or whether cracked joints, pipe bellies, or collapsed cast iron call for localized spot repair, trenchless CIPP relining, or line replacement.",
-      "Pause washing machines, dishwashers, and showers immediately during an active backup, then call (877) 587-3986 or submit the free estimate form below to connect with independent local plumbers serving Greater Houston and Cypress."
+      "Pause washing machines, dishwashers, and showers immediately during an active backup, then call (877) 587-3986 or submit the service request form below to connect with independent local plumbers serving Greater Houston and Cypress."
     ],
     warningSigns: [
       "Multiple plumbing fixtures gurgling or draining slowly at the same time.",
@@ -143,7 +141,7 @@ const serviceContent: Record<string, ServiceContent> = {
       {
         question: "When do I need emergency sewer repair in Houston or Cypress, TX?",
         answer:
-          "Request emergency sewer repair when raw sewage backs up into a tub, shower, or floor drain, when multiple toilets and sinks stop draining together, or when an exterior yard cleanout overflows. Stop running water immediately and call (877) 587-3986 or request a free estimate below to connect with independent local plumbers."
+          "Request emergency sewer repair when raw sewage backs up into a tub, shower, or floor drain, when multiple toilets and sinks stop draining together, or when an exterior yard cleanout overflows. Stop running water immediately and call (877) 587-3986 or request same-day service below to connect with independent local plumbers."
       },
       {
         question: "What should homeowners avoid doing during an active sewer stoppage or backup?",
@@ -172,7 +170,7 @@ const serviceContent: Record<string, ServiceContent> = {
       }
     ],
     overview:
-      "Main sewer stoppage, gurgling toilets, or wastewater backing up into a downstairs tub? Stop running water fixtures and call (877) 587-3986 or request a free estimate to connect with independent Houston and Cypress plumbers for camera inspection, hydro-jetting, trenchless relining, or sewer line repair."
+      "Main sewer stoppage, gurgling toilets, or wastewater backing up into a downstairs tub? Stop running water fixtures and call (877) 587-3986 or request same-day service to connect with independent Houston and Cypress plumbers for camera inspection, hydro-jetting, trenchless relining, or sewer line repair."
   },
 
   "drain-cleaning": {
@@ -612,7 +610,7 @@ const relatedGuidesByService: Record<
       summary: "Pinpointing pipe bellies, cracks, and offsets without unnecessary digging.",
     },
     {
-      title: "Request a Free Plumbing Estimate",
+      title: "Request Same-Day Plumbing Service",
       href: "/contact",
       summary: "Submit your ZIP code and issue details online or call (877) 587-3986 directly.",
     },
@@ -846,7 +844,7 @@ export default async function ServicePage({ params }: Props) {
     overview: service.description
   };
 
-  const faqItems = content.faqs;
+  const pagePath = `/services/${service.slug}`;
 
   const serviceSchema = {
     "@context": "https://schema.org",
@@ -892,8 +890,6 @@ export default async function ServicePage({ params }: Props) {
       />
 
       <JsonLd schema={serviceSchema} />
-
-      <FAQSchema faqs={faqItems} />
 
       <Navbar />
 
@@ -1163,49 +1159,22 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </section>
 
-      <section className="bg-slate-50 py-24">
-        <div className="container-custom">
-          <div className="mx-auto max-w-4xl">
-            <div className="flex items-center gap-3">
-              <Sparkles className="text-blue-600" size={24} />
-
-              <h2 className="text-4xl font-black text-slate-900">
-                Frequently Asked Questions
-              </h2>
-            </div>
-
-            <div className="mt-10 space-y-5">
-              {content.faqs.map((faq) => (
-                <details
-                  key={faq.question}
-                  className="group rounded-2xl border border-slate-200 bg-white p-6"
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-bold text-slate-900">
-                    <span>{faq.question}</span>
-
-                    <ChevronRight
-                      size={20}
-                      className="shrink-0 transition-transform group-open:rotate-90"
-                    />
-                  </summary>
-
-                  <p className="mt-4 max-w-3xl leading-8 text-slate-600">
-                    {faq.answer}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <FAQSection
+        faqs={content.faqs}
+        pagePath={pagePath}
+        title={`${service.shortTitle} Frequently Asked Questions`}
+        subtitle={`Common questions about ${service.shortTitle.toLowerCase()} in Houston, TX and how local provider referrals work.`}
+        schemaUrl={`https://www.piperesque.com${pagePath}`}
+        phoneEvent="phone_click_service"
+      />
 
       <section className="py-16 bg-white border-t border-slate-200">
         <div className="container-custom">
           <div className="mx-auto max-w-5xl">
             <LeadSmartEmbedSection
               variant="full-form"
-              eyebrow={`${service.shortTitle} Estimate`}
-              heading={`Get a Free ${service.shortTitle} Estimate in Houston`}
+              eyebrow={`${service.shortTitle} Dispatch`}
+              heading={`Request Same-Day ${service.shortTitle} in Houston`}
               id="request-referral"
               phoneEvent="phone_click_service"
             />

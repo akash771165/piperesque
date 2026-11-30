@@ -50,10 +50,11 @@ describe("GoogleSearchConsoleService", () => {
     expect(normalizePrivateKey(escapedKey)).toBe(privateKey.trim());
 
     const creds = loadGscCredentialsFromEnv({
+      NODE_ENV: "test",
       GSC_CLIENT_EMAIL: "growth@example.iam.gserviceaccount.com",
       GSC_PRIVATE_KEY: escapedKey,
       GSC_SITE_URL: "https://www.piperesque.com",
-    } as NodeJS.ProcessEnv);
+    });
 
     expect(creds).toEqual({
       clientEmail: "growth@example.iam.gserviceaccount.com",
@@ -61,7 +62,7 @@ describe("GoogleSearchConsoleService", () => {
       siteUrl: "https://www.piperesque.com/",
     });
 
-    expect(loadGscCredentialsFromEnv({} as NodeJS.ProcessEnv)).toBeNull();
+    expect(loadGscCredentialsFromEnv({ NODE_ENV: "test" })).toBeNull();
   });
 
   it("validates site URLs and enforces strict path confinement for the JSON store", () => {

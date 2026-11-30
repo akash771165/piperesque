@@ -92,7 +92,7 @@ export default function CTA() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-3 rounded-full bg-emerald-600 px-8 py-4 text-lg font-bold text-white shadow-xl transition hover:bg-emerald-500 hover:scale-105 active:scale-95"
                 >
-                  Get a Free Estimate
+                  Request Same-Day Service
                   <ExternalLink size={20} aria-hidden="true" />
                 </a>
 

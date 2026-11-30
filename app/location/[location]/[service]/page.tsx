@@ -12,7 +12,7 @@ import Footer from "@/components/layout/footer";
 
 import CTA from "@/components/sections/cta";
 
-import FAQSchema from "@/components/seo/faq-schema";
+import FAQSection from "@/components/sections/faq-section";
 
 import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
 
@@ -139,6 +139,24 @@ const relatedBlogsByService: Record<string, { title: string; href: string }[]> =
     { title: "Burst Pipe Repair & Emergency Shutoff", href: "/blog/burst-pipe-repair-houston-tx" },
     { title: "PEX vs. Copper Repiping Comparison", href: "/blog/pex-vs-copper-repipe-houston" },
   ],
+  "expansion-tank-repair": [
+    { title: "Attic Water Heater Texas Code Essentials", href: "/blog/attic-water-heater-code-requirements-houston" },
+    { title: "Gas & Electric Water Heater Repair Guide", href: "/blog/water-heater-repair-houston-tx" },
+    { title: "Houston Water Heater Repair Services", href: "/location/houston/water-heater-repair" },
+    { title: "Emergency Plumbing in Houston, TX", href: "/location/houston/emergency-plumbing" },
+  ],
+  "polybutylene-pipe-replacement": [
+    { title: "Polybutylene Pipe Replacement Guide in Houston", href: "/blog/polybutylene-pipe-replacement-houston" },
+    { title: "PEX vs. Copper Repiping Comparison", href: "/blog/pex-vs-copper-repipe-houston" },
+    { title: "Burst Pipe Repair & Emergency Shutoff", href: "/blog/burst-pipe-repair-houston-tx" },
+    { title: "Emergency Plumbing in Houston, TX", href: "/location/houston/emergency-plumbing" },
+  ],
+  "hydro-jetting": [
+    { title: "Hydro-Jetting Sewer Lines in Greater Houston", href: "/blog/hydro-jetting-sewer-lines-houston" },
+    { title: "Sewer Camera Inspection Before Repair", href: "/blog/sewer-camera-inspection-houston" },
+    { title: "Drain Cleaning vs. Main Sewer Stoppages", href: "/blog/drain-cleaning-houston-tx" },
+    { title: "Houston Sewer Line Repair Services", href: "/services/sewer-line-repair" },
+  ],
 };
 
 const supportedServices = [
@@ -152,7 +170,66 @@ const supportedServices = [
   "faucet-repair",
   "commercial-plumbing",
   "residential-plumbing",
+  "expansion-tank-repair",
+  "polybutylene-pipe-replacement",
+  "hydro-jetting",
 ];
+
+const PROGRAMMATIC_PAGE_METADATA: Record<
+  string,
+  { title: string; description: string }
+> = {
+  "/location/cypress/sewer-line-repair": {
+    title: "24/7 Sewer Line Repair Cypress, TX | Fast Local Dispatch",
+    description:
+      "Sewer stoppage or backup in Cypress, TX (77410, 77429, 77433)? Fast local response & camera checks from licensed local technicians. Call (877) 587-3986.",
+  },
+  "/location/houston/expansion-tank-repair": {
+    title: "Expansion Tank Repair Houston, TX | Same-Day Service",
+    description:
+      "Leaking water heater relief valve or high water pressure in Houston, TX? Get same-day expansion tank repair from licensed local pros. Call (877) 587-3986.",
+  },
+  "/location/hedwig-village/sewer-line-repair": {
+    title: "Sewer Line Repair Hedwig Village, TX | 24/7 Dispatch",
+    description:
+      "Sewer backup or root-damaged lateral in Hedwig Village, TX (77024)? Fast local response, camera checks & relining from licensed pros. Call (877) 587-3986.",
+  },
+  "/location/memorial-city/leak-detection": {
+    title: "24/7 Leak Detection Memorial City, TX | Fast Response",
+    description:
+      "High water bill or warm slab floor in Memorial City, TX (77024, 77055)? Non-invasive leak detection by licensed local technicians. Call (877) 587-3986.",
+  },
+  "/location/huntwick-forest/drain-cleaning": {
+    title: "Drain Cleaning Huntwick Forest, TX | Same-Day Service",
+    description:
+      "Clogged drains or main line backup in Huntwick Forest, TX (77069)? Fast local response, snaking & hydro-jetting from licensed pros. Call (877) 587-3986.",
+  },
+  "/location/houston/polybutylene-pipe-replacement": {
+    title: "Polybutylene Pipe Replacement Houston, TX | Local Pros",
+    description:
+      "Gray polybutylene water pipes leaking in Houston, TX? Upgrade to PEX or copper with licensed local technicians in Houston & nearby. Call (877) 587-3986.",
+  },
+  "/location/houston/hydro-jetting": {
+    title: "24/7 Hydro-Jetting Houston, TX | Same-Day Drain Help",
+    description:
+      "Stubborn grease, scale, or tree roots blocking Houston drains? Get same-day residential hydro-jetting from licensed local technicians. Call (877) 587-3986.",
+  },
+  "/location/spring/emergency-plumbing": {
+    title: "24/7 Emergency Plumber Spring, TX | Fast Local Dispatch",
+    description:
+      "Burst pipe, active leak, or backup in Spring, TX (77373, 77379, 77386)? 24/7 emergency dispatch & same-day service from licensed pros. Call (877) 587-3986.",
+  },
+  "/location/katy/sewer-line-repair": {
+    title: "24/7 Sewer Line Repair Katy, TX | Fast Local Response",
+    description:
+      "Main sewer stoppage or backup in Katy, TX (77449, 77494)? Fast local response, camera checks & same-day repair from licensed pros. Call (877) 587-3986.",
+  },
+  "/location/sugar-land/emergency-plumbing": {
+    title: "24/7 Emergency Plumber Sugar Land, TX | Fast Dispatch",
+    description:
+      "Burst pipe, leak, or backup in Sugar Land, TX (77478, 77479)? 24/7 emergency dispatch & same-day service from licensed technicians. Call (877) 587-3986.",
+  },
+};
 
 export const dynamicParams = false;
 
@@ -177,7 +254,7 @@ const serviceContent: Record<string, ServiceContent> = {
 
     intro:
 
-      "Facing a burst pipe, active water leak, main sewer backup, or leaking water heater in Houston? Shut off your nearest fixture or main home water valve first, then call (877) 587-3986 or request a free estimate below to connect with independent local plumbers offering emergency plumbing services near you.",
+      "Facing a burst pipe, active water leak, main sewer backup, or leaking water heater in Houston? Shut off your nearest fixture or main home water valve first, then call (877) 587-3986 or request same-day service below to connect with independent local plumbers offering emergency plumbing services near you.",
 
 
 
@@ -421,7 +498,7 @@ const serviceContent: Record<string, ServiceContent> = {
 
     intro:
 
-      "Dealing with a main sewer stoppage, gurgling toilets, or wastewater rising in a tub in Houston? Stop running washers, dishwashers, and showers immediately, then call (877) 587-3986 or request a free estimate below to connect with independent local plumbers for emergency sewer repair, video camera inspections, hydro-jetting, and trenchless line relining.",
+      "Dealing with a main sewer stoppage, gurgling toilets, or wastewater rising in a tub in Houston? Stop running washers, dishwashers, and showers immediately, then call (877) 587-3986 or request same-day service below to connect with independent local plumbers for emergency sewer repair, video camera inspections, hydro-jetting, and trenchless line relining.",
 
 
 
@@ -590,7 +667,7 @@ const serviceContent: Record<string, ServiceContent> = {
 
     intro:
 
-      "Slow kitchen sinks, standing shower water, or a main sewer stoppage backing up multiple fixtures in Houston? Avoid harsh chemical drain openers and call (877) 587-3986 or request a free estimate below to connect with independent local plumbers for motorized snaking, cleanout clearing, and hydro-jetting.",
+      "Slow kitchen sinks, standing shower water, or a main sewer stoppage backing up multiple fixtures in Houston? Avoid harsh chemical drain openers and call (877) 587-3986 or request same-day service below to connect with independent local plumbers for motorized snaking, cleanout clearing, and hydro-jetting.",
 
 
 
@@ -766,7 +843,7 @@ const serviceContent: Record<string, ServiceContent> = {
 
     intro:
 
-      "Noticing an unexplained spike in your water bill, warm spots on a concrete slab floor, or damp drywall in Houston? Check your water meter leak indicator with all fixtures off, then call (877) 587-3986 or request a free estimate below to arrange a non-invasive plumbing leak detection and inspection with independent local specialists.",
+      "Noticing an unexplained spike in your water bill, warm spots on a concrete slab floor, or damp drywall in Houston? Check your water meter leak indicator with all fixtures off, then call (877) 587-3986 or request same-day service below to arrange a non-invasive plumbing leak detection and inspection with independent local specialists.",
 
 
 
@@ -952,7 +1029,7 @@ const serviceContent: Record<string, ServiceContent> = {
 
     intro:
 
-      "No hot water, pilot light going out, or water pooling in your attic drain pan in Houston? If you smell gas, leave immediately and call your utility; for leaking tanks, close the cold-water inlet valve above the heater, then call (877) 587-3986 or request a free estimate below for independent gas hot water heater repair, electric, and tankless service.",
+      "No hot water, pilot light going out, or water pooling in your attic drain pan in Houston? If you smell gas, leave immediately and call your utility; for leaking tanks, close the cold-water inlet valve above the heater, then call (877) 587-3986 or request same-day service below for independent gas hot water heater repair, electric, and tankless service.",
 
 
 
@@ -1455,6 +1532,198 @@ const serviceContent: Record<string, ServiceContent> = {
       },
     ],
   },
+
+  "expansion-tank-repair": {
+    intro:
+      "Water dripping from your attic water heater relief valve, banging pipes, or sudden pressure surges in Houston? A waterlogged thermal expansion tank puts excess stress on your water heater and supply valves—call (877) 587-3986 or request same-day service below to connect with licensed local technicians.",
+    urgencyTitle: "Why Thermal Expansion Tank Repair Matters in Houston",
+    urgencyText:
+      "When municipal backflow preventers or pressure-reducing valves create a closed plumbing system, heating water expands with nowhere to go unless a properly pressurized expansion tank absorbs the surge. Ignoring a failed internal bladder can trigger chronic T&P relief valve leaks, supply-line wear, and premature water heater tank failure.",
+    problemsTitle: "Common Signs of a Failed Expansion Tank",
+    problems: [
+      "Water dripping steadily from the water heater T&P relief valve discharge line",
+      "Loud banging or water-hammer noises when faucets or appliance valves close",
+      "Sudden high water pressure spikes when hot-water taps are first opened",
+      "Expansion tank feels heavy or sounds dull and solid from top to bottom",
+      "Rust, moisture, or weeping fittings around the tank threaded connection",
+      "Water pooling in an attic or garage water heater drain pan",
+    ],
+    processTitle: "Thermal Expansion Tank Inspection & Replacement Process",
+    process: [
+      {
+        title: "Measure static water pressure",
+        description:
+          "A licensed local technician checks incoming municipal static water pressure and verifies whether your PRV is functioning within safe limits.",
+      },
+      {
+        title: "Test tank bladder & air charge",
+        description:
+          "The technician tests the Schrader air valve for water intrusion and confirms whether the internal diaphragm has ruptured.",
+      },
+      {
+        title: "Pre-charge & install replacement tank",
+        description:
+          "A code-compliant thermal expansion tank is matched to your home static pressure and securely supported above the cold-water inlet.",
+      },
+      {
+        title: "Verify relief valve & leak-free operation",
+        description:
+          "The system is heated through a full thermal cycle to confirm stable pressure and a dry T&P relief valve.",
+      },
+    ],
+    localTitle: "Expansion Tank Service Across Houston, TX",
+    localText:
+      "Houston MUDs and closed city water loops frequently operate at elevated static pressures, making thermal expansion tanks essential for protecting attic gas and electric water heaters. Independent local technicians carry standard 2-gallon and 4.5-gallon potable expansion tanks for same-day service.",
+    costTitle: "Expansion Tank Repair Cost Considerations",
+    costText:
+      "Pricing varies based on tank capacity, attic versus garage accessibility, whether a PRV or T&P relief valve also requires replacement, and mounting hardware needed to meet local Texas plumbing code.",
+    costFactors: [
+      "Expansion tank gallon size matched to water heater capacity",
+      "Attic, closet, or garage installation accessibility",
+      "Condition of the pressure-reducing valve (PRV) and shutoff valve",
+      "Whether a worn T&P relief valve must be replaced simultaneously",
+    ],
+    faqs: [
+      {
+        question: "Can a waterlogged thermal expansion tank be repaired or must it be replaced?",
+        answer:
+          "If the internal rubber bladder has ruptured and water exits the air valve, the expansion tank must be replaced and pre-charged to match your home static water pressure. Call (877) 587-3986 for same-day service.",
+      },
+      {
+        question: "Why is my water heater relief valve leaking in Houston?",
+        answer:
+          "A dripping T&P relief valve often points to a failed thermal expansion tank or excessive household water pressure above 80 PSI. Licensed local technicians test both components before replacing parts.",
+      },
+    ],
+  },
+
+  "polybutylene-pipe-replacement": {
+    intro:
+      "Have gray plastic polybutylene water lines installed in a 1978–1995 Houston home, or dealing with sudden pinhole leaks behind walls or ceilings? Call (877) 587-3986 or request same-day service below to connect with licensed local technicians for whole-home PEX-A or copper repiping.",
+    urgencyTitle: "Why Polybutylene Pipes Fail in Houston Homes",
+    urgencyText:
+      "Polybutylene supply piping reacts chemically with chlorine and chloramines in municipal water supplies, causing pipes to flake and turn brittle from the inside out even when the exterior looks intact. Proactive whole-home repiping prevents sudden ceiling bursts and helps satisfy Texas home-insurance underwriting requirements.",
+    problemsTitle: "Warning Signs of Polybutylene Pipe Degradation",
+    problems: [
+      "Flexible dull-gray plastic water supply lines stamped PB2110 near valves or water heaters",
+      "Recurring pinhole leaks in attic risers, laundry walls, or bathroom manifolds",
+      "Corroded acetal plastic fittings or weeping crimp rings at joints",
+      "Unexplained damp drywall spots, ceiling rings, or sudden water bill jumps",
+      "Home inspection or insurance notice flagging polybutylene water piping",
+      "Reduced water pressure or discolored water after valve shutoffs",
+    ],
+    processTitle: "Whole-Home Polybutylene Repiping Process",
+    process: [
+      {
+        title: "Verify pipe layout & fixture count",
+        description:
+          "A licensed local plumber maps all hot and cold branch lines, attic runs, main shutoff valves, and exterior hose bibbs.",
+      },
+      {
+        title: "Plan minimal-impact PEX-A or copper routing",
+        description:
+          "Technicians outline a clean repipe route designed to limit drywall openings while upgrading shutoffs and supply risers.",
+      },
+      {
+        title: "Install new supply lines & quarter-turn valves",
+        description:
+          "Old gray polybutylene runs are bypassed and replaced with freeze-resilient Type A PEX or Type L copper lines and new angle stops.",
+      },
+      {
+        title: "Pressure-test & restore service",
+        description:
+          "Every connection is pressure-tested, flushed, and verified at all fixtures for full flow and code compliance.",
+      },
+    ],
+    localTitle: "Polybutylene Pipe Replacement in Houston, TX",
+    localText:
+      "Thousands of late-1970s through mid-1990s homes across Greater Houston were originally plumbed with polybutylene water lines. Independent local repiping specialists help homeowners transition cleanly to modern PEX-A manifolds or copper piping built for Gulf Coast water chemistry and winter freezes.",
+    costTitle: "Polybutylene Repiping Cost Considerations",
+    costText:
+      "Repiping cost depends on home square footage, number of bathrooms and stories, choice of PEX-A versus copper piping, attic access, and required City of Houston plumbing permits.",
+    costFactors: [
+      "Total fixture count and one-story vs. two-story layout",
+      "Piping material selection (Type A PEX vs. Type L copper)",
+      "Main service line replacement from meter to house if polybutylene",
+      "Permit coordination and drywall patch scope",
+    ],
+    faqs: [
+      {
+        question: "How long does polybutylene pipe replacement take in a Houston home?",
+        answer:
+          "Most single-family whole-home PEX repipes are completed within 1 to 3 days depending on home size and fixture count, with water typically restored each evening. Call (877) 587-3986 to discuss scheduling with licensed local technicians.",
+      },
+      {
+        question: "Should I replace all polybutylene pipes or just the leaking section?",
+        answer:
+          "Spot repairs on oxidized polybutylene frequently lead to secondary leaks nearby because the entire piping network ages together. Licensed local plumbers can inspect your lines and explain full-repipe options.",
+      },
+    ],
+  },
+
+  "hydro-jetting": {
+    intro:
+      "Dealing with recurring kitchen drain clogs, heavy grease buildup, or tree roots slowing down your Houston main sewer line? Call (877) 587-3986 or request same-day service below to connect with licensed local technicians for camera-verified residential hydro-jetting.",
+    urgencyTitle: "When Residential Hydro-Jetting Is the Right Solution",
+    urgencyText:
+      "Standard cable snaking punches a small opening through soft clogs while leaving hardened grease, soap sludge, and scale stuck to pipe walls. High-pressure hydro-jetting uses specialized multi-directional water jets to scour the full inner diameter of sewer and drain lines cleanly without harsh chemical openers.",
+    problemsTitle: "Blockages Cleared by Professional Hydro-Jetting",
+    problems: [
+      "Thick kitchen grease and food-oil buildup coating branch and main drains",
+      "Recurring slow drains that return within weeks of cable snaking",
+      "Fine tree-root intrusion entering buried Houston sewer lateral joints",
+      "Mineral scale and soap-scum accumulation in aging cast-iron lines",
+      "Sluggish commercial or multi-bathroom main sewer cleanouts",
+      "Persistent drain odors caused by organic sludge lining pipe walls",
+    ],
+    processTitle: "Camera-Verified Hydro-Jetting Process",
+    process: [
+      {
+        title: "Locate cleanout & run camera inspection",
+        description:
+          "A licensed local technician inspects the drain or sewer line via video camera first to verify structural integrity and pinpoint blockages.",
+      },
+      {
+        title: "Select safe nozzle & PSI calibration",
+        description:
+          "Jetting pressure and rotating scouring nozzles are matched to your pipe diameter and material (PVC, cast iron, or clay).",
+      },
+      {
+        title: "Scour full pipe circumference",
+        description:
+          "Forward and rear-facing water streams break up hardened grease, scale, and root fibers while flushing debris down to the city main.",
+      },
+      {
+        title: "Post-jetting flow verification",
+        description:
+          "A follow-up camera check confirms clear pipe walls and unobstructed drainage throughout the home.",
+      },
+    ],
+    localTitle: "Residential Hydro-Jetting in Houston, TX",
+    localText:
+      "Across Houston neighborhoods with mature oak trees and long horizontal sewer runs over clay soil, hydro-jetting restores full flow capacity and helps prevent sudden weekend sewer backups. Independent local technicians evaluate every line with a camera before jetting.",
+    costTitle: "Hydro-Jetting Cost Considerations",
+    costText:
+      "Hydro-jetting pricing depends on cleanout accessibility, total line length, blockage density (grease versus dense tree roots), and whether a pre- and post-cleaning sewer camera inspection is included.",
+    costFactors: [
+      "Presence of an accessible ground-level sewer cleanout",
+      "Length of main sewer or kitchen lateral being scoured",
+      "Severity of grease, scale, or tree-root buildup",
+      "Video camera inspection before and after hydro-jetting",
+    ],
+    faqs: [
+      {
+        question: "Is hydro-jetting safe for older Houston cast-iron sewer pipes?",
+        answer:
+          "Licensed local technicians perform a sewer camera inspection first to check pipe thickness and structural condition, adjusting PSI or recommending spot repair if sections are collapsed. Call (877) 587-3986 for fast local response.",
+      },
+      {
+        question: "How is hydro-jetting different from regular drain snaking?",
+        answer:
+          "Snaking clears a narrow channel through a blockage, whereas hydro-jetting flushes grease, mineral scale, and sludge off the entire inner pipe wall for longer-lasting drain flow.",
+      },
+    ],
+  },
 };
 
 function getFallbackContent(slug: string, serviceTitle: string, cityName: string, stateName: string): ServiceContent {
@@ -1660,7 +1929,8 @@ export default async function LocationServicePage({ params }: Props) {
   const localizedCostTitle = content.costTitle;
   const localizedCostText = content.costText;
 
-  const canonical = `${baseUrl}/location/${city.slug}/${plumbing.slug}`;
+  const pagePath = `/location/${city.slug}/${plumbing.slug}`;
+  const canonical = `${baseUrl}${pagePath}`;
 
   const breadcrumbItems = [
     {
@@ -1784,6 +2054,14 @@ export default async function LocationServicePage({ params }: Props) {
 
               {content.intro}
 
+            </p>
+
+            <p className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-slate-900">
+              <span>24/7 Emergency Dispatch</span>
+              <span aria-hidden="true">•</span>
+              <span>Fast Local Response</span>
+              <span aria-hidden="true">•</span>
+              <span>Licensed &amp; Local Technicians Serving {cityName}, {stateName}</span>
             </p>
 
 
@@ -2175,69 +2453,15 @@ export default async function LocationServicePage({ params }: Props) {
 
       </main>
 
-            {/* FAQ Section */}
-
-      <section className="border-t border-gray-200 bg-gray-50">
-
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-
-          <div className="max-w-3xl">
-
-            <h2 className="text-3xl font-bold tracking-tight text-gray-950">
-
-              Frequently Asked Questions
-
-            </h2>
-
-
-
-            <p className="mt-4 leading-7 text-gray-600">
-
-              Common questions about {serviceName.toLowerCase()} in{" "}
-
-              {cityName}, {stateName}.
-
-            </p>
-
-          </div>
-
-
-
-          <div className="mt-10 max-w-4xl space-y-4">
-
-            {content.faqs.map((faq) => (
-
-              <details
-
-                key={faq.question}
-
-                className="group rounded-xl border border-gray-200 bg-white p-6"
-
-              >
-
-                <summary className="cursor-pointer list-none pr-8 text-lg font-semibold text-gray-950">
-
-                  {faq.question}
-
-                </summary>
-
-
-
-                <p className="mt-4 leading-7 text-gray-700">
-
-                  {faq.answer}
-
-                </p>
-
-              </details>
-
-            ))}
-
-          </div>
-
-        </div>
-
-      </section>
+      {/* FAQ Section with synchronized FAQPage JSON-LD */}
+      <FAQSection
+        faqs={content.faqs}
+        pagePath={pagePath}
+        title="Frequently Asked Questions"
+        subtitle={`Common questions about ${serviceName.toLowerCase()} in ${cityName}, ${stateName}.`}
+        schemaUrl={canonical}
+        phoneEvent="phone_click_service"
+      />
 
 
 
@@ -2245,8 +2469,8 @@ export default async function LocationServicePage({ params }: Props) {
       <section className="mx-auto max-w-5xl px-4 pt-14 sm:px-6 lg:px-8">
         <LeadSmartEmbedSection
           variant="full-form"
-          eyebrow={`${cityName} ${serviceName} Estimate`}
-          heading={`Get a Free ${serviceName} Estimate in ${cityName}`}
+          eyebrow={`${cityName} ${serviceName} Dispatch`}
+          heading={`Request Same-Day ${serviceName} in ${cityName}`}
           id="request-referral"
           phoneEvent="phone_click_service"
         />
@@ -2326,20 +2550,6 @@ export default async function LocationServicePage({ params }: Props) {
 
 
 
-      <FAQSchema
-
-        faqs={content.faqs.map((faq) => ({
-
-          question: faq.question,
-
-          answer: faq.answer,
-
-        }))}
-
-      />
-
-
-
       {/* Existing CTA / Footer */}
 
       <CTA />
@@ -2382,32 +2592,45 @@ export async function generateMetadata({
 
   if (plumbing.slug === "sewer-line-repair") {
     if (city.slug === "cypress") {
-      title = "Sewer Line Repair & Stoppages in Cypress, TX";
+      title = "24/7 Sewer Line Repair Cypress, TX | Fast Local Dispatch";
       description =
-        "Dealing with a sewer stoppage or backup in Cypress, TX? Call (877) 587-3986 for camera checks, hydro-jetting & independent sewer line repair referrals.";
+        "Sewer stoppage or backup in Cypress, TX? Get fast local response, camera checks & same-day service from licensed technicians. Call (877) 587-3986 now.";
+    } else if (city.slug === "houston") {
+      title = "Houston Sewer Line Repair & Backup Help | 24/7 Dispatch";
+      description =
+        "Sewer backup, gurgling toilets, or root intrusion in Houston, TX? Fast local response & camera checks from licensed technicians. Call (877) 587-3986.";
     } else {
-      title = `Emergency Sewer Line Repair in ${city.city}, ${city.stateCode}`;
-      description = `Main sewer stoppage or backup in ${city.city}, ${city.stateCode}? Call (877) 587-3986 for emergency sewer repair, camera inspection & relining referrals.`;
+      title = `24/7 Sewer Line Repair ${city.city}, ${city.stateCode} | Fast Dispatch`;
+      description = `Main sewer stoppage or backup in ${city.city}, ${city.stateCode}? Fast local response & same-day service from licensed local technicians. Call (877) 587-3986.`;
     }
   } else if (plumbing.slug === "emergency-plumbing") {
-    title = `Emergency Plumber & 24-Hour Help in ${city.city}, ${city.stateCode}`;
-    description = `Need emergency plumbing services in ${city.city}, ${city.stateCode}? Call (877) 587-3986 for burst pipes, major leaks & sewer backups via independent local pros.`;
+    title =
+      city.slug === "houston"
+        ? "24/7 Emergency Plumber Houston, TX | Fast Local Response"
+        : `24/7 Emergency Plumber ${city.city}, ${city.stateCode} | Call Now`;
+    description = `Burst pipe, active leak, or backup in ${city.city}, ${city.stateCode}? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986.`;
   } else if (plumbing.slug === "leak-detection") {
-    title = `Plumbing Leak Detection & Inspection in ${city.city}, ${city.stateCode}`;
-    description = `High water bill or warm slab floor in ${city.city}, ${city.stateCode}? Call (877) 587-3986 for non-invasive plumbing leak detection & inspection referrals.`;
+    title = `24/7 Leak Detection ${city.city}, ${city.stateCode} | Fast Local Technicians`;
+    description = `Hidden water or slab leak in ${city.city}, ${city.stateCode}? Get fast local response & non-invasive detection from licensed local technicians today. Call (877) 587-3986.`;
   } else if (plumbing.slug === "water-heater-repair") {
-    title = `Gas & Tankless Water Heater Repair in ${city.city}, ${city.stateCode}`;
-    description = `No hot water or leaking tank in ${city.city}, ${city.stateCode}? Call (877) 587-3986 for independent gas hot water heater repair, electric & tankless help.`;
+    title = `24/7 Water Heater Repair ${city.city}, ${city.stateCode} | Same-Day Service`;
+    description = `No hot water or leaking tank in ${city.city}, ${city.stateCode}? Same-day gas, electric & tankless service from licensed local technicians nearby. Call (877) 587-3986 now.`;
   } else if (plumbing.slug === "drain-cleaning") {
-    title = `Drain Cleaning & Sewer Clearing in ${city.city}, ${city.stateCode}`;
-    description = `Clogged drains, slow tubs, or main sewer stoppages in ${city.city}, ${city.stateCode}? Call (877) 587-3986 for local snaking & hydro-jetting referrals.`;
+    title = `24/7 Drain Cleaning ${city.city}, ${city.stateCode} | Same-Day Local Service`;
+    description = `Clogged sink, tub, or main drain in ${city.city}, ${city.stateCode}? Fast local response, snaking & hydro-jetting from licensed local technicians. Call (877) 587-3986 now.`;
   } else if (plumbing.slug === "pipe-repair") {
-    title = `Burst & Pipe Repair in ${city.city}, ${city.stateCode}`;
-    description = `Leaking or frozen pipes in ${city.city}, ${city.stateCode}? Call (877) 587-3986 to connect with independent local plumbers for PEX, copper & shutoff repair.`;
+    title = `24/7 Burst Pipe Repair ${city.city}, ${city.stateCode} | Fast Dispatch`;
+    description = `Leaking or burst pipes in ${city.city}, ${city.stateCode}? Fast local response & same-day PEX or copper repair from licensed technicians. Call (877) 587-3986 now.`;
   }
 
-  const canonical = `${baseUrl}/location/${city.slug}/${plumbing.slug}`;
-  const seoOverride = getPageSeoOverride(`/location/${city.slug}/${plumbing.slug}`);
+  const pagePath = `/location/${city.slug}/${plumbing.slug}`;
+  const canonical = `${baseUrl}${pagePath}`;
+  const programmaticMeta = PROGRAMMATIC_PAGE_METADATA[pagePath];
+  if (programmaticMeta) {
+    title = programmaticMeta.title;
+    description = programmaticMeta.description;
+  }
+  const seoOverride = getPageSeoOverride(pagePath);
   if (seoOverride) {
     title = seoOverride.title;
     description = seoOverride.description;

@@ -326,7 +326,7 @@ export async function handleGscSyncPost(
     );
   }
 
-  // Path A: Accept pushed GSC performance metrics (single record or `pages` / `rows` array)
+  // Path A: Accept pushed GSC performance metrics (`pages`, `rows`, `dailyHistory`, or `daily`)
   const incomingList = Array.isArray(body.pages)
     ? body.pages
     : Array.isArray(body.rows)
@@ -335,9 +335,16 @@ export async function handleGscSyncPost(
         ? [body]
         : null;
 
-  if (incomingList && incomingList.length > 0) {
-    const normalizedItems = incomingList
+  const incomingDaily = Array.isArray(body.dailyHistory)
+    ? body.dailyHistory
+    : Array.isArray(body.daily)
+      ? body.daily
+      : null;
+
+  if ((incomingList && incomingList.length > 0) || (incomingDaily && incomingDaily.length > 0)) {
+    const normalizedItems = (incomingList ?? [])
       .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+      .filter((item) => typeof item.page === "string" && item.page.trim().length > 0)
       .map((item) => ({
         page: String(item.page ?? ""),
         topQuery:
@@ -352,11 +359,30 @@ export async function handleGscSyncPost(
         position: Number(item.position ?? 0),
       }));
 
+    const dailyItems = [
+      ...(incomingDaily ?? []),
+      ...(incomingList ?? []).filter(
+        (item): item is Record<string, unknown> =>
+          Boolean(item && typeof item === "object" && typeof (item as Record<string, unknown>).date === "string")
+      ),
+    ]
+      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+      .map((item) => ({
+        date: String(item.date ?? ""),
+        clicks: Number(item.clicks ?? 0),
+        impressions: Number(item.impressions ?? 0),
+        ctr: item.ctr !== undefined ? Number(item.ctr) : undefined,
+        position: item.position !== undefined ? Number(item.position) : undefined,
+      }));
+
     const store = saveGscPerformanceMetrics(
       normalizedItems,
       "post_sync",
       options.rootDir,
-      { mergeWithExisting: body.replace !== true }
+      {
+        mergeWithExisting: body.replace !== true,
+        dailyHistory: dailyItems.length > 0 ? dailyItems : undefined,
+      }
     );
 
     safeRevalidate(["/growth"], options.skipRevalidate);
@@ -366,6 +392,7 @@ export async function handleGscSyncPost(
         success: true,
         mode: "post_sync",
         syncedPages: store.pages.length,
+        syncedDays: store.dailyHistory?.length ?? 0,
         data: store,
       },
       { status: 200, headers: NO_STORE_HEADERS }

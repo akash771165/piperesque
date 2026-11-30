@@ -48,6 +48,14 @@ export interface GscPageMetric {
   position: number;
 }
 
+export interface GscDailyMetric {
+  date: string; // ISO YYYY-MM-DD
+  clicks: number;
+  impressions: number;
+  ctr: number; // stored as percentage 0..100 (e.g. 2.15 means 2.15%)
+  position?: number;
+}
+
 export interface GscPerformanceStore {
   lastSyncedAt: string | null;
   source: "post_sync" | "google_search_console_api" | "local_cache" | "none";
@@ -57,6 +65,7 @@ export interface GscPerformanceStore {
     avgCtr: number; // percentage 0..100
   };
   pages: GscPageMetric[];
+  dailyHistory?: GscDailyMetric[];
 }
 
 export interface PageSeoOverride {
@@ -250,6 +259,7 @@ export function createDefaultGscStore(): GscPerformanceStore {
       avgCtr: 0,
     },
     pages: [],
+    dailyHistory: [],
   };
 }
 
@@ -487,6 +497,40 @@ export function recordSiteIntent(
   return { store, entry };
 }
 
+function normalizeIsoDateKey(rawDate: unknown): string | null {
+  if (typeof rawDate !== "string") return null;
+  const match = rawDate.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+  if (!match) return null;
+  const parsed = new Date(`${match[1]}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return match[1];
+}
+
+function normalizeDailyHistoryList(rawList: unknown): GscDailyMetric[] {
+  if (!Array.isArray(rawList)) return [];
+  const byDate = new Map<string, GscDailyMetric>();
+  for (const item of rawList.slice(0, 365)) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const dateKey = normalizeIsoDateKey(rec.date);
+    if (!dateKey) continue;
+    const clicks = Math.round(toFiniteNonNegative(rec.clicks));
+    const impressions = Math.round(toFiniteNonNegative(rec.impressions));
+    const ctr = normalizeCtrPercent(rec.ctr, clicks, impressions);
+    const pos = toFiniteNonNegative(rec.position, 0);
+    byDate.set(dateKey, {
+      date: dateKey,
+      clicks,
+      impressions,
+      ctr,
+      ...(pos > 0 ? { position: Number(pos.toFixed(1)) } : {}),
+    });
+  }
+  return Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-90);
+}
+
 export function readGscPerformanceStore(
   rootDir: string = process.cwd()
 ): GscPerformanceStore {
@@ -502,13 +546,29 @@ export function readGscPerformanceStore(
       return createDefaultGscStore();
     }
     const pages = Array.isArray(parsed.pages) ? parsed.pages : [];
-    const totals = computeGscTotals(pages);
+    const dailyHistory = normalizeDailyHistoryList(parsed.dailyHistory);
+    const totals =
+      pages.length > 0
+        ? computeGscTotals(pages)
+        : dailyHistory.length > 0
+          ? computeGscTotals(
+              dailyHistory.map((d) => ({
+                page: "/",
+                topQuery: "",
+                clicks: d.clicks,
+                impressions: d.impressions,
+                ctr: d.ctr,
+                position: d.position ?? 0,
+              }))
+            )
+          : computeGscTotals([]);
     return {
       lastSyncedAt:
         typeof parsed.lastSyncedAt === "string" ? parsed.lastSyncedAt : null,
       source: parsed.source ?? "none",
       totals,
       pages,
+      ...(dailyHistory.length > 0 ? { dailyHistory } : {}),
     };
   } catch {
     return createDefaultGscStore();
@@ -569,7 +629,16 @@ export function saveGscPerformanceMetrics(
   }>,
   source: GscPerformanceStore["source"] = "post_sync",
   rootDir: string = process.cwd(),
-  options?: { mergeWithExisting?: boolean }
+  options?: {
+    mergeWithExisting?: boolean;
+    dailyHistory?: Array<{
+      date: string;
+      clicks?: number;
+      impressions?: number;
+      ctr?: number;
+      position?: number;
+    }>;
+  }
 ): GscPerformanceStore {
   const existing = options?.mergeWithExisting
     ? readGscPerformanceStore(rootDir)
@@ -604,11 +673,41 @@ export function saveGscPerformanceMetrics(
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, MAX_GSC_PAGES);
 
+  const byDate = new Map<string, GscDailyMetric>();
+  for (const entry of existing.dailyHistory ?? []) {
+    byDate.set(entry.date, entry);
+  }
+  if (Array.isArray(options?.dailyHistory)) {
+    for (const rawDay of normalizeDailyHistoryList(options.dailyHistory)) {
+      byDate.set(rawDay.date, rawDay);
+    }
+  }
+  const dailyHistory = Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-90);
+
+  const totals =
+    pages.length > 0
+      ? computeGscTotals(pages)
+      : dailyHistory.length > 0
+        ? computeGscTotals(
+            dailyHistory.map((d) => ({
+              page: "/",
+              topQuery: "",
+              clicks: d.clicks,
+              impressions: d.impressions,
+              ctr: d.ctr,
+              position: d.position ?? 0,
+            }))
+          )
+        : computeGscTotals([]);
+
   const store: GscPerformanceStore = {
     lastSyncedAt: new Date().toISOString(),
     source,
-    totals: computeGscTotals(pages),
+    totals,
     pages,
+    ...(dailyHistory.length > 0 ? { dailyHistory } : {}),
   };
 
   const filePath = resolveDataStorePath("gsc-store.json", rootDir);
@@ -630,20 +729,115 @@ export function readSeoOverridesStore(
     if (!parsed || typeof parsed !== "object") {
       return createDefaultSeoOverridesStore();
     }
+    const rawPages =
+      parsed.pages && typeof parsed.pages === "object" ? parsed.pages : {};
+    const sanitizedPages: Record<string, PageSeoOverride> = {};
+    for (const [key, entry] of Object.entries(rawPages)) {
+      if (!entry || typeof entry !== "object") continue;
+      sanitizedPages[key] = {
+        ...entry,
+        title: enforceAffiliateCompliance(entry.title),
+        description: enforceAffiliateCompliance(entry.description),
+      };
+    }
+    const sanitizedHighlight = parsed.trendingHighlight
+      ? {
+          ...parsed.trendingHighlight,
+          badgeText: enforceAffiliateCompliance(
+            parsed.trendingHighlight.badgeText
+          ),
+        }
+      : null;
     return {
       lastOptimizedAt:
         typeof parsed.lastOptimizedAt === "string"
           ? parsed.lastOptimizedAt
           : null,
-      pages:
-        parsed.pages && typeof parsed.pages === "object" ? parsed.pages : {},
+      pages: sanitizedPages,
       topServices: Array.isArray(parsed.topServices) ? parsed.topServices : [],
       topCities: Array.isArray(parsed.topCities) ? parsed.topCities : [],
-      trendingHighlight: parsed.trendingHighlight ?? null,
+      trendingHighlight: sanitizedHighlight,
     };
   } catch {
     return createDefaultSeoOverridesStore();
   }
+}
+
+/**
+ * Applies `enforceAffiliateCompliance` to every stored Title Tag, Meta
+ * Description, and trending badge in `data/seo-overrides.json` and writes the
+ * sanitized JSON back to disk atomically.
+ */
+export function sanitizeSeoOverridesFile(
+  rootDir: string = process.cwd()
+): {
+  store: SeoOverridesStore;
+  totalPagesChecked: number;
+  sanitizedCount: number;
+} {
+  const filePath = resolveDataStorePath("seo-overrides.json", rootDir);
+  if (!fs.existsSync(filePath)) {
+    const empty = createDefaultSeoOverridesStore();
+    return { store: empty, totalPagesChecked: 0, sanitizedCount: 0 };
+  }
+
+  const rawParsed = JSON.parse(
+    fs.readFileSync(filePath, "utf-8")
+  ) as Partial<SeoOverridesStore>;
+  const rawPages =
+    rawParsed && rawParsed.pages && typeof rawParsed.pages === "object"
+      ? rawParsed.pages
+      : {};
+
+  let sanitizedCount = 0;
+  const sanitizedPages: Record<string, PageSeoOverride> = {};
+
+  for (const [key, entry] of Object.entries(rawPages)) {
+    if (!entry || typeof entry !== "object") continue;
+    const cleanTitle = enforceAffiliateCompliance(entry.title ?? "");
+    const cleanDescription = enforceAffiliateCompliance(entry.description ?? "");
+    if (cleanTitle !== entry.title || cleanDescription !== entry.description) {
+      sanitizedCount += 1;
+    }
+    sanitizedPages[key] = {
+      ...entry,
+      title: cleanTitle,
+      description: cleanDescription,
+    };
+  }
+
+  let sanitizedHighlight = rawParsed?.trendingHighlight ?? null;
+  if (sanitizedHighlight && typeof sanitizedHighlight.badgeText === "string") {
+    const cleanBadge = enforceAffiliateCompliance(sanitizedHighlight.badgeText);
+    if (cleanBadge !== sanitizedHighlight.badgeText) {
+      sanitizedCount += 1;
+    }
+    sanitizedHighlight = {
+      ...sanitizedHighlight,
+      badgeText: cleanBadge,
+    };
+  }
+
+  const nextStore: SeoOverridesStore = {
+    lastOptimizedAt:
+      typeof rawParsed?.lastOptimizedAt === "string"
+        ? rawParsed.lastOptimizedAt
+        : null,
+    pages: sanitizedPages,
+    topServices: Array.isArray(rawParsed?.topServices)
+      ? rawParsed.topServices
+      : [],
+    topCities: Array.isArray(rawParsed?.topCities) ? rawParsed.topCities : [],
+    trendingHighlight: sanitizedHighlight,
+  };
+
+  writeJsonAtomically(filePath, nextStore);
+
+  return {
+    store: nextStore,
+    totalPagesChecked: Object.keys(sanitizedPages).length,
+    sanitizedCount,
+  };
 }
 
 /**
@@ -741,8 +935,68 @@ function inferCityFromPage(pagePath: string): string {
 }
 
 /**
- * Generates an upgraded, high-CTR emergency Houston plumbing Meta Title &
- * Meta Description template for pages with impressions > 100 and CTR < 2.5%.
+ * Strictly sanitizes marketing copy, meta titles, and meta descriptions to
+ * comply with Pay-Per-Call & Affiliate network policies:
+ * - Strips/replaces unsubstantiated superlatives & restricted claims
+ *   ("free estimate(s)", "best in town", "#1 plumber", "cheapest",
+ *   "lowest price(s)", "senior discount(s)", "guaranteed").
+ * - Strips all `$` dollar pricing mentions (e.g., "$99", "$50 off", "$75/hr").
+ */
+export function enforceAffiliateCompliance(text: string): string {
+  if (typeof text !== "string" || !text.trim()) {
+    return "";
+  }
+
+  let cleaned = text
+    // Replace "free estimate(s)" (including truncated "free estimat...") with compliant phrasing
+    .replace(
+      /\b(?:get|request)\s+(?:a\s+)?free\s+estimat\w*\b/gi,
+      "request same-day service"
+    )
+    .replace(/\b(?:&|and)\s+free\s+estimat\w*\b/gi, "& same-day service")
+    .replace(/\bor\s+(?:a\s+)?free\s+estimat\w*\b/gi, "or same-day service")
+    .replace(/\bfree\s+estimat\w*\b/gi, "same-day service")
+    // Strip/replace unsubstantiated superlatives & prohibited affiliate claims
+    .replace(/\bbest\s+in\s+town\b/gi, "local")
+    .replace(
+      /#\s*1\s+(?:rated\s+)?(?:plumber|plumbers|plumbing(?:\s+company|\s+service|\s+services)?)\b/gi,
+      "local licensed plumbers"
+    )
+    .replace(/\bcheapest\b/gi, "fast local")
+    .replace(/\blowest\s+prices?\b/gi, "local service")
+    .replace(/\b(?:with\s+|for\s+|&\s+|and\s+)?senior\s+discounts?\b/gi, "")
+    .replace(/\bguaranteed\b/gi, "")
+    // Strip dollar pricing expressions (e.g. "only $99", "save $50 off", "$79.99/hr", "$49+")
+    .replace(
+      /(?:\b(?:only|just|from|starting\s+at|save|up\s+to|for)\s+)?\$\s*\d[\d,]*(?:\.\d{1,2})?(?:\s*(?:\+|off|flat(?:\s+rate)?|per\s+\w+|\/(?:hr|hour|visit|call|service)))?/gi,
+      ""
+    )
+    // Strip any stray dollar signs remaining in marketing copy
+    .replace(/\$/g, "");
+
+  // Clean up duplicate phrases and punctuation artifacts left after stripping
+  cleaned = cleaned
+    .replace(
+      /\bsame-day service(?:\s*(?:&|and|,)\s*same-day service)+\b/gi,
+      "same-day service"
+    )
+    .replace(/\s*&\s*(?=[.,!?;:]|$)/g, "")
+    .replace(/\s*\b(?:and|or|with|for)\s*(?=[.,!?;:]|$)/gi, "")
+    .replace(/\|\s*\|/g, "|")
+    .replace(/,\s*,+/g, ",")
+    .replace(/\s+([.,!?;:])/g, "$1")
+    .replace(/^[\s,|&:-]+/, "")
+    .replace(/[\s,|&-]+$/, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  return cleaned;
+}
+
+/**
+ * Generates an upgraded, high-CTR emergency Houston plumbing Meta Title (<60 chars)
+ * & Meta Description (145-155 chars) template for pages with impressions > 100
+ * and CTR < 2.5%, strictly sanitized via `enforceAffiliateCompliance`.
  */
 export function buildHighCtrPlumbingMetadata(metric: GscPageMetric): {
   title: string;
@@ -750,10 +1004,12 @@ export function buildHighCtrPlumbingMetadata(metric: GscPageMetric): {
 } {
   const serviceLabel = inferServiceFromPage(metric.page);
   const cityLabel = inferCityFromPage(metric.page);
-  const cleanQuery = sanitizeText(metric.topQuery, 70, "");
+  const cleanQuery = enforceAffiliateCompliance(
+    sanitizeText(metric.topQuery, 70, "")
+  );
 
   const cityPattern = new RegExp(
-    `\\b(${cityLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|houston|tx|texas|near me|cost)\\b`,
+    `\\b(${cityLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|houston|tx|texas|near me|cost|price|pricing)\\b`,
     "gi"
   );
   const strippedQuery = cleanQuery
@@ -763,26 +1019,51 @@ export function buildHighCtrPlumbingMetadata(metric: GscPageMetric): {
   const queryTitle = strippedQuery ? titleCase(strippedQuery) : serviceLabel;
 
   const focusTopic =
-    queryTitle && queryTitle.length >= 6 && queryTitle.length <= 26
+    queryTitle && queryTitle.length >= 6 && queryTitle.length <= 24
       ? queryTitle
       : serviceLabel;
 
-  let title = `Urgent ${focusTopic} in ${cityLabel}, TX | Fast Help`;
-  if (title.length > 68) {
-    title = `Urgent ${serviceLabel} in ${cityLabel}, TX | Fast Help`;
-  }
-  if (title.length > 68) {
-    title = `${serviceLabel} in ${cityLabel}, TX | PipeResque`;
-  }
+  const titleCandidates = [
+    `24/7 ${focusTopic} ${cityLabel}, TX | Fast Dispatch`,
+    `24/7 ${serviceLabel} ${cityLabel}, TX | Fast Dispatch`,
+    `24/7 ${serviceLabel} ${cityLabel}, TX | Call Now`,
+    `${serviceLabel} ${cityLabel}, TX | PipeResque`,
+  ].map((candidate) => enforceAffiliateCompliance(candidate));
 
-  const description = `Need fast ${focusTopic.toLowerCase()} in ${cityLabel}, TX? Call (877) 587-3986 now to connect with independent local Houston-area plumbers for urgent repairs & free estimates.`;
+  const selectedTitle =
+    titleCandidates.find((candidate) => candidate.length <= 60) ??
+    enforceAffiliateCompliance(`${serviceLabel} ${cityLabel}, TX`).slice(0, 60);
+
+  const topicLower = focusTopic.toLowerCase();
+  const serviceLower = serviceLabel.toLowerCase();
+  const descriptionCandidates = [
+    `Need fast ${topicLower} in ${cityLabel}, TX? Connect for 24/7 emergency dispatch & same-day service with licensed local technicians. Call (877) 587-3986 now.`,
+    `Need fast ${topicLower} in ${cityLabel}, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.`,
+    `Need fast ${topicLower} in ${cityLabel}, TX? 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986.`,
+    `Need ${serviceLower} in ${cityLabel}, TX? Connect for 24/7 emergency dispatch & same-day service with licensed local technicians. Call (877) 587-3986 now.`,
+    `Need ${serviceLower} in ${cityLabel}, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.`,
+    `24/7 ${serviceLower} in ${cityLabel}, TX. Fast local response & same-day service from licensed local technicians in Houston & nearby areas. Call (877) 587-3986.`,
+  ].map((candidate) => enforceAffiliateCompliance(candidate));
+
+  const idealDescription =
+    descriptionCandidates.find(
+      (candidate) => candidate.length >= 145 && candidate.length <= 155
+    ) ??
+    descriptionCandidates.find((candidate) => candidate.length <= 155) ??
+    enforceAffiliateCompliance(
+      `Need ${serviceLower} in ${cityLabel}, TX? 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.`
+    );
 
   return {
-    title: sanitizeText(title, 68, `Emergency ${serviceLabel} in ${cityLabel}, TX`),
+    title: sanitizeText(
+      enforceAffiliateCompliance(selectedTitle),
+      60,
+      `24/7 ${serviceLabel} ${cityLabel}, TX | Call Now`
+    ),
     description: sanitizeText(
-      description,
-      165,
-      `Need ${serviceLabel.toLowerCase()} in ${cityLabel}, TX? Call (877) 587-3986 to connect with independent local plumbing professionals.`
+      enforceAffiliateCompliance(idealDescription),
+      155,
+      `Need ${serviceLower} in ${cityLabel}, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.`
     ),
   };
 }
@@ -885,11 +1166,18 @@ export function importRawGscJson(
   opportunitiesUpdated: boolean;
 } {
   let rawRows: unknown[] = [];
+  let explicitDailyRows: unknown[] = [];
 
   if (Array.isArray(rawInput)) {
     rawRows = rawInput;
   } else if (rawInput && typeof rawInput === "object") {
     const obj = rawInput as Record<string, unknown>;
+    if (Array.isArray(obj.dailyHistory)) {
+      explicitDailyRows = obj.dailyHistory;
+    } else if (Array.isArray(obj.daily)) {
+      explicitDailyRows = obj.daily;
+    }
+
     if (Array.isArray(obj.pages)) {
       rawRows = obj.pages;
     } else if (Array.isArray(obj.rows)) {
@@ -906,14 +1194,14 @@ export function importRawGscJson(
       Array.isArray((obj.data as Record<string, unknown>).pages)
     ) {
       rawRows = (obj.data as Record<string, unknown>).pages as unknown[];
-    } else if (typeof obj.page === "string") {
+    } else if (typeof obj.page === "string" || typeof obj.date === "string") {
       rawRows = [obj];
     }
   }
 
-  if (rawRows.length === 0) {
+  if (rawRows.length === 0 && explicitDailyRows.length === 0) {
     throw new Error(
-      "No valid GSC rows found. Provide an array of rows or an object containing `rows` or `pages`."
+      "No valid GSC rows found. Provide an array of rows or an object containing `rows`, `pages`, or `dailyHistory`."
     );
   }
 
@@ -928,7 +1216,49 @@ export function importRawGscJson(
       weightedPos: number;
     }
   >();
+  const byDate = new Map<
+    string,
+    { clicks: number; impressions: number; weightedPos: number; rawCtr?: unknown }
+  >();
   const queryRows: RawGscQueryRow[] = [];
+
+  const ingestDailyRecord = (
+    dateKey: string,
+    clicks: number,
+    impressions: number,
+    position: number,
+    rawCtr?: unknown
+  ) => {
+    const existingDay = byDate.get(dateKey);
+    if (!existingDay) {
+      byDate.set(dateKey, {
+        clicks,
+        impressions,
+        weightedPos: position * Math.max(1, impressions),
+        rawCtr,
+      });
+    } else {
+      existingDay.clicks += clicks;
+      existingDay.impressions += impressions;
+      existingDay.weightedPos += position * Math.max(1, impressions);
+    }
+  };
+
+  for (const item of explicitDailyRows.slice(0, 365)) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const keyDate =
+      normalizeIsoDateKey(rec.date) ??
+      (Array.isArray(rec.keys) ? normalizeIsoDateKey(rec.keys[0]) : null);
+    if (!keyDate) continue;
+    ingestDailyRecord(
+      keyDate,
+      Math.round(toFiniteNonNegative(rec.clicks)),
+      Math.round(toFiniteNonNegative(rec.impressions)),
+      Number(toFiniteNonNegative(rec.position).toFixed(1)),
+      rec.ctr
+    );
+  }
 
   for (const item of rawRows.slice(0, MAX_GSC_PAGES * 4)) {
     if (!item || typeof item !== "object") continue;
@@ -936,33 +1266,34 @@ export function importRawGscJson(
 
     let rawPage: unknown = rec.page ?? rec.url ?? rec.landingPage;
     let rawQuery: unknown = rec.topQuery ?? rec.query ?? rec.keyword;
+    let dateKey: string | null = normalizeIsoDateKey(rec.date);
 
-    // Support raw Google Search Console Search Analytics API `keys: [query, page]`
+    // Support raw Google Search Console Search Analytics API `keys: [query, page]` or `keys: ["YYYY-MM-DD"]`
     if (Array.isArray(rec.keys) && rec.keys.length > 0) {
-      const k0 = typeof rec.keys[0] === "string" ? rec.keys[0] : "";
-      const k1 = typeof rec.keys[1] === "string" ? rec.keys[1] : "";
-      if (!rawPage) {
-        if (k1.startsWith("http") || k1.startsWith("/")) {
-          rawPage = k1;
-        } else if (k0.startsWith("http") || k0.startsWith("/")) {
-          rawPage = k0;
+      for (const k of rec.keys) {
+        if (typeof k !== "string") continue;
+        const parsedDate = normalizeIsoDateKey(k);
+        if (!dateKey && parsedDate) {
+          dateKey = parsedDate;
+        } else if (!rawPage && (k.startsWith("http") || k.startsWith("/"))) {
+          rawPage = k;
+        } else if (!rawQuery && !parsedDate) {
+          rawQuery = k;
         }
       }
-      if (!rawQuery) {
-        if (k0 && k0 !== rawPage) {
-          rawQuery = k0;
-        } else if (k1 && k1 !== rawPage) {
-          rawQuery = k1;
-        }
-      }
+    }
+
+    const clicks = Math.round(toFiniteNonNegative(rec.clicks));
+    const impressions = Math.round(toFiniteNonNegative(rec.impressions));
+    const position = Number(toFiniteNonNegative(rec.position).toFixed(1));
+
+    if (dateKey) {
+      ingestDailyRecord(dateKey, clicks, impressions, position, rec.ctr);
     }
 
     const pagePath = normalizePagePath(rawPage);
     if (!pagePath) continue;
 
-    const clicks = Math.round(toFiniteNonNegative(rec.clicks));
-    const impressions = Math.round(toFiniteNonNegative(rec.impressions));
-    const position = Number(toFiniteNonNegative(rec.position).toFixed(1));
     const query = sanitizeText(rawQuery, 140, "");
 
     if (query) {
@@ -1016,14 +1347,27 @@ export function importRawGscJson(
         : 0,
   }));
 
-  if (aggregated.length === 0) {
+  const aggregatedDaily: GscDailyMetric[] = Array.from(byDate.entries())
+    .map(([date, entry]) => ({
+      date,
+      clicks: entry.clicks,
+      impressions: entry.impressions,
+      ctr: normalizeCtrPercent(entry.rawCtr, entry.clicks, entry.impressions),
+      ...(entry.impressions > 0 && entry.weightedPos > 0
+        ? { position: Number((entry.weightedPos / entry.impressions).toFixed(1)) }
+        : {}),
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (aggregated.length === 0 && aggregatedDaily.length === 0) {
     throw new Error(
-      "Could not extract any valid page paths from the provided GSC JSON. Each row must include a valid `page` URL or `/` path."
+      "Could not extract any valid page paths or daily date rows from the provided GSC JSON. Include `page` URLs/paths or ISO `date` rows."
     );
   }
 
   const store = saveGscPerformanceMetrics(aggregated, "post_sync", rootDir, {
     mergeWithExisting: options?.replace !== true,
+    dailyHistory: aggregatedDaily.length > 0 ? aggregatedDaily : undefined,
   });
 
   // Also refresh content/growth/gsc-opportunities.json when query rows are present
@@ -1065,7 +1409,7 @@ export function importRawGscJson(
 
   return {
     store,
-    importedRowCount: aggregated.length,
+    importedRowCount: aggregated.length + aggregatedDaily.length,
     opportunitiesUpdated,
   };
 }

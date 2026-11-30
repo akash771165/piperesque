@@ -66,6 +66,36 @@ export const locations: Location[] = [
     state: "Texas",
     stateCode: "TX",
   },
+  {
+    slug: "hedwig-village",
+    city: "Hedwig Village",
+    state: "Texas",
+    stateCode: "TX",
+  },
+  {
+    slug: "memorial-city",
+    city: "Memorial City",
+    state: "Texas",
+    stateCode: "TX",
+  },
+  {
+    slug: "huntwick-forest",
+    city: "Huntwick Forest",
+    state: "Texas",
+    stateCode: "TX",
+  },
+  {
+    slug: "the-heights",
+    city: "The Heights",
+    state: "Texas",
+    stateCode: "TX",
+  },
+  {
+    slug: "west-university",
+    city: "West University",
+    state: "Texas",
+    stateCode: "TX",
+  },
 ];
 
 export type LocationContent = {
@@ -206,5 +236,70 @@ export const locationContent: Record<string, LocationContent> = {
       "Heavy pine and oak root systems combined with Montgomery County groundwater minerals drive root-related main sewer slowdowns and tankless heat-exchanger scale.",
     housingProfile:
       "Multi-story custom homes and wooded-lot estates often rely on tankless water heaters, recirculating hot-water pumps, and backflow preventer assemblies.",
+  },
+
+  "hedwig-village": {
+    intro:
+      "Explore plumbing service information and independent contractor referrals for homeowners in Hedwig Village, TX (Memorial Villages, 77024).",
+    description:
+      "Connect with licensed local plumbers serving Hedwig Village, TX for emergency sewer line repair, cast-iron pipe camera checks, slab leak detection, and drain clearing.",
+    county: "Harris County",
+    zipSample: "77024",
+    localSoilAndWater:
+      "Mature live oak canopies and expansive West Houston clay soils throughout Hedwig Village place heavy root pressure and seasonal shifting on buried cast-iron and PVC sewer laterals.",
+    housingProfile:
+      "A mix of established 1960s Memorial Villages ranch estates and newer custom residences requires non-invasive sewer camera inspections, trenchless relining options, and high-capacity water heater service.",
+  },
+
+  "memorial-city": {
+    intro:
+      "Explore plumbing service information and independent contractor referrals for homeowners in Memorial City, Houston, TX (77024, 77055).",
+    description:
+      "Connect with licensed local plumbers in Memorial City for non-invasive slab leak detection, sewer camera diagnostics, emergency burst pipes, and water heater repair.",
+    county: "Harris County",
+    zipSample: "77024, 77055",
+    localSoilAndWater:
+      "Expansive Beaumont clay beneath Memorial City subdivisions shifts concrete foundations seasonally, causing under-slab copper pinhole leaks and main sewer lateral joint offsets.",
+    housingProfile:
+      "Established Memorial-area slab-on-grade homes and townhomes commonly require acoustic slab leak pinpointing, hydrostatic sewer testing, and thermal expansion tank upgrades.",
+  },
+
+  "huntwick-forest": {
+    intro:
+      "Explore plumbing service information and independent contractor referrals for homeowners in Huntwick Forest, Houston, TX (77069).",
+    description:
+      "Connect with licensed local plumbers serving Huntwick Forest (77069) for main drain cleaning, hydro-jetting, tree-root sewer stoppages, and emergency plumbing.",
+    county: "Harris County",
+    zipSample: "77069",
+    localSoilAndWater:
+      "Cypress Creek corridor clay-loam soils and mature hardwood root systems in Huntwick Forest frequently infiltrate older residential main drains and backyard sewer cleanouts.",
+    housingProfile:
+      "1970s–1980s two-story slab homes along Champion Forest and FM 1960 often contain original cast-iron branch drains, aging copper supply lines, and attic tank water heaters.",
+  },
+
+  "the-heights": {
+    intro:
+      "Explore plumbing service information and independent contractor referrals for homeowners in Houston Heights, TX (77007, 77008).",
+    description:
+      "Connect with licensed local plumbers serving The Heights for pier-and-beam sewer line repair, cast-iron replacement, leak detection, and same-day drain clearing.",
+    county: "Harris County",
+    zipSample: "77007, 77008",
+    localSoilAndWater:
+      "Inner-loop clay soil expansion combined with century-old neighborhood tree roots stresses both pier-and-beam cast-iron drain stacks and newer townhome PVC sewer connections.",
+    housingProfile:
+      "Historic bungalows on pier-and-beam foundations alongside modern three-story townhomes require tailored sewer camera diagnostics, galvanized supply repiping, and freeze protection.",
+  },
+
+  "west-university": {
+    intro:
+      "Explore plumbing service information and independent contractor referrals for homeowners in West University Place, TX (77005).",
+    description:
+      "Connect with licensed local plumbers serving West University Place (77005) for trenchless sewer line repair, acoustic leak detection, tankless water heaters, and emergency plumbing.",
+    county: "Harris County",
+    zipSample: "77005",
+    localSoilAndWater:
+      "Dense mature tree canopies and moisture-sensitive Inner-Loop clay soils make root intrusion and underground lateral shifts frequent causes of main sewer backups in West University.",
+    housingProfile:
+      "Custom multi-story homes and historic properties with tight lot lines benefit from trenchless CIPP sewer relining, electronic slab leak pinpointing, and pressure-reducing valve service.",
   },
 };

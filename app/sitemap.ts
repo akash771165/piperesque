@@ -69,7 +69,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  // 4. Location + Service Pages (Houston gets all 10; 9 suburbs get 6 high-intent core services = 64 indexable pages)
+  // 4. Location + Service Pages (Houston gets all services + sub-services; suburbs & neighborhoods get core services)
   const coreLocationServices = [
     "emergency-plumbing",
     "sewer-line-repair",
@@ -79,18 +79,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "pipe-repair",
   ];
 
-  const allLocationServices = [
+  const allHoustonLocationServices = [
     ...coreLocationServices,
     "toilet-repair",
     "faucet-repair",
     "commercial-plumbing",
     "residential-plumbing",
+    "expansion-tank-repair",
+    "polybutylene-pipe-replacement",
+    "slab-leak-repair",
+    "hydro-jetting",
+    "trenchless-sewer-repair",
+    "sewer-camera-inspection",
+    "gas-line-repair",
   ];
 
   const locationServicePages: MetadataRoute.Sitemap = [];
   for (const loc of locations) {
     const allowedServices =
-      loc.slug === "houston" ? allLocationServices : coreLocationServices;
+      loc.slug === "houston" ? allHoustonLocationServices : coreLocationServices;
     for (const serviceSlug of allowedServices) {
       locationServicePages.push({
         url: `${baseUrl}/location/${loc.slug}/${serviceSlug}`,
@@ -100,18 +107,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 5. Blog Pages with authentic lastModified timestamps
-  const blogPages: MetadataRoute.Sitemap = blogs.map((blog) => {
-    const publishedDate = new Date(blog.publishedAt);
-    return {
-      url: `${baseUrl}/blog/${blog.slug}`,
-      ...(Number.isNaN(publishedDate.getTime())
-        ? {}
-        : { lastModified: publishedDate }),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    };
-  });
+  // 5. Blog Pages with authentic lastModified timestamps (excluding 301-redirected cannibalized URLs)
+  const redirectedBlogSlugs = new Set([
+    "best-plumber-houston-tx",
+    "24-hour-plumber-houston-tx",
+    "24-hour-emergency-plumber-houston",
+  ]);
+
+  const blogPages: MetadataRoute.Sitemap = blogs
+    .filter((blog) => !redirectedBlogSlugs.has(blog.slug))
+    .map((blog) => {
+      const publishedDate = new Date(blog.publishedAt);
+      return {
+        url: `${baseUrl}/blog/${blog.slug}`,
+        ...(Number.isNaN(publishedDate.getTime())
+          ? {}
+          : { lastModified: publishedDate }),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      };
+    });
 
   return [
     ...staticPages,

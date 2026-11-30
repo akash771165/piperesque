@@ -82,7 +82,7 @@ export default function LeadSmartEmbedSection({
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-500 active:scale-[0.98] sm:text-base"
           >
-            <span>Get a Free Estimate</span>
+            <span>Request Same-Day Service</span>
             <ExternalLink size={16} aria-hidden="true" />
           </a>
         </div>
