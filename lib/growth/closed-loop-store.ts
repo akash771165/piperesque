@@ -1,7 +1,13 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import { readGscRowsFromDataStores } from "@/lib/growth/gsc-opportunities";
+import {
+  existsWithServerlessFallback,
+  getStorageMode,
+  readJsonWithServerlessFallback,
+  writeJsonWithServerlessFallback,
+  type StorageMode,
+} from "@/lib/growth/serverless-storage";
 import {
   DEFAULT_GSC_SITE_URL,
   resolveSafeStorePath,
@@ -12,6 +18,7 @@ import {
 
 export const MAX_REVENUE_LOGS = 250;
 export const MAX_GSC_PAGES = 500;
+export const MAX_GSC_QUERIES = 1000;
 
 export interface RevenueLogEntry {
   id: string;
@@ -22,7 +29,11 @@ export interface RevenueLogEntry {
   status: string;
   city: string;
   service: string;
+  zip?: string;
+  callId?: string;
   page?: string;
+  isTest?: boolean;
+  tag?: string;
   source: "leadsmart_webhook" | "site_intent" | "dashboard_simulation";
 }
 
@@ -58,13 +69,20 @@ export interface GscDailyMetric {
 
 export interface GscPerformanceStore {
   lastSyncedAt: string | null;
-  source: "post_sync" | "google_search_console_api" | "local_cache" | "none";
+  source:
+    | "post_sync"
+    | "csv_import"
+    | "google_search_console_api"
+    | "local_cache"
+    | "awaiting_real_sync"
+    | "none";
   totals: {
     clicks: number;
     impressions: number;
     avgCtr: number; // percentage 0..100
   };
   pages: GscPageMetric[];
+  queries?: RawGscQueryRow[];
   dailyHistory?: GscDailyMetric[];
 }
 
@@ -72,6 +90,10 @@ export interface PageSeoOverride {
   page: string;
   title: string;
   description: string;
+  canonicalUrl?: string;
+  h1?: string;
+  noindex?: boolean;
+  updatedBy?: string;
   topQuery: string;
   previousCtr: number;
   impressions: number;
@@ -222,16 +244,13 @@ export function resolveDataStorePath(
   return resolved;
 }
 
-function writeJsonAtomically(filePath: string, payload: unknown): void {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${crypto
-    .randomBytes(4)
-    .toString("hex")}.tmp`;
-  fs.writeFileSync(tmpPath, `${JSON.stringify(payload, null, 2)}\n`, "utf-8");
-  fs.renameSync(tmpPath, filePath);
+function writeJsonAtomically(
+  filePath: string,
+  payload: unknown,
+  rootDir: string = process.cwd()
+): { filePath: string; storageMode: StorageMode } {
+  const result = writeJsonWithServerlessFallback(filePath, payload, { rootDir });
+  return { filePath: result.filePath, storageMode: result.storageMode };
 }
 
 export function createDefaultRevenueStore(): ClosedLoopRevenueStore {
@@ -252,13 +271,14 @@ export function createDefaultRevenueStore(): ClosedLoopRevenueStore {
 export function createDefaultGscStore(): GscPerformanceStore {
   return {
     lastSyncedAt: null,
-    source: "none",
+    source: "awaiting_real_sync",
     totals: {
       clicks: 0,
       impressions: 0,
       avgCtr: 0,
     },
     pages: [],
+    queries: [],
     dailyHistory: [],
   };
 }
@@ -284,15 +304,9 @@ export function ensureClosedLoopDataStores(
   revenueStore: ClosedLoopRevenueStore;
   gscStore: GscPerformanceStore;
   overrides: SeoOverridesStore;
+  storageMode: StorageMode;
 } {
-  const dataDir = path.resolve(rootDir, "data");
-  try {
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
-  } catch {
-    // Gracefully continue if directory creation is restricted
-  }
+  let activeStorageMode: StorageMode = getStorageMode({ rootDir });
 
   const ensureValidFile = <T>(
     fileName: "revenue-store.json" | "gsc-store.json" | "seo-overrides.json",
@@ -300,19 +314,24 @@ export function ensureClosedLoopDataStores(
   ): void => {
     try {
       const filePath = resolveDataStorePath(fileName, rootDir);
-      if (!fs.existsSync(filePath)) {
-        writeJsonAtomically(filePath, createDefault());
+      if (!existsWithServerlessFallback(filePath, { rootDir })) {
+        const res = writeJsonAtomically(filePath, createDefault(), rootDir);
+        activeStorageMode = res.storageMode;
         return;
       }
-      const raw = fs.readFileSync(filePath, "utf-8");
-      const parsed = JSON.parse(raw);
+      const { data: parsed } = readJsonWithServerlessFallback<unknown>(
+        filePath,
+        { rootDir }
+      );
       if (!parsed || typeof parsed !== "object") {
-        writeJsonAtomically(filePath, createDefault());
+        const res = writeJsonAtomically(filePath, createDefault(), rootDir);
+        activeStorageMode = res.storageMode;
       }
     } catch {
       try {
         const filePath = resolveDataStorePath(fileName, rootDir);
-        writeJsonAtomically(filePath, createDefault());
+        const res = writeJsonAtomically(filePath, createDefault(), rootDir);
+        activeStorageMode = res.storageMode;
       } catch {
         // Never throw unhandled errors during auto-init
       }
@@ -327,7 +346,12 @@ export function ensureClosedLoopDataStores(
   const { store: gscStore } = loadEffectiveGscPages(rootDir);
   const overrides = readSeoOverridesStore(rootDir);
 
-  return { revenueStore, gscStore, overrides };
+  return {
+    revenueStore,
+    gscStore,
+    overrides,
+    storageMode: activeStorageMode,
+  };
 }
 
 export function readClosedLoopRevenueStore(
@@ -335,12 +359,9 @@ export function readClosedLoopRevenueStore(
 ): ClosedLoopRevenueStore {
   try {
     const filePath = resolveDataStorePath("revenue-store.json", rootDir);
-    if (!fs.existsSync(filePath)) {
-      return createDefaultRevenueStore();
-    }
-    const parsed = JSON.parse(
-      fs.readFileSync(filePath, "utf-8")
-    ) as Partial<ClosedLoopRevenueStore>;
+    const { data: parsed } = readJsonWithServerlessFallback<
+      Partial<ClosedLoopRevenueStore>
+    >(filePath, { rootDir });
     if (!parsed || typeof parsed !== "object") {
       return createDefaultRevenueStore();
     }
@@ -378,13 +399,20 @@ export function recordLeadSmartConversion(
     status?: string;
     city?: string;
     service?: string;
+    zip?: string;
+    callId?: string;
     page?: string;
+    isTest?: boolean;
     source?: "leadsmart_webhook" | "dashboard_simulation";
     timestamp?: string;
     incrementIntent?: boolean;
   },
   rootDir: string = process.cwd()
-): { store: ClosedLoopRevenueStore; entry: RevenueLogEntry } {
+): {
+  store: ClosedLoopRevenueStore;
+  entry: RevenueLogEntry;
+  storageMode: StorageMode;
+} {
   const store = readClosedLoopRevenueStore(rootDir);
   const timestamp = input.timestamp || new Date().toISOString();
   const dateKey = timestamp.slice(0, 10);
@@ -394,7 +422,11 @@ export function recordLeadSmartConversion(
   const status = sanitizeText(input.status, 40, "sold").toLowerCase();
   const city = resolveCanonicalCity(input.city).label;
   const service = resolveCanonicalService(input.service).label;
+  const zip = sanitizeText(input.zip, 16, "") || undefined;
+  const callId = sanitizeText(input.callId, 80, "") || undefined;
   const page = normalizePagePath(input.page) ?? undefined;
+  const source = input.source ?? "leadsmart_webhook";
+  const isTest = Boolean(input.isTest || source === "dashboard_simulation");
 
   const isQualifiedSale =
     status !== "rejected" &&
@@ -411,8 +443,11 @@ export function recordLeadSmartConversion(
     status,
     city,
     service,
+    ...(zip ? { zip } : {}),
+    ...(callId ? { callId } : {}),
     ...(page ? { page } : {}),
-    source: input.source ?? "leadsmart_webhook",
+    ...(isTest ? { isTest: true, tag: "[TEST]" } : {}),
+    source,
   };
 
   if (input.incrementIntent) {
@@ -442,9 +477,79 @@ export function recordLeadSmartConversion(
   store.logs = [entry, ...store.logs].slice(0, MAX_REVENUE_LOGS);
 
   const filePath = resolveDataStorePath("revenue-store.json", rootDir);
-  writeJsonAtomically(filePath, store);
+  const { storageMode } = writeJsonAtomically(filePath, store, rootDir);
 
-  return { store, entry };
+  return { store, entry, storageMode };
+}
+
+/**
+ * Removes all simulated `[TEST]` leads from `data/revenue-store.json` and
+ * recalculates totals strictly from remaining live webhook / site intent records.
+ */
+export function clearTestLeads(
+  rootDir: string = process.cwd()
+): {
+  store: ClosedLoopRevenueStore;
+  removedCount: number;
+  storageMode: StorageMode;
+} {
+  const existing = readClosedLoopRevenueStore(rootDir);
+  const isSimulated = (entry: RevenueLogEntry): boolean =>
+    Boolean(entry.isTest || entry.source === "dashboard_simulation");
+
+  const keptLogs = existing.logs.filter((entry) => !isSimulated(entry));
+  const removedCount = existing.logs.length - keptLogs.length;
+
+  const rebuilt = createDefaultRevenueStore();
+  for (const log of keptLogs) {
+    const dateKey =
+      typeof log.timestamp === "string" && log.timestamp.length >= 10
+        ? log.timestamp.slice(0, 10)
+        : null;
+    if (log.eventType === "intent") {
+      if (log.channel === "call") rebuilt.callIntents += 1;
+      else rebuilt.formIntents += 1;
+    } else {
+      const isQualifiedSale =
+        log.status !== "rejected" &&
+        log.status !== "duplicate" &&
+        log.status !== "unqualified" &&
+        log.status !== "spam";
+      if (isQualifiedSale) {
+        const payout = Number(toFiniteNonNegative(log.payout).toFixed(2));
+        rebuilt.qualifiedLeads += 1;
+        rebuilt.revenue = Number((rebuilt.revenue + payout).toFixed(2));
+        if (log.channel === "call") rebuilt.soldCalls += 1;
+        else rebuilt.soldForms += 1;
+        if (dateKey) {
+          rebuilt.dailyQualifiedLeads[dateKey] =
+            (rebuilt.dailyQualifiedLeads[dateKey] ?? 0) + 1;
+          rebuilt.dailyRevenue[dateKey] = Number(
+            ((rebuilt.dailyRevenue[dateKey] ?? 0) + payout).toFixed(2)
+          );
+        }
+      }
+    }
+  }
+  rebuilt.logs = keptLogs;
+  rebuilt.lastUpdated = keptLogs[0]?.timestamp ?? null;
+
+  const filePath = resolveDataStorePath("revenue-store.json", rootDir);
+  const { storageMode } = writeJsonAtomically(filePath, rebuilt, rootDir);
+
+  return { store: rebuilt, removedCount, storageMode };
+}
+
+/**
+ * Resets `data/revenue-store.json` to a clean zero baseline.
+ */
+export function resetRevenueStore(
+  rootDir: string = process.cwd()
+): { store: ClosedLoopRevenueStore; storageMode: StorageMode } {
+  const clean = createDefaultRevenueStore();
+  const filePath = resolveDataStorePath("revenue-store.json", rootDir);
+  const { storageMode } = writeJsonAtomically(filePath, clean, rootDir);
+  return { store: clean, storageMode };
 }
 
 export function recordSiteIntent(
@@ -457,7 +562,11 @@ export function recordSiteIntent(
     timestamp?: string;
   },
   rootDir: string = process.cwd()
-): { store: ClosedLoopRevenueStore; entry: RevenueLogEntry } {
+): {
+  store: ClosedLoopRevenueStore;
+  entry: RevenueLogEntry;
+  storageMode: StorageMode;
+} {
   const store = readClosedLoopRevenueStore(rootDir);
   const timestamp = input.timestamp || new Date().toISOString();
   const channel: "call" | "form" = input.type === "form" ? "form" : "call";
@@ -492,9 +601,9 @@ export function recordSiteIntent(
   store.logs = [entry, ...store.logs].slice(0, MAX_REVENUE_LOGS);
 
   const filePath = resolveDataStorePath("revenue-store.json", rootDir);
-  writeJsonAtomically(filePath, store);
+  const { storageMode } = writeJsonAtomically(filePath, store, rootDir);
 
-  return { store, entry };
+  return { store, entry, storageMode };
 }
 
 function normalizeIsoDateKey(rawDate: unknown): string | null {
@@ -536,38 +645,48 @@ export function readGscPerformanceStore(
 ): GscPerformanceStore {
   try {
     const filePath = resolveDataStorePath("gsc-store.json", rootDir);
-    if (!fs.existsSync(filePath)) {
-      return createDefaultGscStore();
-    }
-    const parsed = JSON.parse(
-      fs.readFileSync(filePath, "utf-8")
-    ) as Partial<GscPerformanceStore>;
+    const { data: parsed } = readJsonWithServerlessFallback<
+      Partial<GscPerformanceStore>
+    >(filePath, { rootDir });
     if (!parsed || typeof parsed !== "object") {
       return createDefaultGscStore();
     }
     const pages = Array.isArray(parsed.pages) ? parsed.pages : [];
+    const queries = Array.isArray(parsed.queries) ? parsed.queries : [];
     const dailyHistory = normalizeDailyHistoryList(parsed.dailyHistory);
     const totals =
       pages.length > 0
         ? computeGscTotals(pages)
-        : dailyHistory.length > 0
+        : queries.length > 0
           ? computeGscTotals(
-              dailyHistory.map((d) => ({
-                page: "/",
-                topQuery: "",
-                clicks: d.clicks,
-                impressions: d.impressions,
-                ctr: d.ctr,
-                position: d.position ?? 0,
+              queries.map((q) => ({
+                page: q.page || "/",
+                topQuery: q.query,
+                clicks: q.clicks,
+                impressions: q.impressions,
+                ctr: q.ctr <= 1 ? q.ctr * 100 : q.ctr,
+                position: q.position,
               }))
             )
-          : computeGscTotals([]);
+          : dailyHistory.length > 0
+            ? computeGscTotals(
+                dailyHistory.map((d) => ({
+                  page: "/",
+                  topQuery: "",
+                  clicks: d.clicks,
+                  impressions: d.impressions,
+                  ctr: d.ctr,
+                  position: d.position ?? 0,
+                }))
+              )
+            : computeGscTotals([]);
     return {
       lastSyncedAt:
         typeof parsed.lastSyncedAt === "string" ? parsed.lastSyncedAt : null,
-      source: parsed.source ?? "none",
+      source: parsed.source ?? "awaiting_real_sync",
       totals,
       pages,
+      ...(queries.length > 0 ? { queries } : {}),
       ...(dailyHistory.length > 0 ? { dailyHistory } : {}),
     };
   } catch {
@@ -631,6 +750,7 @@ export function saveGscPerformanceMetrics(
   rootDir: string = process.cwd(),
   options?: {
     mergeWithExisting?: boolean;
+    queries?: RawGscQueryRow[];
     dailyHistory?: Array<{
       date: string;
       clicks?: number;
@@ -673,6 +793,38 @@ export function saveGscPerformanceMetrics(
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, MAX_GSC_PAGES);
 
+  const byQuery = new Map<string, RawGscQueryRow>();
+  for (const existingQ of existing.queries ?? []) {
+    if (existingQ?.query) {
+      byQuery.set(`${existingQ.query.toLowerCase()}||${existingQ.page ?? ""}`, existingQ);
+    }
+  }
+  if (Array.isArray(options?.queries)) {
+    for (const q of options.queries.slice(0, MAX_GSC_QUERIES)) {
+      const cleanQuery = sanitizeText(q.query, 160, "");
+      if (!cleanQuery) continue;
+      const clicks = Math.round(toFiniteNonNegative(q.clicks));
+      const impressions = Math.round(toFiniteNonNegative(q.impressions));
+      const ctrFrac =
+        impressions > 0
+          ? clicks / impressions
+          : normalizeCtrPercent(q.ctr, clicks, impressions) / 100;
+      const position = Number(toFiniteNonNegative(q.position).toFixed(1));
+      const page = q.page ? normalizePagePath(q.page) ?? undefined : undefined;
+      byQuery.set(`${cleanQuery.toLowerCase()}||${page ?? ""}`, {
+        query: cleanQuery,
+        ...(page ? { page } : {}),
+        clicks,
+        impressions,
+        ctr: ctrFrac,
+        position,
+      });
+    }
+  }
+  const queries = Array.from(byQuery.values())
+    .sort((a, b) => b.impressions - a.impressions)
+    .slice(0, MAX_GSC_QUERIES);
+
   const byDate = new Map<string, GscDailyMetric>();
   for (const entry of existing.dailyHistory ?? []) {
     byDate.set(entry.date, entry);
@@ -689,29 +841,41 @@ export function saveGscPerformanceMetrics(
   const totals =
     pages.length > 0
       ? computeGscTotals(pages)
-      : dailyHistory.length > 0
+      : queries.length > 0
         ? computeGscTotals(
-            dailyHistory.map((d) => ({
-              page: "/",
-              topQuery: "",
-              clicks: d.clicks,
-              impressions: d.impressions,
-              ctr: d.ctr,
-              position: d.position ?? 0,
+            queries.map((q) => ({
+              page: q.page || "/",
+              topQuery: q.query,
+              clicks: q.clicks,
+              impressions: q.impressions,
+              ctr: q.ctr <= 1 ? q.ctr * 100 : q.ctr,
+              position: q.position,
             }))
           )
-        : computeGscTotals([]);
+        : dailyHistory.length > 0
+          ? computeGscTotals(
+              dailyHistory.map((d) => ({
+                page: "/",
+                topQuery: "",
+                clicks: d.clicks,
+                impressions: d.impressions,
+                ctr: d.ctr,
+                position: d.position ?? 0,
+              }))
+            )
+          : computeGscTotals([]);
 
   const store: GscPerformanceStore = {
     lastSyncedAt: new Date().toISOString(),
     source,
     totals,
     pages,
+    ...(queries.length > 0 ? { queries } : {}),
     ...(dailyHistory.length > 0 ? { dailyHistory } : {}),
   };
 
   const filePath = resolveDataStorePath("gsc-store.json", rootDir);
-  writeJsonAtomically(filePath, store);
+  writeJsonAtomically(filePath, store, rootDir);
   return store;
 }
 
@@ -720,12 +884,9 @@ export function readSeoOverridesStore(
 ): SeoOverridesStore {
   try {
     const filePath = resolveDataStorePath("seo-overrides.json", rootDir);
-    if (!fs.existsSync(filePath)) {
-      return createDefaultSeoOverridesStore();
-    }
-    const parsed = JSON.parse(
-      fs.readFileSync(filePath, "utf-8")
-    ) as Partial<SeoOverridesStore>;
+    const { data: parsed } = readJsonWithServerlessFallback<
+      Partial<SeoOverridesStore>
+    >(filePath, { rootDir });
     if (!parsed || typeof parsed !== "object") {
       return createDefaultSeoOverridesStore();
     }
@@ -776,14 +937,14 @@ export function sanitizeSeoOverridesFile(
   sanitizedCount: number;
 } {
   const filePath = resolveDataStorePath("seo-overrides.json", rootDir);
-  if (!fs.existsSync(filePath)) {
+  const { data: rawParsed } = readJsonWithServerlessFallback<
+    Partial<SeoOverridesStore>
+  >(filePath, { rootDir });
+  if (!rawParsed || typeof rawParsed !== "object") {
     const empty = createDefaultSeoOverridesStore();
     return { store: empty, totalPagesChecked: 0, sanitizedCount: 0 };
   }
 
-  const rawParsed = JSON.parse(
-    fs.readFileSync(filePath, "utf-8")
-  ) as Partial<SeoOverridesStore>;
   const rawPages =
     rawParsed && rawParsed.pages && typeof rawParsed.pages === "object"
       ? rawParsed.pages
@@ -831,7 +992,7 @@ export function sanitizeSeoOverridesFile(
     trendingHighlight: sanitizedHighlight,
   };
 
-  writeJsonAtomically(filePath, nextStore);
+  writeJsonAtomically(filePath, nextStore, rootDir);
 
   return {
     store: nextStore,
@@ -1149,29 +1310,193 @@ export function loadEffectiveGscPages(
   return { store: saved, seededFromCache: true };
 }
 
+function parseCsvNumber(raw: string | undefined): number {
+  if (!raw) return 0;
+  const cleaned = raw.replace(/[,%\s]+/g, "").trim();
+  const num = Number(cleaned);
+  return Number.isFinite(num) && num >= 0 ? num : 0;
+}
+
+function parseCsvLines(csvText: string): string[][] {
+  const normalized = csvText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const rows: string[][] = [];
+  let currentRow: string[] = [];
+  let currentCell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < normalized.length; i += 1) {
+    const ch = normalized[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (normalized[i + 1] === '"') {
+          currentCell += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        currentCell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      currentRow.push(currentCell.trim());
+      currentCell = "";
+    } else if (ch === "\n") {
+      currentRow.push(currentCell.trim());
+      if (currentRow.some((cell) => cell.length > 0)) {
+        rows.push(currentRow);
+      }
+      currentRow = [];
+      currentCell = "";
+    } else {
+      currentCell += ch;
+    }
+  }
+
+  if (currentCell.length > 0 || currentRow.length > 0) {
+    currentRow.push(currentCell.trim());
+    if (currentRow.some((cell) => cell.length > 0)) {
+      rows.push(currentRow);
+    }
+  }
+
+  return rows;
+}
+
 /**
- * Parses and imports real Google Search Console JSON pasted or uploaded from
- * the dashboard (supports arrays, `{ rows }`, `{ pages }`, `{ data: { rows } }`,
+ * Parses Google Search Console CSV exports (`Queries.csv`, `Pages.csv`,
+ * `Dates.csv`, or combined Query+Page CSVs) into structured row objects.
+ */
+export function parseGscCsvText(csvText: string): {
+  rows: Array<Record<string, unknown>>;
+  detectedKind: "queries" | "pages" | "dates" | "combined";
+} {
+  const matrix = parseCsvLines(csvText);
+  if (matrix.length < 2) {
+    throw new Error(
+      "CSV must include a header row and at least one data row (e.g., Top queries,Clicks,Impressions,CTR,Position)."
+    );
+  }
+
+  const headers = matrix[0].map((h) =>
+    h.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
+  );
+
+  const findHeaderIndex = (candidates: string[]): number =>
+    headers.findIndex((h) => candidates.includes(h));
+
+  const queryIdx = findHeaderIndex(["top queries", "query", "queries", "keyword", "search query"]);
+  const pageIdx = findHeaderIndex(["top pages", "page", "pages", "url", "landing page"]);
+  const dateIdx = findHeaderIndex(["date", "day"]);
+  const clicksIdx = findHeaderIndex(["clicks", "click"]);
+  const impressionsIdx = findHeaderIndex(["impressions", "impression", "impr"]);
+  const ctrIdx = findHeaderIndex(["ctr", "click through rate"]);
+  const positionIdx = findHeaderIndex(["position", "avg position", "average position", "pos"]);
+
+  if (queryIdx === -1 && pageIdx === -1 && dateIdx === -1) {
+    throw new Error(
+      "Unrecognized GSC CSV headers. Expected `Top queries`, `Top pages`, or `Date` along with `Clicks`, `Impressions`, `CTR`, and `Position`."
+    );
+  }
+
+  const rows: Array<Record<string, unknown>> = [];
+  for (const cells of matrix.slice(1, MAX_GSC_QUERIES + 1)) {
+    const record: Record<string, unknown> = {};
+    if (queryIdx !== -1 && cells[queryIdx]) {
+      record.query = cells[queryIdx];
+    }
+    if (pageIdx !== -1 && cells[pageIdx]) {
+      record.page = cells[pageIdx];
+    }
+    if (dateIdx !== -1 && cells[dateIdx]) {
+      record.date = cells[dateIdx];
+    }
+    if (clicksIdx !== -1) {
+      record.clicks = Math.round(parseCsvNumber(cells[clicksIdx]));
+    }
+    if (impressionsIdx !== -1) {
+      record.impressions = Math.round(parseCsvNumber(cells[impressionsIdx]));
+    }
+    if (ctrIdx !== -1 && cells[ctrIdx]) {
+      record.ctr = parseCsvNumber(cells[ctrIdx]);
+    }
+    if (positionIdx !== -1 && cells[positionIdx]) {
+      record.position = Number(parseCsvNumber(cells[positionIdx]).toFixed(1));
+    }
+
+    if (record.query || record.page || record.date) {
+      rows.push(record);
+    }
+  }
+
+  if (rows.length === 0) {
+    throw new Error("No valid data rows found in the provided GSC CSV.");
+  }
+
+  const detectedKind: "queries" | "pages" | "dates" | "combined" =
+    queryIdx !== -1 && pageIdx !== -1
+      ? "combined"
+      : pageIdx !== -1
+        ? "pages"
+        : dateIdx !== -1
+          ? "dates"
+          : "queries";
+
+  return { rows, detectedKind };
+}
+
+/**
+ * Parses and imports real Google Search Console JSON or CSV (`Queries.csv`,
+ * `Pages.csv`, `Dates.csv`, arrays, `{ rows }`, `{ pages }`, `{ data: { rows } }`,
  * and raw GSC Search Analytics `{ rows: [{ keys: [query, page], ... }] }`).
  * Updates `data/gsc-store.json` and, when query rows are present, refreshes
- * `content/growth/gsc-opportunities.json` so all dashboard widgets stay unified.
+ * `content/growth/gsc-opportunities.json` using serverless-safe storage.
  */
 export function importRawGscJson(
   rawInput: unknown,
   rootDir: string = process.cwd(),
-  options?: { replace?: boolean }
+  options?: { replace?: boolean; sourceOverride?: GscPerformanceStore["source"] }
 ): {
   store: GscPerformanceStore;
   importedRowCount: number;
+  importedPagesCount: number;
+  importedQueriesCount: number;
+  importedDaysCount: number;
   opportunitiesUpdated: boolean;
+  storageMode: StorageMode;
 } {
+  let effectiveInput: unknown = rawInput;
+  let inferredSource: GscPerformanceStore["source"] =
+    options?.sourceOverride ?? "post_sync";
+
+  if (typeof rawInput === "string") {
+    const trimmed = rawInput.replace(/^\uFEFF/, "").trim();
+    if (!trimmed) {
+      throw new Error("GSC payload is empty. Paste valid GSC CSV or JSON.");
+    }
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      try {
+        effectiveInput = JSON.parse(trimmed);
+      } catch {
+        throw new Error(
+          "Invalid JSON syntax. Please paste valid Google Search Console JSON or CSV."
+        );
+      }
+    } else {
+      const parsedCsv = parseGscCsvText(trimmed);
+      effectiveInput = { rows: parsedCsv.rows };
+      inferredSource = options?.sourceOverride ?? "csv_import";
+    }
+  }
+
   let rawRows: unknown[] = [];
   let explicitDailyRows: unknown[] = [];
 
-  if (Array.isArray(rawInput)) {
-    rawRows = rawInput;
-  } else if (rawInput && typeof rawInput === "object") {
-    const obj = rawInput as Record<string, unknown>;
+  if (Array.isArray(effectiveInput)) {
+    rawRows = effectiveInput;
+  } else if (effectiveInput && typeof effectiveInput === "object") {
+    const obj = effectiveInput as Record<string, unknown>;
     if (Array.isArray(obj.dailyHistory)) {
       explicitDailyRows = obj.dailyHistory;
     } else if (Array.isArray(obj.daily)) {
@@ -1182,6 +1507,8 @@ export function importRawGscJson(
       rawRows = obj.pages;
     } else if (Array.isArray(obj.rows)) {
       rawRows = obj.rows;
+    } else if (Array.isArray(obj.queries)) {
+      rawRows = obj.queries;
     } else if (
       obj.data &&
       typeof obj.data === "object" &&
@@ -1194,14 +1521,18 @@ export function importRawGscJson(
       Array.isArray((obj.data as Record<string, unknown>).pages)
     ) {
       rawRows = (obj.data as Record<string, unknown>).pages as unknown[];
-    } else if (typeof obj.page === "string" || typeof obj.date === "string") {
+    } else if (
+      typeof obj.page === "string" ||
+      typeof obj.date === "string" ||
+      typeof obj.query === "string"
+    ) {
       rawRows = [obj];
     }
   }
 
   if (rawRows.length === 0 && explicitDailyRows.length === 0) {
     throw new Error(
-      "No valid GSC rows found. Provide an array of rows or an object containing `rows`, `pages`, or `dailyHistory`."
+      "No valid GSC rows found. Provide Queries.csv, Pages.csv, Dates.csv, or JSON containing `rows`, `pages`, `queries`, or `dailyHistory`."
     );
   }
 
@@ -1292,9 +1623,7 @@ export function importRawGscJson(
     }
 
     const pagePath = normalizePagePath(rawPage);
-    if (!pagePath) continue;
-
-    const query = sanitizeText(rawQuery, 140, "");
+    const query = sanitizeText(rawQuery, 160, "");
 
     if (query) {
       const ctrFraction =
@@ -1303,13 +1632,15 @@ export function importRawGscJson(
           : normalizeCtrPercent(rec.ctr, clicks, impressions) / 100;
       queryRows.push({
         query,
-        page: pagePath,
+        ...(pagePath ? { page: pagePath } : {}),
         clicks,
         impressions,
         ctr: ctrFraction,
         position,
       });
     }
+
+    if (!pagePath) continue;
 
     const existing = byPage.get(pagePath);
     if (!existing) {
@@ -1359,18 +1690,23 @@ export function importRawGscJson(
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  if (aggregated.length === 0 && aggregatedDaily.length === 0) {
+  if (
+    aggregated.length === 0 &&
+    aggregatedDaily.length === 0 &&
+    queryRows.length === 0
+  ) {
     throw new Error(
-      "Could not extract any valid page paths or daily date rows from the provided GSC JSON. Include `page` URLs/paths or ISO `date` rows."
+      "Could not extract any valid queries, page paths, or daily date rows from the provided GSC data."
     );
   }
 
-  const store = saveGscPerformanceMetrics(aggregated, "post_sync", rootDir, {
+  const store = saveGscPerformanceMetrics(aggregated, inferredSource, rootDir, {
     mergeWithExisting: options?.replace !== true,
+    queries: queryRows.length > 0 ? queryRows : undefined,
     dailyHistory: aggregatedDaily.length > 0 ? aggregatedDaily : undefined,
   });
 
-  // Also refresh content/growth/gsc-opportunities.json when query rows are present
+  // Refresh content/growth/gsc-opportunities.json when query rows are present
   let opportunitiesUpdated = false;
   if (queryRows.length > 0) {
     try {
@@ -1397,9 +1733,9 @@ export function importRawGscJson(
           },
           queries: topQueries,
           auditNotice:
-            "Updated via verified Search Console JSON import from the Growth Engine Dashboard.",
+            "Updated via verified Search Console CSV/JSON import from the Growth Engine Dashboard.",
         };
-        writeJsonAtomically(oppPath, oppStore);
+        writeJsonAtomically(oppPath, oppStore, rootDir);
         opportunitiesUpdated = true;
       }
     } catch {
@@ -1407,10 +1743,19 @@ export function importRawGscJson(
     }
   }
 
+  const importedRowCount =
+    aggregated.length > 0 || aggregatedDaily.length > 0
+      ? aggregated.length + aggregatedDaily.length
+      : queryRows.length;
+
   return {
     store,
-    importedRowCount: aggregated.length + aggregatedDaily.length,
+    importedRowCount,
+    importedPagesCount: aggregated.length,
+    importedQueriesCount: queryRows.length,
+    importedDaysCount: aggregatedDaily.length,
     opportunitiesUpdated,
+    storageMode: getStorageMode({ rootDir }),
   };
 }
 
@@ -1431,6 +1776,7 @@ export function runSiteAutoOptimizer(
   revenueStore: ClosedLoopRevenueStore;
   optimizedPageCount: number;
   optimizedPages: PageSeoOverride[];
+  storageMode: StorageMode;
 } {
   const { store: gscStore } = loadEffectiveGscPages(rootDir);
   const revenueStore = readClosedLoopRevenueStore(rootDir);
@@ -1460,12 +1806,22 @@ export function runSiteAutoOptimizer(
     }
   }
 
-  // Analyze revenue-store.json conversions first, falling back to intent logs
-  const conversionLogs = revenueStore.logs.filter(
+  const realConversionLogs = revenueStore.logs.filter(
+    (entry) =>
+      entry.eventType === "conversion" &&
+      entry.status !== "rejected" &&
+      !entry.isTest &&
+      entry.source !== "dashboard_simulation"
+  );
+  const allConversionLogs = revenueStore.logs.filter(
     (entry) => entry.eventType === "conversion" && entry.status !== "rejected"
   );
   const analysisPool =
-    conversionLogs.length > 0 ? conversionLogs : revenueStore.logs;
+    realConversionLogs.length > 0
+      ? realConversionLogs
+      : allConversionLogs.length > 0
+        ? allConversionLogs
+        : revenueStore.logs;
 
   const serviceStats = new Map<
     string,
@@ -1526,9 +1882,13 @@ export function runSiteAutoOptimizer(
     };
   } else if (gscStore.pages.length > 0) {
     // Fallback to highest-impression Houston service page from real GSC data when no leads are logged yet
-    const topDemandPage = [...gscStore.pages]
-      .filter((p) => p.page.startsWith("/services/") || p.page.startsWith("/location/"))
-      .sort((a, b) => b.impressions - a.impressions)[0] ?? gscStore.pages[0];
+    const topDemandPage =
+      [...gscStore.pages]
+        .filter(
+          (p) =>
+            p.page.startsWith("/services/") || p.page.startsWith("/location/")
+        )
+        .sort((a, b) => b.impressions - a.impressions)[0] ?? gscStore.pages[0];
     if (topDemandPage) {
       const winningService = resolveCanonicalService(
         inferServiceFromPage(topDemandPage.page)
@@ -1558,7 +1918,7 @@ export function runSiteAutoOptimizer(
   };
 
   const filePath = resolveDataStorePath("seo-overrides.json", rootDir);
-  writeJsonAtomically(filePath, nextOverrides);
+  const { storageMode } = writeJsonAtomically(filePath, nextOverrides, rootDir);
 
   return {
     overrides: nextOverrides,
@@ -1566,5 +1926,6 @@ export function runSiteAutoOptimizer(
     revenueStore,
     optimizedPageCount: newlyOptimized.length,
     optimizedPages: newlyOptimized,
+    storageMode,
   };
 }

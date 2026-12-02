@@ -12,6 +12,7 @@ import {
   extractClientIp,
   isCrossOriginRequest,
 } from "@/lib/growth/route-security";
+import { getStorageMode, type StorageMode } from "@/lib/growth/serverless-storage";
 
 export interface GscManualSyncResponseBody {
   success: boolean;
@@ -20,6 +21,7 @@ export interface GscManualSyncResponseBody {
   syncedAt: string;
   storeFile: string;
   written: boolean;
+  storageMode?: StorageMode;
   asOfDate: string | null;
   queriesFound: number;
   totalQueriesAnalyzed: number;
@@ -229,6 +231,7 @@ export async function handlePostGscManualSync(
       syncedAt: fetchResult.data.updatedAt ?? syncedAt,
       storeFile: DEFAULT_TOP_QUERIES_STORE_RELATIVE_PATH,
       written: fetchResult.written,
+      storageMode: fetchResult.storageMode ?? getStorageMode(),
       asOfDate: fetchResult.data.asOfDate,
       queriesFound: count,
       totalQueriesAnalyzed: totalAnalyzed,

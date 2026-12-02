@@ -10,6 +10,7 @@ import {
   type GscErrorReportTargetOptions,
 } from "@/lib/services/gsc";
 import { sanitizeClientErrorReport } from "@/lib/growth/system-health";
+import { getStorageMode, type StorageMode } from "@/lib/growth/serverless-storage";
 
 export interface GscRetryResponseBody {
   success: boolean;
@@ -17,6 +18,7 @@ export interface GscRetryResponseBody {
   configured: boolean;
   retriedAt: string;
   queriesFound: number;
+  storageMode?: StorageMode;
   message: string;
   report: GscErrorReportStore | null;
 }
@@ -316,6 +318,7 @@ export async function handlePostGscManualRetry(
       configured: true,
       retriedAt,
       queriesFound: count,
+      storageMode: fetchResult.storageMode ?? getStorageMode(),
       message:
         count > 0
           ? `Connection verified — refreshed ${count} Search Console ${

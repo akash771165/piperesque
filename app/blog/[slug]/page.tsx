@@ -74,6 +74,7 @@ export async function generateMetadata({
     "Helpful plumbing information, emergency shutoff checklists, and Houston plumbing referral resources.";
 
   const canonical =
+    seoOverride?.canonicalUrl ||
     blog.seo?.canonical ||
     `${siteConfig.website}/blog/${blog.slug}`;
 
@@ -81,6 +82,9 @@ export async function generateMetadata({
     title: cleanTitle,
     description,
     keywords: blog.seo?.keywords || blog.keywords,
+    ...(seoOverride?.noindex
+      ? { robots: { index: false, follow: true } }
+      : {}),
     alternates: {
       canonical,
     },

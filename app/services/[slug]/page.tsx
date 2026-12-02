@@ -787,16 +787,22 @@ export async function generateMetadata({
     content?.overview ||
     `${service.title} in Houston, Texas: Understand common symptoms, repair options, and connect with independent local plumbing providers.`;
 
+  const canonical =
+    seoOverride?.canonicalUrl || `https://www.piperesque.com/services/${service.slug}`;
+
   return {
     title: baseTitle,
     description: metaDescription,
+    ...(seoOverride?.noindex
+      ? { robots: { index: false, follow: true } }
+      : {}),
     alternates: {
-      canonical: `https://www.piperesque.com/services/${service.slug}`,
+      canonical,
     },
     openGraph: {
       title: `${baseTitle} | PipeResque`,
       description: metaDescription,
-      url: `https://www.piperesque.com/services/${service.slug}`,
+      url: canonical,
       siteName: siteConfig.company,
       type: "website",
     },

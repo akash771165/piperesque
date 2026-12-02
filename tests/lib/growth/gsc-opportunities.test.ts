@@ -133,13 +133,54 @@ describe("GSC high-impression / low-CTR opportunity selection", () => {
     expect(classifyRankingTier(27.5)).toBe("Page 3+");
   });
 
-  it("loads top 3 low-CTR queries cleanly from the workspace data store when skipping live network calls", async () => {
+  it("returns an honest empty state from the purged workspace without fake or seeded queries", async () => {
     const summary = await loadTopLowCtrQueries(3, { skipLiveApi: true });
 
-    expect(summary.queries).toHaveLength(3);
-    expect(summary.totalQueriesAnalyzed).toBeGreaterThanOrEqual(3);
-    expect(summary.queries[0].impressions).toBeGreaterThanOrEqual(
-      summary.queries[1].impressions
-    );
+    expect(summary.queries).toHaveLength(0);
+    expect(summary.totalQueriesAnalyzed).toBe(0);
+    expect(summary.status).toBe("NOT_CONFIGURED");
+    expect(summary.message).toMatch(/No live data synced yet/i);
+  });
+
+  it("loads top 3 low-CTR queries cleanly from real persisted GSC cache rows", async () => {
+    const fs = await import("node:fs");
+    const os = await import("node:os");
+    const path = await import("node:path");
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gsc-opp-test-"));
+    try {
+      const cacheDir = path.join(tmpDir, "content", "growth", "cache");
+      fs.mkdirSync(cacheDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(cacheDir, "gsc_latest_latest_query_page.json"),
+        JSON.stringify(
+          {
+            data: {
+              status: "LIVE",
+              source: "gsc_api",
+              siteUrl: "https://www.piperesque.com/",
+              asOfDate: "2026-04-01",
+              rows: sampleRows,
+            },
+          },
+          null,
+          2
+        ),
+        "utf8"
+      );
+
+      const summary = await loadTopLowCtrQueries(3, {
+        rootDir: tmpDir,
+        skipLiveApi: true,
+      });
+
+      expect(summary.queries).toHaveLength(3);
+      expect(summary.totalQueriesAnalyzed).toBeGreaterThanOrEqual(3);
+      expect(summary.queries[0].impressions).toBeGreaterThanOrEqual(
+        summary.queries[1].impressions
+      );
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

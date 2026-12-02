@@ -346,13 +346,15 @@ export function OrganicTrafficCtrChart({
           className="h-[248px] w-full rounded-lg border border-dashed border-slate-700 bg-slate-900/50 flex flex-col items-center justify-center text-center px-6 space-y-2"
         >
           <p className="text-sm font-medium text-slate-200">
-            No organic Search Console data recorded in data/gsc-store.json yet
+            No live data synced yet
           </p>
           <p className="text-xs text-slate-400 max-w-md leading-relaxed">
-            Sync Google Search Console via{" "}
-            <code className="text-slate-200">/api/sync/gsc</code> or open{" "}
-            <strong className="text-slate-200">Paste / Sync GSC JSON</strong>{" "}
-            below to plot daily organic clicks, impressions, and CTR trends.
+            Upload or paste your Google Search Console{" "}
+            <code className="text-slate-200">Queries.csv</code>,{" "}
+            <code className="text-slate-200">Pages.csv</code>, or{" "}
+            <code className="text-slate-200">Dates.csv</code> via{" "}
+            <strong className="text-slate-200">Import GSC CSV / JSON</strong>{" "}
+            below or push via <code className="text-slate-200">/api/sync/gsc</code>.
           </p>
         </div>
       ) : (

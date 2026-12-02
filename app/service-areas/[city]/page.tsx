@@ -84,9 +84,15 @@ export async function generateMetadata({
       ? "Need an emergency plumber in Cypress, TX (77410, 77429, 77433)? Fast local response & same-day service from licensed technicians. Call (877) 587-3986."
       : `Need a plumber in ${city.name}, TX (${city.county})? Fast local response & same-day service from licensed local technicians. Call (877) 587-3986 now.`);
 
+  const canonical =
+    seoOverride?.canonicalUrl || `${siteConfig.website}/service-areas/${city.slug}`;
+
   return {
     title: pageTitle,
     description: pageDescription,
+    ...(seoOverride?.noindex
+      ? { robots: { index: false, follow: true } }
+      : {}),
     keywords: [
       `${city.name} plumber`,
       `${city.name} plumbing`,
@@ -105,15 +111,14 @@ export async function generateMetadata({
       "PipeResque",
     ],
     alternates: {
-      canonical: `${siteConfig.website}/service-areas/${city.slug}`,
+      canonical,
     },
     openGraph: {
       title: `${pageTitle} | PipeResque`,
       description: pageDescription,
-      url: `${siteConfig.website}/service-areas/${city.slug}`,
+      url: canonical,
       siteName: siteConfig.company,
-      type: "website",
-    },
+      type: "website",    },
     twitter: {
       card: "summary_large_image",
       title: `${pageTitle} | PipeResque`,

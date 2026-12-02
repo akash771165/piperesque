@@ -2624,7 +2624,7 @@ export async function generateMetadata({
   }
 
   const pagePath = `/location/${city.slug}/${plumbing.slug}`;
-  const canonical = `${baseUrl}${pagePath}`;
+  let canonical = `${baseUrl}${pagePath}`;
   const programmaticMeta = PROGRAMMATIC_PAGE_METADATA[pagePath];
   if (programmaticMeta) {
     title = programmaticMeta.title;
@@ -2634,7 +2634,11 @@ export async function generateMetadata({
   if (seoOverride) {
     title = seoOverride.title;
     description = seoOverride.description;
+    if (seoOverride.canonicalUrl) {
+      canonical = seoOverride.canonicalUrl;
+    }
   }
+  const effectiveIndex = seoOverride?.noindex ? false : shouldIndex;
 
   return {
     title,
@@ -2643,10 +2647,10 @@ export async function generateMetadata({
       canonical,
     },
     robots: {
-      index: shouldIndex,
+      index: effectiveIndex,
       follow: true,
       googleBot: {
-        index: shouldIndex,
+        index: effectiveIndex,
         follow: true,
         "max-image-preview": "large",
         "max-snippet": -1,

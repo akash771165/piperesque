@@ -1,6 +1,12 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
+import {
+  existsWithServerlessFallback,
+  getStorageMode,
+  readJsonWithServerlessFallback,
+  writeJsonWithServerlessFallback,
+  type StorageMode,
+} from "@/lib/growth/serverless-storage";
 
 export const GSC_READONLY_SCOPE =
   "https://www.googleapis.com/auth/webmasters.readonly";
@@ -199,6 +205,7 @@ export interface FetchAndStoreResult {
   status: "LIVE" | "NOT_CONFIGURED" | "ERROR";
   storePath: string;
   written: boolean;
+  storageMode?: StorageMode;
   data: GscTopQueriesStore;
   error?: string;
   errorReportPath?: string;
@@ -229,30 +236,50 @@ export function normalizePrivateKey(rawPrivateKey: string): string {
 }
 
 /**
+ * Sanitizes raw `GSC_SITE_URL` environment values by trimming whitespace,
+ * stripping accidental newlines/tabs and surrounding single/double quotes,
+ * and falling back to `DEFAULT_GSC_SITE_URL` when missing or empty.
+ */
+export function sanitizeGscSiteUrl(rawSiteUrl?: string | null): string {
+  if (typeof rawSiteUrl !== "string") {
+    return DEFAULT_GSC_SITE_URL;
+  }
+  const cleaned = rawSiteUrl
+    .replace(/[\r\n\t]+/g, "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .trim();
+  return cleaned || DEFAULT_GSC_SITE_URL;
+}
+
+/**
  * Validates and normalizes a Google Search Console property identifier.
  * Accepts verified `https://` URL-prefix properties (with or without trailing
  * slash, optional surrounding quotes, or bare hostnames) and `sc-domain:` properties.
  */
 export function validateSiteUrl(rawSiteUrl: string): string {
-  let cleaned = rawSiteUrl.replace(/[\r\n\t]+/g, "").trim();
-  while (
-    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
-    (cleaned.startsWith("'") && cleaned.endsWith("'"))
-  ) {
-    cleaned = cleaned.slice(1, -1).trim();
+  const cleanedRaw =
+    typeof rawSiteUrl === "string"
+      ? rawSiteUrl
+          .replace(/[\r\n\t]+/g, "")
+          .trim()
+          .replace(/^["']+|["']+$/g, "")
+          .trim()
+      : "";
+
+  if (!cleanedRaw) {
+    return DEFAULT_GSC_SITE_URL;
   }
 
-  if (!cleaned) {
-    throw new Error("GSC site URL cannot be empty.");
-  }
+  let cleaned = cleanedRaw;
 
-  if (cleaned.startsWith("sc-domain:")) {
+  if (/^sc-domain:/i.test(cleaned)) {
     let domain = cleaned.slice("sc-domain:".length).trim();
     domain = domain.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
     if (!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain)) {
       throw new Error("Invalid sc-domain Search Console property.");
     }
-    return `sc-domain:${domain}`;
+    return `sc-domain:${domain.toLowerCase()}`;
   }
 
   // Support bare domain values like `www.piperesque.com` or `www.piperesque.com/`
@@ -267,7 +294,9 @@ export function validateSiteUrl(rawSiteUrl: string): string {
   try {
     parsed = new URL(cleaned);
   } catch {
-    throw new Error("Invalid GSC_SITE_URL format. Must be a valid HTTPS URL.");
+    throw new Error(
+      "Invalid GSC_SITE_URL format. Must be a valid HTTPS URL or sc-domain: property."
+    );
   }
 
   if (parsed.protocol !== "https:") {
@@ -275,7 +304,9 @@ export function validateSiteUrl(rawSiteUrl: string): string {
   }
 
   if (!parsed.hostname || !parsed.hostname.includes(".")) {
-    throw new Error("Invalid GSC_SITE_URL format. Must be a valid HTTPS URL.");
+    throw new Error(
+      "Invalid GSC_SITE_URL format. Must be a valid HTTPS URL or sc-domain: property."
+    );
   }
 
   // Collapse redundant trailing slashes and ensure a clean single trailing slash
@@ -326,12 +357,7 @@ export function loadGscCredentialsFromEnv(
     return null;
   }
 
-  const strippedSiteUrl = (env.GSC_SITE_URL ?? "")
-    .replace(/[\r\n\t]+/g, "")
-    .trim()
-    .replace(/^["']+|["']+$/g, "")
-    .trim();
-  const rawSiteUrl = strippedSiteUrl || DEFAULT_GSC_SITE_URL;
+  const rawSiteUrl = sanitizeGscSiteUrl(env.GSC_SITE_URL);
   return {
     clientEmail,
     privateKey: normalizePrivateKey(privateKey),
@@ -497,16 +523,12 @@ function getDefaultDateWindow(): { startDate: string; endDate: string } {
   return { startDate, endDate };
 }
 
-function writeJsonAtomically(filePath: string, payload: unknown): void {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random()
-    .toString(36)
-    .slice(2, 8)}.tmp`;
-  fs.writeFileSync(tmpPath, `${JSON.stringify(payload, null, 2)}\n`, "utf-8");
-  fs.renameSync(tmpPath, filePath);
+function writeJsonAtomically(
+  filePath: string,
+  payload: unknown
+): { filePath: string; storageMode: StorageMode } {
+  const result = writeJsonWithServerlessFallback(filePath, payload);
+  return { filePath: result.filePath, storageMode: result.storageMode };
 }
 
 /**
@@ -659,12 +681,8 @@ export function readGscErrorReport(
 ): GscErrorReportStore | null {
   try {
     const resolvedPath = resolveErrorReportPath(options);
-    if (!fs.existsSync(resolvedPath)) {
-      return null;
-    }
-    const parsed = JSON.parse(
-      fs.readFileSync(resolvedPath, "utf-8")
-    ) as Partial<GscErrorReportStore>;
+    const { data: parsed } =
+      readJsonWithServerlessFallback<Partial<GscErrorReportStore>>(resolvedPath);
     if (!parsed || typeof parsed !== "object") {
       return null;
     }
@@ -744,10 +762,10 @@ export function writeGscErrorReport(
   };
 
   try {
-    writeJsonAtomically(resolvedPath, report);
+    const written = writeJsonAtomically(resolvedPath, report);
     return {
       written: true,
-      errorReportPath: resolvedPath,
+      errorReportPath: written.filePath,
       report,
     };
   } catch {
@@ -765,7 +783,7 @@ function markGscErrorReportRecovered(
 ): void {
   try {
     const resolvedPath = resolveErrorReportPath(options);
-    if (!fs.existsSync(resolvedPath)) {
+    if (!existsWithServerlessFallback(resolvedPath)) {
       return;
     }
     const existing = readGscErrorReport({
@@ -825,23 +843,37 @@ export class GoogleSearchConsoleService {
   private tokenCache: { token: string; expiresAtMs: number } | null = null;
 
   constructor(options: GscServiceOptions = {}) {
-    const envCreds = loadGscCredentialsFromEnv();
+    let envCreds: GscCredentials | null = null;
+    try {
+      envCreds = loadGscCredentialsFromEnv();
+    } catch {
+      envCreds = null;
+    }
 
     this.clientEmail =
-      options.clientEmail?.trim() || envCreds?.clientEmail || undefined;
-    const rawKey = options.privateKey?.trim() || envCreds?.privateKey;
+      options.clientEmail?.trim() ||
+      envCreds?.clientEmail ||
+      process.env.GSC_CLIENT_EMAIL?.trim() ||
+      undefined;
+    const rawKey =
+      options.privateKey?.trim() ||
+      envCreds?.privateKey ||
+      process.env.GSC_PRIVATE_KEY?.trim();
     this.privateKey = rawKey ? normalizePrivateKey(rawKey) : undefined;
 
-    const strippedEnvSiteUrl = (process.env.GSC_SITE_URL ?? "")
-      .replace(/[\r\n\t]+/g, "")
-      .trim()
-      .replace(/^["']+|["']+$/g, "")
-      .trim();
+    const cleanedOptionSiteUrl =
+      typeof options.siteUrl === "string"
+        ? options.siteUrl
+            .replace(/[\r\n\t]+/g, "")
+            .trim()
+            .replace(/^["']+|["']+$/g, "")
+            .trim()
+        : "";
+
     const rawSiteUrl =
-      options.siteUrl?.trim() ||
+      cleanedOptionSiteUrl ||
       envCreds?.siteUrl ||
-      strippedEnvSiteUrl ||
-      DEFAULT_GSC_SITE_URL;
+      sanitizeGscSiteUrl(process.env.GSC_SITE_URL);
     this.siteUrl = validateSiteUrl(rawSiteUrl);
 
     this.timeoutMs = options.timeoutMs ?? 5000;
@@ -1392,6 +1424,7 @@ export class GoogleSearchConsoleService {
         status: "NOT_CONFIGURED",
         storePath: resolvedStorePath,
         written: false,
+        storageMode: getStorageMode(),
         data: emptyStore,
         error:
           "Missing GSC_CLIENT_EMAIL or GSC_PRIVATE_KEY environment variables.",
@@ -1434,13 +1467,14 @@ export class GoogleSearchConsoleService {
           "Populated exclusively from authenticated Google Search Console API telemetry. Zero fabricated queries.",
       };
 
-      writeJsonAtomically(resolvedStorePath, storePayload);
+      const persisted = writeJsonAtomically(resolvedStorePath, storePayload);
 
       return {
         success: true,
         status: "LIVE",
-        storePath: resolvedStorePath,
+        storePath: persisted.filePath,
         written: true,
+        storageMode: persisted.storageMode,
         data: storePayload,
         errorReportPath: resolvedErrorReportPath,
         errorReportWritten: false,

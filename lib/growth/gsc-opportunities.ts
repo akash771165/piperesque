@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import { readJsonWithServerlessFallback } from "@/lib/growth/serverless-storage";
 import {
-  DEFAULT_GSC_SITE_URL,
   DEFAULT_TOP_QUERIES_STORE_RELATIVE_PATH,
   GoogleSearchConsoleService,
   classifyRankingTier,
   extractPagePath,
+  sanitizeGscSiteUrl,
   selectTopHighImpressionLowCtrQueries,
   type GscTopQueriesStore,
   type LowCtrQueryOpportunity,
@@ -37,9 +38,22 @@ interface StoredGscPayload {
   isLiveCache: boolean;
 }
 
+const DISALLOWED_SEEDED_SOURCES = new Set([
+  "seeded_search_intelligence",
+  "awaiting_real_sync",
+  "mock",
+  "demo",
+  "sample",
+]);
+
+function isSeededOrEmptySource(source?: unknown): boolean {
+  if (typeof source !== "string") return false;
+  return DISALLOWED_SEEDED_SOURCES.has(source.trim().toLowerCase());
+}
+
 /**
  * Reads the dedicated top-queries JSON store (`content/growth/gsc-opportunities.json`)
- * if it contains freshly stored live queries.
+ * with serverless `/tmp` read-through if it contains freshly stored live/imported queries.
  */
 function readTopQueriesStore(
   rootDir: string,
@@ -49,21 +63,23 @@ function readTopQueriesStore(
     rootDir,
     DEFAULT_TOP_QUERIES_STORE_RELATIVE_PATH
   );
-  if (!fs.existsSync(storePath)) return null;
 
   try {
-    const parsed = JSON.parse(
-      fs.readFileSync(storePath, "utf-8")
-    ) as Partial<GscTopQueriesStore>;
+    const { data: parsed } =
+      readJsonWithServerlessFallback<Partial<GscTopQueriesStore>>(storePath, {
+        rootDir,
+      });
 
     if (
+      parsed &&
       parsed.status === "LIVE" &&
+      !isSeededOrEmptySource(parsed.source) &&
       Array.isArray(parsed.queries) &&
       parsed.queries.length > 0
     ) {
       return {
         status: "LIVE",
-        sourceLabel: "GSC API Store",
+        sourceLabel: "GSC Live / Imported Store",
         storeFile: DEFAULT_TOP_QUERIES_STORE_RELATIVE_PATH,
         asOfDate: parsed.asOfDate ?? null,
         totalQueriesAnalyzed:
@@ -82,6 +98,7 @@ function readTopQueriesStore(
 
 /**
  * Reads persisted Search Console query rows from the local growth data stores.
+ * Explicitly skips seeded/mock cache files so fake queries never leak into the UI.
  */
 export function readGscRowsFromDataStores(
   rootDir: string = process.cwd()
@@ -97,18 +114,17 @@ export function readGscRowsFromDataStores(
     // 1. Prefer any cached live GSC API snapshot first
     for (const fileName of cacheFiles) {
       try {
-        const parsed = JSON.parse(
-          fs.readFileSync(path.join(cacheDir, fileName), "utf-8")
-        ) as {
+        const { data: parsed } = readJsonWithServerlessFallback<{
           data?: {
             status?: string;
             source?: string;
             asOfDate?: string;
             rows?: RawGscQueryRow[];
           };
-        };
+        }>(path.join(cacheDir, fileName), { rootDir });
         if (
-          parsed.data?.status === "LIVE" &&
+          parsed?.data?.status === "LIVE" &&
+          !isSeededOrEmptySource(parsed.data.source) &&
           Array.isArray(parsed.data.rows) &&
           parsed.data.rows.length > 0
         ) {
@@ -124,18 +140,22 @@ export function readGscRowsFromDataStores(
       }
     }
 
-    // 2. Fall back to persisted GSC query cache store (e.g., gsc_latest_latest_query_page.json)
+    // 2. Fall back to persisted non-seeded GSC query cache store
     for (const fileName of cacheFiles) {
       try {
-        const parsed = JSON.parse(
-          fs.readFileSync(path.join(cacheDir, fileName), "utf-8")
-        ) as {
+        const { data: parsed } = readJsonWithServerlessFallback<{
           data?: {
+            source?: string;
             asOfDate?: string;
             rows?: RawGscQueryRow[];
           };
-        };
-        if (Array.isArray(parsed.data?.rows) && parsed.data.rows.length > 0) {
+        }>(path.join(cacheDir, fileName), { rootDir });
+        if (
+          parsed?.data &&
+          !isSeededOrEmptySource(parsed.data.source) &&
+          Array.isArray(parsed.data.rows) &&
+          parsed.data.rows.length > 0
+        ) {
           return {
             asOfDate: parsed.data.asOfDate ?? null,
             rows: parsed.data.rows,
@@ -149,18 +169,73 @@ export function readGscRowsFromDataStores(
     }
   }
 
-  // 3. Check performance-store.json for stored GSC snapshot rows
+  // 3. Check data/gsc-store.json for real synced/imported queries (CSV/JSON import)
+  const gscStorePath = path.resolve(rootDir, "data/gsc-store.json");
+  try {
+    const { data: gscStore } = readJsonWithServerlessFallback<{
+      lastSyncedAt?: string | null;
+      source?: string;
+      queries?: RawGscQueryRow[];
+      pages?: Array<{
+        page: string;
+        topQuery?: string;
+        clicks: number;
+        impressions: number;
+        ctr: number;
+        position: number;
+      }>;
+    }>(gscStorePath, { rootDir });
+
+    if (gscStore && !isSeededOrEmptySource(gscStore.source)) {
+      if (Array.isArray(gscStore.queries) && gscStore.queries.length > 0) {
+        return {
+          asOfDate: gscStore.lastSyncedAt
+            ? gscStore.lastSyncedAt.split("T")[0]
+            : null,
+          rows: gscStore.queries,
+          storeFile: "data/gsc-store.json",
+          isLiveCache: true,
+        };
+      }
+      if (Array.isArray(gscStore.pages) && gscStore.pages.length > 0) {
+        const queryRows: RawGscQueryRow[] = gscStore.pages
+          .filter((p) => typeof p.topQuery === "string" && p.topQuery.trim())
+          .map((p) => ({
+            query: p.topQuery!.trim(),
+            page: p.page,
+            clicks: p.clicks,
+            impressions: p.impressions,
+            ctr: p.impressions > 0 ? p.clicks / p.impressions : p.ctr / 100,
+            position: p.position,
+          }));
+        if (queryRows.length > 0) {
+          return {
+            asOfDate: gscStore.lastSyncedAt
+              ? gscStore.lastSyncedAt.split("T")[0]
+              : null,
+            rows: queryRows,
+            storeFile: "data/gsc-store.json",
+            isLiveCache: true,
+          };
+        }
+      }
+    }
+  } catch {
+    // Ignore parse errors
+  }
+
+  // 4. Check performance-store.json for stored GSC snapshot rows
   const perfStorePath = path.resolve(
     rootDir,
     "content/growth/performance-store.json"
   );
-  if (fs.existsSync(perfStorePath)) {
-    try {
-      const perf = JSON.parse(fs.readFileSync(perfStorePath, "utf-8")) as {
-        lastCycleAt?: string | null;
-        gscRows?: RawGscQueryRow[];
-        dailySnapshots?: Array<{ date?: string; gscRows?: RawGscQueryRow[] }>;
-      };
+  try {
+    const { data: perf } = readJsonWithServerlessFallback<{
+      lastCycleAt?: string | null;
+      gscRows?: RawGscQueryRow[];
+      dailySnapshots?: Array<{ date?: string; gscRows?: RawGscQueryRow[] }>;
+    }>(perfStorePath, { rootDir });
+    if (perf) {
       if (Array.isArray(perf.gscRows) && perf.gscRows.length > 0) {
         return {
           asOfDate: perf.lastCycleAt ? perf.lastCycleAt.split("T")[0] : null,
@@ -180,9 +255,9 @@ export function readGscRowsFromDataStores(
           isLiveCache: false,
         };
       }
-    } catch {
-      // Ignore parse errors
     }
+  } catch {
+    // Ignore parse errors
   }
 
   return null;
@@ -190,8 +265,8 @@ export function readGscRowsFromDataStores(
 
 /**
  * Loads the top N high-impression / low-CTR queries using GoogleSearchConsoleService
- * (caching results in content/growth/gsc-opportunities.json) when configured and
- * falling back transparently to persisted data stores in content/growth/.
+ * (caching results in content/growth/gsc-opportunities.json via serverless-safe storage)
+ * when configured and falling back transparently to real persisted data stores.
  */
 export async function loadTopLowCtrQueries(
   limit = 3,
@@ -205,20 +280,23 @@ export async function loadTopLowCtrQueries(
   );
   const clientEmail = process.env.GSC_CLIENT_EMAIL;
   const privateKey = process.env.GSC_PRIVATE_KEY;
-  const siteUrl = process.env.GSC_SITE_URL || DEFAULT_GSC_SITE_URL;
+  const siteUrl = sanitizeGscSiteUrl(process.env.GSC_SITE_URL);
 
   // Reuse freshly written gsc-opportunities.json if under 6 hours old
-  if (fs.existsSync(topStorePath)) {
-    try {
-      const cached = JSON.parse(
-        fs.readFileSync(topStorePath, "utf-8")
-      ) as Partial<GscTopQueriesStore>;
+  try {
+    const { data: cached } =
+      readJsonWithServerlessFallback<Partial<GscTopQueriesStore>>(
+        topStorePath,
+        { rootDir }
+      );
+    if (cached) {
       const ageHours = cached.updatedAt
         ? (Date.now() - new Date(cached.updatedAt).getTime()) / (1000 * 60 * 60)
         : Infinity;
       if (
         ageHours < 6 &&
         cached.status === "LIVE" &&
+        !isSeededOrEmptySource(cached.source) &&
         Array.isArray(cached.queries) &&
         cached.queries.length > 0
       ) {
@@ -232,9 +310,9 @@ export async function loadTopLowCtrQueries(
           queries: cached.queries.slice(0, limit),
         };
       }
-    } catch {
-      // Proceed to refresh or fallback stores
     }
+  } catch {
+    // Proceed to refresh or fallback stores
   }
 
   let liveApiError: string | undefined;
@@ -272,7 +350,7 @@ export async function loadTopLowCtrQueries(
     }
   }
 
-  // Fallback 1: previously stored live top queries in gsc-opportunities.json
+  // Fallback 1: previously stored live/imported top queries in gsc-opportunities.json
   const storedTop = readTopQueriesStore(rootDir, limit);
   if (storedTop) {
     return {
@@ -283,12 +361,12 @@ export async function loadTopLowCtrQueries(
     };
   }
 
-  // Fallback 2: persisted GSC cache or performance store rows
+  // Fallback 2: real persisted GSC data (excluding seeded/mock files)
   const stored = readGscRowsFromDataStores(rootDir);
   if (stored && stored.rows.length > 0) {
     return {
       status: stored.isLiveCache ? "LIVE" : "CACHED_STORE",
-      sourceLabel: stored.isLiveCache ? "GSC API Cache" : "Growth Data Store",
+      sourceLabel: stored.isLiveCache ? "GSC Synced Data" : "Growth Data Store",
       storeFile: stored.storeFile,
       asOfDate: stored.asOfDate,
       totalQueriesAnalyzed: stored.rows.length,
@@ -301,13 +379,13 @@ export async function loadTopLowCtrQueries(
 
   return {
     status: clientEmail && privateKey ? "ERROR" : "NOT_CONFIGURED",
-    sourceLabel: clientEmail && privateKey ? "GSC API Error" : "Not Configured",
+    sourceLabel: clientEmail && privateKey ? "GSC API Error" : "Awaiting Real Sync",
     storeFile: DEFAULT_TOP_QUERIES_STORE_RELATIVE_PATH,
     asOfDate: null,
     totalQueriesAnalyzed: 0,
     queries: [],
     message:
       liveApiError ||
-      "No Search Console query data found in live API or content/growth data stores.",
+      "No live data synced yet. Upload or paste GSC Queries.csv / Pages.csv or connect the Search Console API.",
   };
 }

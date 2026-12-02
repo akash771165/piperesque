@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import fs from "node:fs";
 import path from "node:path";
 import { 
   Cpu, 
@@ -28,8 +27,9 @@ import { resolveDailyLeadTarget } from "@/lib/growth/daily-lead-goal";
 import { loadTopLowCtrQueries } from "@/lib/growth/gsc-opportunities";
 import { buildLast30DaysGscTrend } from "@/lib/growth/gsc-trend";
 import { buildLast30DaysRevenueTrend } from "@/lib/growth/revenue-trend";
+import { readJsonWithServerlessFallback } from "@/lib/growth/serverless-storage";
 import { sanitizeClientErrorReport } from "@/lib/growth/system-health";
-import { readGscErrorReport } from "@/lib/services/gsc";
+import { readGscErrorReport, sanitizeGscSiteUrl } from "@/lib/services/gsc";
 import type { WeeklyLeadSnapshot } from "@/lib/growth/growth-velocity";
 import type {
   DailyRevenueSnapshot,
@@ -50,8 +50,9 @@ export const dynamic = "force-dynamic";
 function readJsonFile<T>(relativePath: string, fallback: T): T {
   try {
     const fullPath = path.resolve(process.cwd(), relativePath);
-    if (fs.existsSync(fullPath)) {
-      return JSON.parse(fs.readFileSync(fullPath, "utf-8")) as T;
+    const { data } = readJsonWithServerlessFallback<T>(fullPath);
+    if (data !== null) {
+      return data;
     }
   } catch {
     // Ignore read errors
@@ -160,6 +161,7 @@ interface ResearchStoreData {
 
   // 2. Determine integration statuses based on real environment credentials
   const gscConfigured = Boolean(process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY);
+  const gscSiteUrl = sanitizeGscSiteUrl(process.env.GSC_SITE_URL);
   const ga4Configured = Boolean(process.env.GA4_PROPERTY_ID && process.env.GSC_CLIENT_EMAIL);
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY);
 
@@ -307,7 +309,7 @@ interface ResearchStoreData {
           <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between">
             <div>
               <div className="text-xs text-slate-400 font-medium">Google Search Console API</div>
-              <div className="text-xs font-mono mt-1 text-slate-200">https://www.piperesque.com/</div>
+              <div className="text-xs font-mono mt-1 text-slate-200">{gscSiteUrl}</div>
             </div>
             <span className={`px-2.5 py-1 rounded text-[11px] font-bold border ${
               gscStatus === "LIVE" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" : "bg-slate-700/50 text-slate-400 border-slate-600"
@@ -354,10 +356,10 @@ interface ResearchStoreData {
               <span>Indexed Pages</span>
               <Layers className="w-4 h-4 text-indigo-400" />
             </div>
-            <div className="mt-2 text-2xl font-bold text-white">{contentRegistry.totalCount || 85} Pages</div>
+            <div className="mt-2 text-2xl font-bold text-white">{contentRegistry.totalCount ?? 0} Pages</div>
             <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Content Registry Synchronized
+              {contentRegistry.totalCount > 0 ? "Content Registry Synchronized" : "No live data synced yet"}
             </p>
           </div>
 

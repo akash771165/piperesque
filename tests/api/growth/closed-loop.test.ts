@@ -12,7 +12,7 @@ import {
   handleOptimizeSitePost,
   handleTrackIntent,
 } from "@/lib/growth/closed-loop-handlers";
-import { validateSiteUrl } from "@/lib/services/gsc";
+import { sanitizeGscSiteUrl, validateSiteUrl } from "@/lib/services/gsc";
 import {
   buildHighCtrPlumbingMetadata,
   enforceAffiliateCompliance,
@@ -23,6 +23,10 @@ import {
   readSeoOverridesStore,
   sanitizeSeoOverridesFile,
 } from "@/lib/growth/closed-loop-store";
+import {
+  readJsonWithServerlessFallback,
+  writeJsonWithServerlessFallback,
+} from "@/lib/growth/serverless-storage";
 import { GSC_TOP_PAGE_FAQS, mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 import { faqPageSchema } from "@/lib/seo/schema";
 
@@ -415,7 +419,12 @@ describe("Closed-Loop Lead Generation & Self-Optimizing SEO System", () => {
   });
 
   describe("GSC_SITE_URL validation hardening", () => {
-    it("accepts trailing slashes, no trailing slash, quoted env values, and bare domains while rejecting insecure schemes", () => {
+    it("accepts trailing slashes, no trailing slash, quoted env values, sc-domain, empty fallback, and bare domains while rejecting insecure schemes", () => {
+      expect(sanitizeGscSiteUrl(undefined)).toBe("https://www.piperesque.com/");
+      expect(sanitizeGscSiteUrl('  "https://www.piperesque.com/"  ')).toBe(
+        "https://www.piperesque.com/"
+      );
+      expect(sanitizeGscSiteUrl("''")).toBe("https://www.piperesque.com/");
       expect(validateSiteUrl("https://www.piperesque.com")).toBe(
         "https://www.piperesque.com/"
       );
@@ -425,11 +434,168 @@ describe("Closed-Loop Lead Generation & Self-Optimizing SEO System", () => {
       expect(validateSiteUrl('"https://www.piperesque.com/"')).toBe(
         "https://www.piperesque.com/"
       );
+      expect(validateSiteUrl("sc-domain:piperesque.com")).toBe(
+        "sc-domain:piperesque.com"
+      );
       expect(validateSiteUrl("www.piperesque.com")).toBe(
         "https://www.piperesque.com/"
       );
       expect(() => validateSiteUrl("http://www.piperesque.com/")).toThrow();
       expect(() => validateSiteUrl("javascript:alert(1)")).toThrow();
+    });
+  });
+
+  describe("Real-data clean baselines, serverless tmp fallback, CSV import & Lead Smart postbacks", () => {
+    it("confirms workspace data/revenue-store.json, data/gsc-store.json, and GSC cache contain zero fake seeded metrics", () => {
+      const rev = readClosedLoopRevenueStore(process.cwd());
+      expect(rev.revenue).toBe(0);
+      expect(rev.qualifiedLeads).toBe(0);
+      expect(rev.soldCalls).toBe(0);
+      expect(rev.soldForms).toBe(0);
+      expect(rev.logs).toEqual([]);
+
+      const gsc = readGscPerformanceStore(process.cwd());
+      expect(gsc.totals.clicks).toBe(0);
+      expect(gsc.totals.impressions).toBe(0);
+      expect(gsc.pages).toEqual([]);
+      expect(gsc.source).toBe("awaiting_real_sync");
+    });
+
+    it("falls back cleanly to confined /tmp storage with storageMode='ephemeral_tmp' when VERCEL=1", () => {
+      const fakeVercelTmp = fs.mkdtempSync(
+        path.join(os.tmpdir(), "piperesque-vercel-tmp-")
+      );
+      try {
+        const target = path.join(tmpDir, "data", "revenue-store.json");
+        const writeResult = writeJsonWithServerlessFallback(
+          target,
+          { revenue: 120, qualifiedLeads: 2 },
+          {
+            rootDir: tmpDir,
+            env: makeTestEnv({ VERCEL: "1" }),
+            tmpBaseDir: fakeVercelTmp,
+          }
+        );
+
+        expect(writeResult.storageMode).toBe("ephemeral_tmp");
+        expect(writeResult.usedTmpFallback).toBe(true);
+        expect(writeResult.filePath.startsWith(fakeVercelTmp)).toBe(true);
+        expect(fs.existsSync(target)).toBe(false);
+
+        const readResult = readJsonWithServerlessFallback<{
+          revenue: number;
+          qualifiedLeads: number;
+        }>(target, {
+          rootDir: tmpDir,
+          env: makeTestEnv({ VERCEL: "1" }),
+          tmpBaseDir: fakeVercelTmp,
+        });
+        expect(readResult.fromTmp).toBe(true);
+        expect(readResult.data?.revenue).toBe(120);
+      } finally {
+        fs.rmSync(fakeVercelTmp, { recursive: true, force: true });
+      }
+    });
+
+    it("imports GSC Queries.csv and Pages.csv via dashboard action and /api/sync/gsc", async () => {
+      const buckets = new Map<string, number[]>();
+      const queriesCsv = [
+        "Top queries,Clicks,Impressions,CTR,Position",
+        '"sewer line repair houston",14,"1,250",1.12%,8.5',
+        '"emergency plumber near me houston",8,640,1.25%,11.2',
+      ].join("\n");
+
+      const importRes = await handleDashboardClosedLoopAction(
+        makeRequest("http://127.0.0.1:3000/api/growth/closed-loop", {
+          body: {
+            action: "import_gsc",
+            csvText: queriesCsv,
+            replace: true,
+          },
+        }),
+        { rootDir: tmpDir, rateLimitMap: buckets, skipRevalidate: true }
+      );
+      expect(importRes.status).toBe(200);
+      const importJson = await importRes.json();
+      expect(importJson.success).toBe(true);
+      expect(importJson.storageMode).toBe("local_fs");
+      expect(importJson.importedQueriesCount).toBe(2);
+      expect(importJson.opportunitiesUpdated).toBe(true);
+      expect(importJson.gscStore.totals.clicks).toBe(22);
+      expect(importJson.gscStore.totals.impressions).toBe(1890);
+
+      // Also verify /api/sync/gsc accepts raw text/csv Pages.csv
+      const pagesCsv = [
+        "Top pages,Clicks,Impressions,CTR,Position",
+        "https://www.piperesque.com/services/sewer-line-repair,14,1250,1.12%,8.5",
+      ].join("\n");
+
+      const csvReq = new NextRequest(
+        "http://127.0.0.1:3000/api/sync/gsc?token=csv-secret",
+        {
+          method: "POST",
+          headers: { "content-type": "text/csv" },
+          body: pagesCsv,
+        }
+      );
+      const syncRes = await handleGscSyncPost(csvReq, {
+        rootDir: tmpDir,
+        env: makeTestEnv({ GSC_SYNC_SECRET: "csv-secret" }),
+        skipRevalidate: true,
+      });
+      expect(syncRes.status).toBe(200);
+      const syncJson = await syncRes.json();
+      expect(syncJson.success).toBe(true);
+      expect(syncJson.mode).toBe("csv_import");
+      expect(syncJson.syncedPages).toBe(1);
+    });
+
+    it("handles Lead Smart GET postbacks with call_id/zip/revenue and clears [TEST] simulated leads cleanly", async () => {
+      const env = makeTestEnv({ LEADSMART_WEBHOOK_SECRET: "ls-live-777" });
+      const buckets = new Map<string, number[]>();
+
+      // 1. Live Lead Smart GET postback (omitting `type` when `call_id` is present defaults to `call`)
+      const liveRes = await handleLeadSmartWebhook(
+        makeRequest(
+          "http://127.0.0.1:3000/api/webhooks/leadsmart?token=ls-live-777&call_id=LS-9981&status=sold&revenue=95&service=Emergency+Plumbing&zip=77494&city=Katy",
+          { method: "GET" }
+        ),
+        { rootDir: tmpDir, env, skipRevalidate: true }
+      );
+      expect(liveRes.status).toBe(200);
+      const liveJson = await liveRes.json();
+      expect(liveJson.storageMode).toBe("local_fs");
+      expect(liveJson.entry.callId).toBe("LS-9981");
+      expect(liveJson.entry.zip).toBe("77494");
+      expect(liveJson.entry.channel).toBe("call");
+      expect(liveJson.entry.isTest).toBeUndefined();
+
+      // 2. Simulate a [TEST] lead from dashboard
+      const simRes = await handleDashboardClosedLoopAction(
+        makeRequest("http://127.0.0.1:3000/api/growth/closed-loop", {
+          body: { action: "simulate_lead" },
+        }),
+        { rootDir: tmpDir, rateLimitMap: buckets, skipRevalidate: true }
+      );
+      const simJson = await simRes.json();
+      expect(simJson.entry.isTest).toBe(true);
+      expect(simJson.entry.tag).toBe("[TEST]");
+      expect(simJson.revenueStore.qualifiedLeads).toBe(2);
+
+      // 3. Clear Test Leads removes ONLY simulated entries, preserving live Lead Smart revenue
+      const clearRes = await handleDashboardClosedLoopAction(
+        makeRequest("http://127.0.0.1:3000/api/growth/closed-loop", {
+          body: { action: "clear_test_leads" },
+        }),
+        { rootDir: tmpDir, rateLimitMap: buckets, skipRevalidate: true }
+      );
+      expect(clearRes.status).toBe(200);
+      const clearJson = await clearRes.json();
+      expect(clearJson.removedCount).toBe(1);
+      expect(clearJson.revenueStore.qualifiedLeads).toBe(1);
+      expect(clearJson.revenueStore.revenue).toBe(95);
+      expect(clearJson.revenueStore.logs).toHaveLength(1);
+      expect(clearJson.revenueStore.logs[0].callId).toBe("LS-9981");
     });
   });
 

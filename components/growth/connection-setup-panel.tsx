@@ -7,7 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
-  FileJson,
+  FileSpreadsheet,
   Link2,
   Loader2,
   Upload,
@@ -21,6 +21,7 @@ import type {
 
 interface ImportSuccessPayload {
   message?: string;
+  storageMode?: string;
   revenueStore?: ClosedLoopRevenueStore;
   gscStore?: GscPerformanceStore;
   overrides?: SeoOverridesStore;
@@ -29,39 +30,6 @@ interface ImportSuccessPayload {
 interface ConnectionSetupPanelProps {
   onGscImported: (payload: ImportSuccessPayload) => void;
 }
-
-const SAMPLE_GSC_JSON = JSON.stringify(
-  {
-    pages: [
-      {
-        page: "/services/sewer-line-repair",
-        topQuery: "sewer line repair houston",
-        clicks: 24,
-        impressions: 1380,
-        ctr: 1.74,
-        position: 7.8,
-      },
-      {
-        page: "/services/leak-detection",
-        topQuery: "slab leak detection cost houston",
-        clicks: 15,
-        impressions: 1090,
-        ctr: 1.38,
-        position: 10.6,
-      },
-      {
-        page: "/services/drain-cleaning",
-        topQuery: "hydro jetting cost houston",
-        clicks: 11,
-        impressions: 840,
-        ctr: 1.31,
-        position: 12.1,
-      },
-    ],
-  },
-  null,
-  2
-);
 
 export function ConnectionSetupPanel({
   onGscImported,
@@ -74,9 +42,10 @@ export function ConnectionSetupPanel({
   );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  // Sync Real GSC JSON modal state
+  // Sync Real GSC CSV / JSON modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [jsonText, setJsonText] = useState("");
+  const [rawInputText, setRawInputText] = useState("");
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [replaceExisting, setReplaceExisting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
@@ -93,7 +62,7 @@ export function ConnectionSetupPanel({
   }, [isModalOpen, isSubmitting]);
 
   const leadSmartPostUrl = `${origin}/api/webhooks/leadsmart?token=YOUR_SECRET`;
-  const leadSmartGetPostbackUrl = `${origin}/api/webhooks/leadsmart?token=YOUR_SECRET&type=call&payout=65&status=sold&city=Houston&service=Emergency+Plumbing`;
+  const leadSmartGetPostbackUrl = `${origin}/api/webhooks/leadsmart?token=YOUR_SECRET&call_id={call_id}&status={status}&payout={payout}&service={service}&zip={zip}&city={city}&type=call`;
   const gscSyncApiUrl = `${origin}/api/sync/gsc?token=YOUR_GSC_SYNC_SECRET`;
 
   async function handleCopy(key: string, value: string) {
@@ -131,25 +100,30 @@ export function ConnectionSetupPanel({
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        setJsonText(reader.result);
+        setRawInputText(reader.result);
+        setUploadedFileName(file.name);
       }
     };
     reader.onerror = () => {
-      setModalError("Unable to read the selected JSON file.");
+      setModalError("Unable to read the selected CSV or JSON file.");
     };
     reader.readAsText(file);
   }
 
   async function handleSubmitGscImport() {
     if (isSubmitting) return;
-    const trimmed = jsonText.trim();
+    const trimmed = rawInputText.trim();
     if (!trimmed) {
-      setModalError("Paste Google Search Console JSON or upload a .json file first.");
+      setModalError(
+        "Paste Google Search Console CSV (Queries.csv / Pages.csv / Dates.csv) or JSON, or upload a .csv / .json file first."
+      );
       return;
     }
 
     setIsSubmitting(true);
     setModalError(null);
+
+    const looksLikeJson = trimmed.startsWith("{") || trimmed.startsWith("[");
 
     try {
       const response = await fetch("/api/growth/closed-loop", {
@@ -158,7 +132,7 @@ export function ConnectionSetupPanel({
         cache: "no-store",
         body: JSON.stringify({
           action: "import_gsc",
-          jsonText: trimmed,
+          ...(looksLikeJson ? { jsonText: trimmed } : { csvText: trimmed }),
           replace: replaceExisting,
         }),
       });
@@ -179,18 +153,20 @@ export function ConnectionSetupPanel({
 
       if (!response.ok || !payload.success) {
         setModalError(
-          payload.error || "Unable to import GSC JSON. Verify the JSON structure."
+          payload.error ||
+            "Unable to import GSC data. Verify your CSV headers or JSON structure."
         );
         return;
       }
 
       onGscImported(payload);
       setIsModalOpen(false);
-      setJsonText("");
+      setRawInputText("");
+      setUploadedFileName(null);
       setModalError(null);
     } catch {
       setModalError(
-        "Unable to reach /api/growth/closed-loop while importing GSC JSON. Please retry."
+        "Unable to reach /api/growth/closed-loop while importing GSC data. Please retry."
       );
     } finally {
       setIsSubmitting(false);
@@ -217,7 +193,7 @@ export function ConnectionSetupPanel({
               Connection &amp; Webhook Setup
             </div>
             <div className="text-xs text-slate-400 truncate">
-              Live Leads Smart GET/POST Postback URL · Free GSC JSON Sync &amp; Paste Tool
+              Live Lead Smart GET/POST Postback URL · GSC CSV (Queries.csv / Pages.csv) &amp; JSON Importer
             </div>
           </div>
         </button>
@@ -232,8 +208,8 @@ export function ConnectionSetupPanel({
             }}
             className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
-            <FileJson className="w-3.5 h-3.5 text-blue-400 shrink-0" aria-hidden="true" />
-            <span>Paste / Sync GSC JSON</span>
+            <FileSpreadsheet className="w-3.5 h-3.5 text-blue-400 shrink-0" aria-hidden="true" />
+            <span>Import GSC CSV / JSON</span>
           </button>
 
           <button
@@ -258,25 +234,24 @@ export function ConnectionSetupPanel({
           data-testid="connection-setup-body"
           className="border-t border-slate-800 px-5 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5"
         >
-          {/* Left: Live Leads Smart Webhook / Postback URL */}
+          {/* Left: Live Lead Smart Webhook / Postback URL */}
           <div className="lg:col-span-7 space-y-4">
             <div>
               <h4 className="text-xs font-semibold text-white">
-                Leads Smart Live Postback &amp; Webhook URL (GET &amp; POST)
+                Lead Smart Live Postback &amp; Webhook URL (GET &amp; POST)
               </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                 Replace <code className="text-slate-200">YOUR_SECRET</code> with your{" "}
                 <code className="text-slate-200">LEADSMART_WEBHOOK_SECRET</code> environment variable. Both{" "}
                 <strong className="text-slate-200">GET postbacks</strong> and{" "}
-                <strong className="text-slate-200">POST JSON webhooks</strong> update{" "}
-                <code className="text-slate-200">data/revenue-store.json</code> in real time.
+                <strong className="text-slate-200">POST webhooks</strong> update live revenue metrics in real time.
               </p>
             </div>
 
             {/* Base POST / Webhook URL */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span>Webhook Endpoint (POST JSON or GET Query)</span>
+                <span>Webhook Endpoint (POST JSON/Form or GET Query)</span>
                 <button
                   type="button"
                   data-testid="copy-leadsmart-url-button"
@@ -304,7 +279,7 @@ export function ConnectionSetupPanel({
             {/* Full GET Postback URL Example */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span>GET Postback Template (Affiliate Networks)</span>
+                <span>GET Postback Template (Lead Smart / Pay-Per-Call Networks)</span>
                 <button
                   type="button"
                   data-testid="copy-leadsmart-get-button"
@@ -341,12 +316,12 @@ export function ConnectionSetupPanel({
                 </thead>
                 <tbody className="divide-y divide-slate-800/80 text-slate-300">
                   <tr>
-                    <td className="py-1.5 px-3 font-mono text-blue-300">type</td>
-                    <td className="py-1.5 px-3 font-mono">call | form</td>
-                    <td className="py-1.5 px-3 text-slate-400">Increments Sold Calls or Sold Forms</td>
+                    <td className="py-1.5 px-3 font-mono text-blue-300">call_id / type</td>
+                    <td className="py-1.5 px-3 font-mono">call_123 / call | form</td>
+                    <td className="py-1.5 px-3 text-slate-400">Tracks call ID &amp; increments Sold Calls or Sold Forms</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 px-3 font-mono text-blue-300">payout</td>
+                    <td className="py-1.5 px-3 font-mono text-blue-300">payout / revenue</td>
                     <td className="py-1.5 px-3 font-mono">65.00</td>
                     <td className="py-1.5 px-3 text-slate-400">USD payout added to Verified Revenue</td>
                   </tr>
@@ -356,31 +331,35 @@ export function ConnectionSetupPanel({
                     <td className="py-1.5 px-3 text-slate-400">Non-rejected entries count toward Daily Lead Goal</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 px-3 font-mono text-blue-300">city / service</td>
-                    <td className="py-1.5 px-3 font-mono">Katy / Sewer Line Repair</td>
-                    <td className="py-1.5 px-3 text-slate-400">Drives Homepage Trending Service highlight</td>
+                    <td className="py-1.5 px-3 font-mono text-blue-300">service / city / zip</td>
+                    <td className="py-1.5 px-3 font-mono">Sewer Line Repair / Katy / 77494</td>
+                    <td className="py-1.5 px-3 text-slate-400">Attributed in activity log &amp; Trending Service highlight</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          {/* Right: Free GSC API Push & Paste JSON Import */}
+          {/* Right: Free GSC CSV / JSON Importer */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-4 lg:border-l lg:border-slate-800 lg:pl-5">
             <div className="space-y-3">
               <div>
                 <h4 className="text-xs font-semibold text-white">
-                  Sync Real Google Search Console Data (100% Free)
+                  Sync Real Google Search Console Data (CSV or JSON)
                 </h4>
                 <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  Push GSC performance metrics from a free Python/GitHub Action script via{" "}
-                  <code className="text-slate-200">/api/sync/gsc</code> or paste/upload exported GSC JSON right here.
+                  Push GSC exports via{" "}
+                  <code className="text-slate-200">/api/sync/gsc</code> (JSON or{" "}
+                  <code className="text-slate-200">text/csv</code>) or directly upload/paste{" "}
+                  <strong className="text-slate-200">Queries.csv</strong>,{" "}
+                  <strong className="text-slate-200">Pages.csv</strong>, or{" "}
+                  <strong className="text-slate-200">Dates.csv</strong> here.
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                  <span>Automated GSC Sync Endpoint (POST)</span>
+                  <span>Automated GSC Sync Endpoint (POST CSV / JSON)</span>
                   <button
                     type="button"
                     data-testid="copy-gsc-api-url-button"
@@ -407,13 +386,13 @@ export function ConnectionSetupPanel({
 
               <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3.5 space-y-2 text-xs text-slate-300">
                 <div className="font-medium text-white">
-                  No Server Script? Paste or Upload GSC JSON Directly
+                  Direct Google Search Console CSV / JSON Upload
                 </div>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
-                  Accepts page arrays (<code className="text-slate-300">{"{ pages: [...] }"}</code>), query rows (
-                  <code className="text-slate-300">{"{ rows: [...] }"}</code>), or raw Search Console API responses. Updates{" "}
-                  <code className="text-slate-300">data/gsc-store.json</code> and{" "}
-                  <code className="text-slate-300">content/growth/gsc-opportunities.json</code> immediately.
+                  Export directly from Google Search Console Performance report (
+                  <code className="text-slate-300">Queries.csv</code>,{" "}
+                  <code className="text-slate-300">Pages.csv</code>, or{" "}
+                  <code className="text-slate-300">Dates.csv</code>) or paste raw GSC JSON. Immediately updates KPI cards, the 30-day CTR chart, and Top Low-CTR Opportunities.
                 </p>
                 <button
                   type="button"
@@ -424,7 +403,7 @@ export function ConnectionSetupPanel({
                   className="inline-flex items-center justify-center gap-2 min-h-[40px] w-full px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
                   <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Open GSC JSON Importer</span>
+                  <span>Open GSC CSV / JSON Importer</span>
                 </button>
               </div>
             </div>
@@ -437,7 +416,7 @@ export function ConnectionSetupPanel({
         </div>
       )}
 
-      {/* Sync Real GSC JSON / Paste GSC Data Modal */}
+      {/* Import Real GSC CSV / JSON Modal */}
       {isModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4"
@@ -456,18 +435,18 @@ export function ConnectionSetupPanel({
           >
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800">
               <div className="flex items-center gap-2">
-                <FileJson className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
+                <FileSpreadsheet className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
                 <h3
                   id="gsc-import-modal-title"
                   className="text-sm font-semibold text-white"
                 >
-                  Sync Real GSC JSON / Paste Search Console Data
+                  Import Real Google Search Console CSV or JSON
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => !isSubmitting && setIsModalOpen(false)}
-                aria-label="Close GSC JSON importer"
+                aria-label="Close GSC importer"
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -477,35 +456,23 @@ export function ConnectionSetupPanel({
             <div className="p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span>
-                  Paste JSON with <code className="text-slate-200">page</code>,{" "}
-                  <code className="text-slate-200">query</code>/<code className="text-slate-200">topQuery</code>,{" "}
-                  <code className="text-slate-200">clicks</code>,{" "}
-                  <code className="text-slate-200">impressions</code>,{" "}
-                  <code className="text-slate-200">ctr</code>,{" "}
-                  <code className="text-slate-200">position</code>.
+                  Upload or paste <code className="text-slate-200">Queries.csv</code>,{" "}
+                  <code className="text-slate-200">Pages.csv</code>,{" "}
+                  <code className="text-slate-200">Dates.csv</code>, or GSC JSON.
                 </span>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    data-testid="load-sample-gsc-json-button"
-                    onClick={() => {
-                      setJsonText(SAMPLE_GSC_JSON);
-                      setModalError(null);
-                    }}
-                    className="text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap cursor-pointer"
-                  >
-                    Load Example Format
-                  </button>
-                  <span className="text-slate-600" aria-hidden="true">
-                    ·
-                  </span>
+                  {uploadedFileName && (
+                    <span className="text-[11px] font-mono text-slate-300">
+                      Loaded: {uploadedFileName}
+                    </span>
+                  )}
                   <label className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300 whitespace-nowrap cursor-pointer">
                     <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Upload .json</span>
+                    <span>Upload .csv / .json</span>
                     <input
                       type="file"
-                      accept=".json,application/json"
+                      accept=".csv,.json,text/csv,application/json"
                       onChange={handleFileUpload}
                       className="sr-only"
                     />
@@ -515,14 +482,14 @@ export function ConnectionSetupPanel({
 
               <textarea
                 data-testid="gsc-json-textarea"
-                value={jsonText}
+                value={rawInputText}
                 onChange={(e) => {
-                  setJsonText(e.target.value);
+                  setRawInputText(e.target.value);
                   if (modalError) setModalError(null);
                 }}
                 rows={10}
                 spellCheck={false}
-                placeholder='{"pages": [{"page": "/services/sewer-line-repair", "topQuery": "sewer line repair houston", "clicks": 18, "impressions": 1190, "ctr": 1.51, "position": 8.4}]}'
+                placeholder={"Top queries,Clicks,Impressions,CTR,Position\nemergency plumber houston,12,480,2.5%,8.4\n\n— or paste Pages.csv / Dates.csv / GSC JSON —"}
                 className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-3 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
 
@@ -534,8 +501,7 @@ export function ConnectionSetupPanel({
                   className="rounded border-slate-600 bg-slate-950 text-blue-500 focus:ring-blue-500"
                 />
                 <span>
-                  Replace all existing pages in{" "}
-                  <code className="text-slate-200">data/gsc-store.json</code> (unchecked merges new rows)
+                  Replace existing synced metrics (unchecked merges Queries.csv + Pages.csv together)
                 </span>
               </label>
 

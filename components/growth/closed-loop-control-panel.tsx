@@ -16,6 +16,7 @@ import {
   Loader2,
   ArrowUpRight,
   MousePointerClick,
+  Trash2,
 } from "lucide-react";
 import { ConnectionSetupPanel } from "@/components/growth/connection-setup-panel";
 import type {
@@ -33,7 +34,8 @@ interface ClosedLoopControlPanelProps {
 
 interface ActionResponse {
   success: boolean;
-  action?: "simulate_lead" | "run_optimizer";
+  action?: "simulate_lead" | "clear_test_leads" | "reset_revenue" | "run_optimizer";
+  storageMode?: string;
   message?: string;
   error?: string;
   revenueStore?: ClosedLoopRevenueStore;
@@ -107,7 +109,7 @@ export function ClosedLoopControlPanel({
       : initialOverrides;
 
   const [pendingAction, setPendingAction] = useState<
-    "simulate_lead" | "run_optimizer" | null
+    "simulate_lead" | "clear_test_leads" | "run_optimizer" | null
   >(null);
   const [feedback, setFeedback] = useState<{
     tone: "success" | "error";
@@ -132,6 +134,14 @@ export function ClosedLoopControlPanel({
     revenueStore.soldForms
   );
   const totalIntents = effectiveCallIntents + effectiveFormIntents;
+  const testLeadsCount = revenueStore.logs.filter(
+    (entry) => entry.isTest || entry.source === "dashboard_simulation"
+  ).length;
+  const hasLiveGscData =
+    gscStore.totals.impressions > 0 ||
+    gscStore.totals.clicks > 0 ||
+    gscStore.pages.length > 0 ||
+    (gscStore.queries?.length ?? 0) > 0;
   const optimizedPages = Object.values(overrides.pages).sort(
     (a, b) => b.impressions - a.impressions
   );
@@ -139,7 +149,9 @@ export function ClosedLoopControlPanel({
     (p) => p.impressions > 100 && p.ctr < 2.5
   ).length;
 
-  async function runDashboardAction(action: "simulate_lead" | "run_optimizer") {
+  async function runDashboardAction(
+    action: "simulate_lead" | "clear_test_leads" | "run_optimizer"
+  ) {
     if (pendingAction) return;
     setPendingAction(action);
     setFeedback(null);
@@ -243,6 +255,23 @@ export function ClosedLoopControlPanel({
             )}
             <span>Simulate Test Lead</span>
           </button>
+
+          {testLeadsCount > 0 && (
+            <button
+              type="button"
+              data-testid="clear-test-leads-button"
+              disabled={pendingAction !== null}
+              onClick={() => runDashboardAction("clear_test_leads")}
+              className="inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 bg-slate-800 text-amber-300 border border-amber-500/40 hover:bg-slate-700 transition disabled:opacity-60 cursor-pointer"
+            >
+              {pendingAction === "clear_test_leads" ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>Clear Test Leads ({testLeadsCount})</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -418,41 +447,59 @@ export function ClosedLoopControlPanel({
             </div>
             {revenueStore.logs.length === 0 ? (
               <p className="text-xs text-slate-400">
-                No Leads Smart conversions or site intents recorded yet. Click{" "}
-                <strong className="text-slate-200">Simulate Test Lead</strong> to verify the closed loop.
+                No live data synced yet. Live Lead Smart postbacks will appear here automatically.
               </p>
             ) : (
               <ul className="divide-y divide-slate-800/90 text-xs">
-                {revenueStore.logs.slice(0, 4).map((log) => (
-                  <li
-                    key={log.id}
-                    className="py-2 flex items-center justify-between gap-2"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-medium text-slate-200 truncate">
-                        {log.service} · {log.city}
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        {log.eventType === "conversion"
-                          ? log.channel === "call"
-                            ? "Sold Call"
-                            : "Sold Form"
-                          : log.channel === "call"
-                            ? "Call Click Intent"
-                            : "Form Submit Intent"}
-                        <span className="mx-1.5 text-slate-600">·</span>
-                        {log.status}
-                      </div>
-                    </div>
-                    <span
-                      className={`font-mono tabular-nums font-semibold shrink-0 ${
-                        log.payout > 0 ? "text-emerald-400" : "text-slate-400"
-                      }`}
+                {revenueStore.logs.slice(0, 4).map((log) => {
+                  const isTestRecord = Boolean(
+                    log.isTest || log.source === "dashboard_simulation"
+                  );
+                  return (
+                    <li
+                      key={log.id}
+                      className="py-2 flex items-center justify-between gap-2"
                     >
-                      {log.payout > 0 ? `+${formatUsd(log.payout)}` : "Intent"}
-                    </span>
-                  </li>
-                ))}
+                      <div className="min-w-0">
+                        <div className="font-medium text-slate-200 truncate flex items-center gap-1.5">
+                          {isTestRecord && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] shrink-0">
+                              [TEST]
+                            </span>
+                          )}
+                          <span className="truncate">
+                            {log.service} · {log.city}
+                            {log.zip ? ` (${log.zip})` : ""}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {log.eventType === "conversion"
+                            ? log.channel === "call"
+                              ? "Sold Call"
+                              : "Sold Form"
+                            : log.channel === "call"
+                              ? "Call Click Intent"
+                              : "Form Submit Intent"}
+                          <span className="mx-1.5 text-slate-600">·</span>
+                          {log.status}
+                          {log.callId ? (
+                            <>
+                              <span className="mx-1.5 text-slate-600">·</span>
+                              <span className="font-mono">ID: {log.callId}</span>
+                            </>
+                          ) : null}
+                        </div>
+                      </div>
+                      <span
+                        className={`font-mono tabular-nums font-semibold shrink-0 ${
+                          log.payout > 0 ? "text-emerald-400" : "text-slate-400"
+                        }`}
+                      >
+                        {log.payout > 0 ? `+${formatUsd(log.payout)}` : "Intent"}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -634,10 +681,27 @@ export function ClosedLoopControlPanel({
               <code className="text-slate-300">{gscStore.source}</code>
               {gscStore.lastSyncedAt
                 ? ` · Synced ${formatShortTime(gscStore.lastSyncedAt)}`
-                : ""}
+                : " · No live data synced yet"}
             </span>
             <span>
-              Tracked pages: <strong className="text-slate-200 font-mono tabular-nums">{gscStore.pages.length}</strong>
+              {hasLiveGscData ? (
+                <>
+                  Tracked pages:{" "}
+                  <strong className="text-slate-200 font-mono tabular-nums">
+                    {gscStore.pages.length}
+                  </strong>
+                  {(gscStore.queries?.length ?? 0) > 0 && (
+                    <>
+                      {" · "}Queries:{" "}
+                      <strong className="text-slate-200 font-mono tabular-nums">
+                        {gscStore.queries?.length ?? 0}
+                      </strong>
+                    </>
+                  )}
+                </>
+              ) : (
+                "No live data synced yet"
+              )}
             </span>
           </div>
         </div>

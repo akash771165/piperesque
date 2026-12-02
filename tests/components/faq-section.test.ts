@@ -76,7 +76,9 @@ describe("Reusable FAQSection & JSON-LD schema generation", () => {
 
     expect(html).not.toContain("application/ld+json");
     expect(html).toContain("What causes sudden low water pressure?");
-    expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain("<details");
+    expect(html).toContain("<summary");
+    expect(html).toContain("open=\"\"");
   });
 
   it("accepts the items prop alias and emits valid FAQPage JSON-LD", () => {

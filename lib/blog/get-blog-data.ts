@@ -4,8 +4,20 @@ import path from "path";
 import { BlogContent } from "@/types/blog";
 import { blogContent } from "@/lib/data/blog-content";
 import { isValidSlug } from "@/lib/blog/slug";
+import { readJsonWithServerlessFallback } from "@/lib/growth/serverless-storage";
 
 const blogsDirectory = path.join(process.cwd(), "content/blogs");
+
+type RawBlogJson = Partial<BlogContent> & {
+  service?: string | BlogContent["service"];
+  hero?: { image?: string };
+  createdAt?: string;
+  date?: string;
+  readTime?: string;
+  keyword?: string;
+  content?: string;
+  faq?: BlogContent["faqs"];
+};
 
 export function getBlogData(
   slug: string
@@ -20,27 +32,44 @@ export function getBlogData(
     `${slug}.json`
   );
 
-  // New JSON CMS Blogs
-  if (fs.existsSync(jsonPath)) {
+  // Check serverless /tmp mirror first (for live Admin Panel CMS edits on Vercel),
+  // then fall back to bundled content/blogs/<slug>.json with strict parse error reporting.
+  const serverlessRead = readJsonWithServerlessFallback<RawBlogJson>(jsonPath);
+  let json: RawBlogJson | null = serverlessRead.fromTmp
+    ? serverlessRead.data
+    : null;
 
+  if (!json && fs.existsSync(jsonPath)) {
     const file = fs.readFileSync(
       jsonPath,
       "utf-8"
     );
 
-    let json;
-
     try {
-      json = JSON.parse(file);
+      json = JSON.parse(file) as RawBlogJson;
     } catch (error) {
       throw new Error(
         `Blog "${slug}" has invalid JSON: ${jsonPath}`,
         { cause: error }
       );
     }
+  }
+
+  // New JSON CMS Blogs
+  if (json) {
+
+    const serviceObj =
+      typeof json.service === "object" && json.service !== null
+        ? json.service
+        : undefined;
+    const serviceCategoryFallback =
+      typeof json.service === "string"
+        ? json.service
+        : serviceObj?.name;
 
     const article: BlogContent = {
       ...json,
+      service: serviceObj,
 
       title: json.title ?? "",
 
@@ -50,7 +79,7 @@ export function getBlogData(
 
       category:
         json.category ??
-        json.service ??
+        serviceCategoryFallback ??
         "Plumbing",
 
       image:
@@ -106,6 +135,7 @@ export function getBlogData(
           title: "Need Emergency Plumbing Service?",
           description:
             "Contact a plumbing service provider today.",
+          button: "Call (877) 587-3986",
           phone: "+1-877-587-3986",
         },
 
