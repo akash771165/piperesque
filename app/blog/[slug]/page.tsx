@@ -22,6 +22,7 @@ import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
 import FAQSchema from "@/components/seo/faq-schema";
 import JsonLd from "@/components/seo/json-ld";
 import RelatedServices from "@/components/blog/related-services";
+import NewsletterSignup from "@/components/blog/newsletter-signup";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
 import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 
@@ -871,6 +872,9 @@ export default async function BlogPostPage({
 
         {/* Related Services Links */}
         <RelatedServices currentSlug={blog.slug} />
+
+        {/* Newsletter Signup Section */}
+        <NewsletterSignup sourceSlug={blog.slug} />
       </article>
 
       <Footer />

@@ -8,6 +8,7 @@ import {
   FileText,
   Globe,
   LayoutDashboard,
+  Link2,
   Lock,
   LogOut,
   MapPin,
@@ -21,6 +22,7 @@ import {
   createAdminFetcher,
   type AdminAuditItem,
   type AdminBlogItem,
+  type AdminCitationItem,
   type AdminLeadItem,
   type AdminPermissions,
   type AdminServiceOrLocationItem,
@@ -35,10 +37,12 @@ import {
 } from "@/components/admin/leads-audit-users-panels";
 import SeoEditorPanel from "@/components/admin/seo-editor-panel";
 import ServicesLocationsPanel from "@/components/admin/services-locations-panel";
+import CitationsPanel from "@/components/admin/citations-panel";
 
 type AdminSection =
   | "overview"
   | "seo"
+  | "citations"
   | "blogs"
   | "services"
   | "leads"
@@ -48,6 +52,7 @@ type AdminSection =
 const SECTION_LABELS: Record<AdminSection, string> = {
   overview: "Overview",
   seo: "SEO Metadata",
+  citations: "Citations & Backlinks",
   blogs: "Blog CMS",
   services: "Services & Locations",
   leads: "Leads & Calls",
@@ -99,6 +104,16 @@ export default function AdminPortal() {
   });
   const [teamUsers, setTeamUsers] = useState<AdminUserProfile[]>([]);
   const [auditEntries, setAuditEntries] = useState<AdminAuditItem[]>([]);
+  const [citations, setCitations] = useState<AdminCitationItem[]>([]);
+  const [citationSummary, setCitationSummary] = useState({
+    total: 0,
+    liveCount: 0,
+    outreachPendingCount: 0,
+    dofollowLiveCount: 0,
+    napConsistentCount: 0,
+  });
+  const [callClicksCount, setCallClicksCount] = useState(0);
+  const [dispatchLeadsCount, setDispatchLeadsCount] = useState(0);
 
   const adminFetch = useMemo(() => createAdminFetcher(token), [token]);
 
@@ -129,7 +144,16 @@ export default function AdminPortal() {
       const fetcher = createAdminFetcher(activeToken);
       setLoadingWorkspace(true);
       try {
-        const [seoRes, contentRes, leadsRes, auditRes, usersRes] = await Promise.all([
+        const [
+          seoRes,
+          contentRes,
+          leadsRes,
+          auditRes,
+          citationsRes,
+          eventsRes,
+          dispatchLeadsRes,
+          usersRes,
+        ] = await Promise.all([
           fetcher<{ items?: SeoCatalogItem[]; overridesCount?: number }>("/api/admin/seo"),
           fetcher<{
             blogs?: AdminBlogItem[];
@@ -148,6 +172,18 @@ export default function AdminPortal() {
             };
           }>("/api/admin/leads"),
           fetcher<{ entries?: AdminAuditItem[] }>("/api/admin/audit?limit=100"),
+          fetcher<{
+            citations?: AdminCitationItem[];
+            summary?: {
+              total: number;
+              liveCount: number;
+              outreachPendingCount: number;
+              dofollowLiveCount: number;
+              napConsistentCount: number;
+            };
+          }>("/api/admin/citations"),
+          fetcher<{ summary?: { callClicks?: number } }>("/api/events?limit=200"),
+          fetcher<{ total?: number }>("/api/leads?limit=200"),
           activePerms.canManageUsers
             ? fetcher<{ users?: AdminUserProfile[] }>("/api/admin/users")
             : Promise.resolve({ ok: true, status: 200, data: { users: [] } }),
@@ -178,6 +214,16 @@ export default function AdminPortal() {
         }
         if (auditRes.ok) {
           setAuditEntries(auditRes.data.entries ?? []);
+        }
+        if (citationsRes.ok) {
+          setCitations(citationsRes.data.citations ?? []);
+          if (citationsRes.data.summary) setCitationSummary(citationsRes.data.summary);
+        }
+        if (eventsRes.ok) {
+          setCallClicksCount(eventsRes.data.summary?.callClicks ?? 0);
+        }
+        if (dispatchLeadsRes.ok) {
+          setDispatchLeadsCount(dispatchLeadsRes.data.total ?? 0);
         }
         if (usersRes.ok && activePerms.canManageUsers) {
           setTeamUsers(usersRes.data.users ?? []);
@@ -468,6 +514,7 @@ export default function AdminPortal() {
   }> = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "seo", label: "SEO Metadata", icon: Globe },
+    { id: "citations", label: "Citations & Backlinks", icon: Link2 },
     { id: "blogs", label: "Blog CMS", icon: FileText },
     { id: "services", label: "Services & Locations", icon: MapPin },
     { id: "leads", label: "Leads & Calls", icon: PhoneCall },
@@ -736,6 +783,18 @@ export default function AdminPortal() {
               items={seoItems}
               permissions={permissions}
               initialSelectedPath={seoInitialPath}
+              onRefresh={refreshCurrent}
+            />
+          )}
+
+          {section === "citations" && (
+            <CitationsPanel
+              token={token}
+              citations={citations}
+              summary={citationSummary}
+              callClicksCount={callClicksCount}
+              dispatchLeadsCount={dispatchLeadsCount}
+              permissions={permissions}
               onRefresh={refreshCurrent}
             />
           )}

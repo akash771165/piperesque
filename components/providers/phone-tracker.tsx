@@ -41,6 +41,9 @@ export default function PhoneClickTracker() {
 
       const telTarget = originNode.closest("a[href^='tel:']");
       if (telTarget) {
+        if (telTarget.getAttribute("data-tracked-call") === "true") {
+          return;
+        }
         const eventAttr = telTarget.getAttribute("data-event") as PhoneClickEvent | null;
         const eventName: PhoneClickEvent = eventAttr || "phone_click_content";
         const href = telTarget.getAttribute("href") || "";
@@ -51,6 +54,7 @@ export default function PhoneClickTracker() {
           tel: href,
           button_text: text,
           page_path: pagePath,
+          ga4_property_id: "545324869",
         });
 
         sendIntentBeacon({
@@ -58,6 +62,26 @@ export default function PhoneClickTracker() {
           page: pagePath,
           event: eventName,
         });
+
+        try {
+          if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+            const eventBlob = new Blob(
+              [
+                JSON.stringify({
+                  eventType: "tel_click",
+                  phoneNumber: "+18775873986",
+                  pagePath,
+                  placement: eventName,
+                  ga4PropertyId: "545324869",
+                }),
+              ],
+              { type: "application/json" }
+            );
+            navigator.sendBeacon("/api/events", eventBlob);
+          }
+        } catch {
+          // Non-blocking
+        }
         return;
       }
 

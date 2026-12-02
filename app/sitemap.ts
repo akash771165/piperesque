@@ -5,71 +5,117 @@ import { siteConfig } from "@/lib/config/site";
 import { services } from "@/lib/data/services";
 import { cities } from "@/lib/data/cities";
 import { locations } from "@/lib/data/locations";
+import { ENTERPRISE_SERVICES } from "@/data/services";
+import { HOUSTON_AREAS } from "@/data/areas";
 
 const baseUrl = siteConfig.website.replace(/\/+$/, "");
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
   const blogs = getAllBlogData();
 
-  // 1. Static Core Pages
+  // 1. Core Static & Linkable Asset Pages
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: baseUrl,
-      changeFrequency: "weekly",
+      url: `${baseUrl}/`,
+      lastModified: now,
+      changeFrequency: "daily",
       priority: 1.0,
     },
     {
+      url: `${baseUrl}/houston-plumbing-cost-guide`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
       url: `${baseUrl}/services`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/areas`,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/service-areas`,
+      lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/blog`,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/about`,
+      lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.65,
     },
     {
       url: `${baseUrl}/contact`,
+      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/privacy-policy`,
+      lastModified: now,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms`,
+      lastModified: now,
       changeFrequency: "yearly",
       priority: 0.3,
     },
   ];
 
-  // 2. Core Plumbing Service Pages (All 10 services)
-  const servicePages: MetadataRoute.Sitemap = services.map((service) => ({
-    url: `${baseUrl}/services/${service.slug}`,
-    changeFrequency: "monthly",
-    priority: service.slug === "emergency-plumbing" ? 0.95 : 0.85,
+  // 2. 8 High-Ticket Commercial & Emergency Service Pages (Top Priority)
+  const enterpriseServiceSlugs = new Set(ENTERPRISE_SERVICES.map((s) => s.slug));
+  const enterpriseServicePages: MetadataRoute.Sitemap = ENTERPRISE_SERVICES.map(
+    (service) => ({
+      url: `${baseUrl}/services/${service.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    })
+  );
+
+  // 3. 16 Greater Houston Hyper-Local Area Pages
+  const areaPages: MetadataRoute.Sitemap = HOUSTON_AREAS.map((area) => ({
+    url: `${baseUrl}/areas/${area.slug}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: area.slug === "houston-metro" ? 0.95 : 0.9,
   }));
 
-  // 3. Service Area City Pages (All 10 cities)
+  // 4. Additional Legacy Service Pages (Deduplicated)
+  const legacyServicePages: MetadataRoute.Sitemap = services
+    .filter((service) => !enterpriseServiceSlugs.has(service.slug))
+    .map((service) => ({
+      url: `${baseUrl}/services/${service.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: service.slug === "emergency-plumbing" ? 0.9 : 0.8,
+    }));
+
+  // 5. Legacy Service Area City Pages
   const cityPages: MetadataRoute.Sitemap = cities.map((city) => ({
     url: `${baseUrl}/service-areas/${city.slug}`,
+    lastModified: now,
     changeFrequency: "monthly",
-    priority: 0.85,
+    priority: 0.75,
   }));
 
-  // 4. Location + Service Pages (Houston gets all services + sub-services; suburbs & neighborhoods get core services)
+  // 6. Location + Service Matrix Pages
   const coreLocationServices = [
     "emergency-plumbing",
     "sewer-line-repair",
@@ -101,13 +147,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const serviceSlug of allowedServices) {
       locationServicePages.push({
         url: `${baseUrl}/location/${loc.slug}/${serviceSlug}`,
+        lastModified: now,
         changeFrequency: "monthly",
-        priority: loc.slug === "houston" ? 0.9 : 0.75,
+        priority: loc.slug === "houston" ? 0.85 : 0.7,
       });
     }
   }
 
-  // 5. Blog Pages with authentic lastModified timestamps (excluding 301-redirected cannibalized URLs)
+  // 7. Blog Guides (excluding 301-redirected cannibalized URLs)
   const redirectedBlogSlugs = new Set([
     "best-plumber-houston-tx",
     "24-hour-plumber-houston-tx",
@@ -120,9 +167,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       const publishedDate = new Date(blog.publishedAt);
       return {
         url: `${baseUrl}/blog/${blog.slug}`,
-        ...(Number.isNaN(publishedDate.getTime())
-          ? {}
-          : { lastModified: publishedDate }),
+        lastModified: Number.isNaN(publishedDate.getTime()) ? now : publishedDate,
         changeFrequency: "monthly",
         priority: 0.7,
       };
@@ -130,7 +175,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticPages,
-    ...servicePages,
+    ...enterpriseServicePages,
+    ...areaPages,
+    ...legacyServicePages,
     ...cityPages,
     ...locationServicePages,
     ...blogPages,

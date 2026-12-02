@@ -1,86 +1,65 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
-
-const Analytics = () => null;
-const SpeedInsights = () => null;
 
 import "./globals.css";
 
 import ClarityProvider from "@/components/providers/clarity";
 import PhoneClickTracker from "@/components/providers/phone-tracker";
+import StickyMobileCallBar from "@/components/StickyMobileCallBar";
 import { siteConfig } from "@/lib/config/site";
 
-/* =========================================================
-   GLOBAL FONT
-========================================================= */
-
-const inter = Inter({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
   display: "swap",
   preload: true,
 });
 
-/* =========================================================
-   GLOBAL METADATA
-========================================================= */
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.website),
-
   title: {
-    default: "PipeResque | Emergency Plumbing Help in Houston, TX",
+    default: "PipeResque | 24/7 Emergency Plumber Dispatch in Houston, TX",
     template: "%s | PipeResque",
   },
-
   description:
-    "Looking for emergency plumbing assistance in Houston, TX? Call (877) 587-3986 to connect with independent local plumbing professionals for burst pipes, clogged drains, leaks, sewer backups, and water heaters.",
-
-  applicationName: siteConfig.company,
-
+    "24/7 paid emergency plumbing repair & installation dispatch across Houston, Katy, Sugar Land, Cypress & 16 local areas. Call 877-587-3986 for burst pipes, slab leaks, sewer backups & water heaters.",
+  applicationName: "PipeResque",
   referrer: "origin-when-cross-origin",
-
   formatDetection: {
     telephone: false,
     address: false,
     email: false,
   },
-
   keywords: [
-    "emergency plumbing Houston",
-    "emergency plumber Houston",
-    "plumbing services Houston TX",
-    "urgent plumbing Houston",
-    "drain cleaning Houston",
-    "leak detection Houston",
-    "sewer line repair Houston",
-    "water heater repair Houston",
-    "residential plumbing Houston",
+    "24/7 emergency plumber Houston",
+    "burst pipe repair Houston TX",
+    "slab leak detection Houston",
+    "sewer line backup hydro jetting Houston",
+    "water heater repair Houston TX",
+    "tankless water heater installation Houston",
+    "gas line leak repair Houston",
+    "Houston plumbing cost guide",
   ],
-
-  authors: [
-    {
-      name: siteConfig.company,
-      url: siteConfig.website,
-    },
-  ],
-
-  creator: siteConfig.company,
-
-  publisher: siteConfig.company,
-
+  authors: [{ name: "PipeResque", url: siteConfig.website }],
+  creator: "PipeResque",
+  publisher: "PipeResque",
   category: "Home Services",
-
   alternates: {
     canonical: `${siteConfig.website}/`,
   },
-
   robots: {
     index: true,
     follow: true,
-    nocache: false,
-
     googleBot: {
       index: true,
       follow: true,
@@ -89,45 +68,35 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: siteConfig.website,
-    siteName: siteConfig.company,
-
-    title: `${siteConfig.company} | Emergency Plumbing Help in Houston`,
-
+    url: `${siteConfig.website}/`,
+    siteName: "PipeResque",
+    title: "PipeResque | 24/7 Emergency Plumber Dispatch in Houston, TX",
     description:
-      "Looking for emergency plumbing assistance in Houston, TX? Call (877) 587-3986 to connect with independent local plumbing professionals for burst pipes, clogged drains, leaks, sewer backups, and water heaters.",
-
+      "Call 877-587-3986 for 24/7 paid emergency plumbing dispatch across Greater Houston for burst pipes, slab leaks, sewer backups, gas lines & water heaters.",
     images: [
       {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.company} plumbing assistance in Houston`,
+        alt: "PipeResque 24/7 Houston Emergency Plumbing Dispatch",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
-
-    title: `${siteConfig.company} | Emergency Plumbing Help Houston`,
-
+    title: "PipeResque | 24/7 Emergency Plumber Dispatch Houston, TX",
     description:
-      "Looking for emergency plumbing assistance in Houston, TX? Call (877) 587-3986 to connect with independent local plumbing professionals for burst pipes, clogged drains, leaks, sewer backups, and water heaters.",
-
+      "Paid 24/7 emergency plumbing repair & installation dispatch across 16 Greater Houston areas. Call 877-587-3986.",
     images: [siteConfig.ogImage],
   },
-
   icons: {
     icon: siteConfig.favicon,
     shortcut: siteConfig.favicon,
     apple: "/apple-touch-icon.png",
   },
-
   verification: {
     google: "cISOThami1OgkEXgEDJFCmELq48QtmnNTdu7V-Iovu4",
     other: {
@@ -136,32 +105,24 @@ export const metadata: Metadata = {
   },
 };
 
-/* =========================================================
-   VIEWPORT
-========================================================= */
-
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#0b5fff",
+  themeColor: "#0f172a",
 };
-
-/* =========================================================
-   ROOT LAYOUT
-========================================================= */
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  const gaMeasurementId = (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "").trim();
 
   return (
     <html
       lang="en"
-      className={inter.variable}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body
@@ -175,24 +136,16 @@ export default function RootLayout({
               strategy="afterInteractive"
             />
             <Script id="ga4-init" strategy="afterInteractive">
-              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaMeasurementId}');`}
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaMeasurementId}', { send_page_view: true, ga4_property_id: '545324869' });`}
             </Script>
           </>
         )}
 
         {children}
 
-        {/* Global Conversion Tracking */}
+        <StickyMobileCallBar />
         <PhoneClickTracker />
-
-        {/* Microsoft Clarity */}
         <ClarityProvider />
-
-        {/* Vercel Analytics */}
-        <Analytics />
-
-        {/* Vercel Speed Insights */}
-        <SpeedInsights />
       </body>
     </html>
   );

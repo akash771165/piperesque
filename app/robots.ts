@@ -4,6 +4,7 @@ import { siteConfig } from "@/lib/config/site";
 const privateRoutes = [
   "/api/",
   "/admin/",
+  "/growth/",
   "/dashboard/",
   "/private/",
 ];

@@ -196,14 +196,14 @@ function getEnvConfiguredAdmin(
   passwordHash?: string;
   plainPassword?: string;
 } | null {
-  const email = (env.ADMIN_EMAIL || "").trim().toLowerCase();
   const passwordHash = (env.ADMIN_PASSWORD_HASH || "").trim();
   const plainPassword = (env.ADMIN_PASSWORD || "").trim();
-  const adminId = (env.ADMIN_ID || "superadmin").trim();
-
-  if (!email || (!passwordHash && !plainPassword)) {
+  if (!passwordHash && !plainPassword) {
     return null;
   }
+
+  const email = (env.ADMIN_EMAIL || "admin@piperesque.com").trim().toLowerCase();
+  const adminId = (env.ADMIN_ID || "admin").trim();
 
   return {
     id: "env-super-admin",

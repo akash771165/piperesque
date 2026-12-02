@@ -105,6 +105,38 @@ export interface AdminAuditItem {
   ip: string;
 }
 
+export interface AdminCitationItem {
+  id: string;
+  directoryName: string;
+  domain: string;
+  listingUrl: string | null;
+  targetUrl: string;
+  category:
+    | "local_citation"
+    | "texas_directory"
+    | "editorial_backlink"
+    | "houston_hoa_realtor"
+    | "press_pr"
+    | "resource_page";
+  anchorText: string;
+  linkType: "dofollow" | "nofollow" | "citation" | "unlinked";
+  status:
+    | "prospect"
+    | "outreach_sent"
+    | "submitted"
+    | "live"
+    | "needs_update"
+    | "rejected";
+  domainRating: number;
+  napConsistent: boolean;
+  contactEmail: string | null;
+  outreachDate: string | null;
+  verifiedAt: string | null;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export function createAdminFetcher(token: string | null) {
   return async function adminFetch<T>(
     url: string,

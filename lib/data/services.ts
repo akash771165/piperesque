@@ -737,4 +737,172 @@ export const services: Service[] = [
 
     icon: Wrench,
   },
+
+  {
+    slug: "burst-pipe-repair",
+    title: "Emergency Burst Pipe Repair",
+    shortTitle: "Burst Pipe Repair",
+    seoTitle: "Emergency Burst Pipe Repair Houston, TX | 24/7 Dispatch",
+    metaDescription:
+      "Active burst pipe flooding your Houston home? Paid 24/7 emergency dispatch for attic PEX, copper, CPVC & freeze bursts. Call 877-587-3986 now.",
+    keywords: [
+      "burst pipe repair houston tx",
+      "emergency burst pipe houston",
+      "frozen pipe burst repair houston",
+      "attic pipe leak houston",
+    ],
+    heroTitle: "Emergency Burst Pipe Repair in Houston, TX",
+    heroDescription:
+      "Paid 24/7 emergency dispatch connecting Houston homeowners with independent licensed plumbers for active attic, wall, and yard burst pipe isolation and repair.",
+    description:
+      "Rapid emergency shutoff, pressure isolation, and PEX-A or Type L copper burst pipe replacement across Greater Houston attics, walls, and exterior risers.",
+    benefits: [
+      "45–75 Min Priority Dispatch",
+      "Attic PEX-A & Copper Repair",
+      "Seized Main Shutoff Upgrades",
+      "Static Pressure & PRV Check",
+    ],
+    image: "/images/services/pipe-repair.webp",
+    icon: AlertTriangle,
+  },
+
+  {
+    slug: "slab-leak-detection",
+    title: "Slab Leak Detection & Repair",
+    shortTitle: "Slab Leak Detection",
+    seoTitle: "Slab Leak Detection & Repair Houston, TX | Non-Invasive",
+    metaDescription:
+      "Warm floor spot, high water bill, or hissing sound under your Houston foundation? Acoustic slab leak detection & PEX reroutes. Call 877-587-3986.",
+    keywords: [
+      "slab leak detection houston tx",
+      "slab leak repair houston",
+      "under slab water leak houston",
+      "overhead pex reroute houston",
+    ],
+    heroTitle: "Slab Leak Detection & Repair in Houston, TX",
+    heroDescription:
+      "Non-invasive electronic acoustic pinpointing, thermal imaging, and overhead attic PEX rerouting for Greater Houston concrete slab homes.",
+    description:
+      "Protect your Houston foundation from Beaumont clay slab shifts using non-invasive acoustic locating and overhead PEX reroutes without destructive jackhammering.",
+    benefits: [
+      "Acoustic & Thermal Pinpointing",
+      "Non-Invasive Overhead PEX Reroutes",
+      "Static Line Isolation Testing",
+      "Insurance Diagnostic Reports",
+    ],
+    image: "/images/services/leak-detection.webp",
+    icon: Pipette,
+  },
+
+  {
+    slug: "sewer-drain-cleaning",
+    title: "Sewer Line Backup & Hydro Jetting",
+    shortTitle: "Sewer & Hydro Jetting",
+    seoTitle: "Sewer Line Backup & Hydro Jetting Houston, TX | 24/7",
+    metaDescription:
+      "Raw sewage backing up into Houston tubs or drains? 24/7 emergency main sewer clearing, 4,000 PSI hydro jetting & HD camera scopes. Call 877-587-3986.",
+    keywords: [
+      "sewer drain cleaning houston tx",
+      "sewer line backup houston",
+      "hydro jetting houston tx",
+      "main sewer clog houston",
+    ],
+    heroTitle: "Sewer Line Backup & Hydro Jetting in Houston, TX",
+    heroDescription:
+      "Paid 24/7 emergency clearing for raw sewage backups, oak root intrusion, and grease-blocked Houston sewer laterals with 4,000 PSI hydro-jetting and HD cameras.",
+    description:
+      "Full-diameter 3,000–4,000 PSI rotary hydro-jetting and waterproof fiber-optic camera diagnostics for Greater Houston main sewer backups and cast-iron lines.",
+    benefits: [
+      "4,000 PSI Rotary Hydro Jetting",
+      "HD Fiber-Optic Camera Scopes",
+      "Tree Root & Grease Clearing",
+      "Exterior Cleanout Emergency Access",
+    ],
+    image: "/images/services/sewer-line-repair.webp",
+    icon: ShowerHead,
+  },
+
+  {
+    slug: "tankless-water-heater",
+    title: "Tankless Water Heater Installation",
+    shortTitle: "Tankless Water Heaters",
+    seoTitle: "Tankless Water Heater Installation & Repair Houston, TX",
+    metaDescription:
+      "Upgrade to endless hot water or fix a tankless error code in Houston, TX. Licensed Navien, Rinnai & Rheem installers & descaling. Call 877-587-3986.",
+    keywords: [
+      "tankless water heater installation houston",
+      "tankless water heater repair houston",
+      "tankless descaling houston tx",
+      "navien rinnai plumber houston",
+    ],
+    heroTitle: "Tankless Water Heater Installation & Repair in Houston, TX",
+    heroDescription:
+      "Eliminate attic tank flood risks with condensing gas tankless installations, error-code diagnostics, and annual hard-water descaling across Greater Houston.",
+    description:
+      "Licensed condensing gas tankless installation, BTU gas line sizing, scale filtration, and annual flushing tailored to Greater Houston hard water.",
+    benefits: [
+      "Attic-Safe Wall-Mounted Upgrades",
+      "Navien, Rinnai & Rheem Diagnostics",
+      "Annual Hard-Water Descaling Flush",
+      "Gas Sizing & Municipal Permits",
+    ],
+    image: "/images/services/water-heater-repair.webp",
+    icon: Flame,
+  },
+
+  {
+    slug: "emergency-drain-cleaning",
+    title: "Emergency Drain Clog Removal",
+    shortTitle: "Emergency Drain Cleaning",
+    seoTitle: "Emergency Drain Clog Removal Houston, TX | 24/7 Clearing",
+    metaDescription:
+      "Overflowing toilet, backed-up kitchen sink, or clogged shower drain in Houston? Paid 24/7 motorized drain augering & jetting. Call 877-587-3986.",
+    keywords: [
+      "emergency drain cleaning houston tx",
+      "clogged toilet emergency houston",
+      "kitchen sink backup houston",
+      "24 hour drain clearing houston",
+    ],
+    heroTitle: "Emergency Drain Clog Removal in Houston, TX",
+    heroDescription:
+      "Paid 24/7 emergency motorized drain augering and mini-jetting for overflowing toilets, double-basin kitchen backups, and clogged showers across Houston.",
+    description:
+      "Immediate motorized drain clearing and branch-line evaluation to stop overflowing fixtures and catch hidden main sewer blockages early.",
+    benefits: [
+      "24/7 Overflow & Backup Clearing",
+      "Motorized Augers & Mini-Jetting",
+      "Kitchen Grease & Tub Hair Clogs",
+      "Main Sewer Line Cross-Check",
+    ],
+    image: "/images/services/drain-cleaning.webp",
+    icon: Droplets,
+  },
+
+  {
+    slug: "24-7-emergency-plumber",
+    title: "24/7 Emergency Plumber Dispatch",
+    shortTitle: "24/7 Emergency Plumber",
+    seoTitle: "24/7 Emergency Plumber Dispatch Houston, TX | Call Now",
+    metaDescription:
+      "Need a 24/7 emergency plumber in Houston, TX right now? Paid immediate dispatch for burst pipes, raw sewage backups, flooding & gas leaks: 877-587-3986.",
+    keywords: [
+      "24 7 emergency plumber houston",
+      "24 hour plumber houston tx",
+      "emergency plumber near me houston",
+      "weekend emergency plumber houston",
+    ],
+    heroTitle: "24/7 Emergency Plumber Dispatch in Houston, TX",
+    heroDescription:
+      "Paid 24/7 emergency repair and installation dispatch connecting Greater Houston homeowners directly with independent licensed local plumbing technicians.",
+    description:
+      "Round-the-clock emergency plumbing dispatch across 16 Greater Houston areas for burst pipes, active flooding, sewer backups, slab leaks, gas red tags, and water heaters.",
+    benefits: [
+      "24/7/365 Paid Emergency Dispatch",
+      "16 Greater Houston Service Areas",
+      "Upfront On-Site Contractor Quotes",
+      "Direct Line: 877-587-3986",
+    ],
+    image: "/images/services/emergency-plumbing.webp",
+    icon: AlertTriangle,
+  },
 ];

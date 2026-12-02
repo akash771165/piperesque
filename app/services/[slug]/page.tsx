@@ -24,6 +24,8 @@ import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
 
 import { services } from "@/lib/data/services";
 import { siteConfig } from "@/lib/config/site";
+import { getEnterpriseServiceBySlug } from "@/data/services";
+import EnterpriseServiceView from "@/components/sections/enterprise-service-view";
 
 type Props = {
   params: Promise<{
@@ -772,17 +774,19 @@ export async function generateMetadata({
     notFound();
   }
 
+  const enterpriseService = getEnterpriseServiceBySlug(slug);
   const content = serviceContent[service.slug];
   const seoOverride = getPageSeoOverride(`/services/${service.slug}`);
   const baseTitle =
     seoOverride?.title ||
-    (service.seoTitle || `${service.title} in Houston, TX`).replace(
+    (enterpriseService?.seoTitle || service.seoTitle || `${service.title} in Houston, TX`).replace(
       /\s*\|\s*Pipe[rR]esque$/i,
       ""
     );
 
   const metaDescription =
     seoOverride?.description ||
+    enterpriseService?.metaDescription ||
     service.metaDescription ||
     content?.overview ||
     `${service.title} in Houston, Texas: Understand common symptoms, repair options, and connect with independent local plumbing providers.`;
@@ -821,6 +825,11 @@ export default async function ServicePage({ params }: Props) {
 
   if (!service) {
     notFound();
+  }
+
+  const enterpriseService = getEnterpriseServiceBySlug(slug);
+  if (enterpriseService) {
+    return <EnterpriseServiceView service={enterpriseService} />;
   }
 
   const content = serviceContent[service.slug] ?? {

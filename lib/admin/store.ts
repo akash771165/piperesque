@@ -34,7 +34,15 @@ export interface AdminAuditEntry {
   actorEmail: string;
   actorRole: AdminRole | "system";
   action: string;
-  resourceType: "auth" | "seo" | "blog" | "service" | "location" | "service_area" | "user";
+  resourceType:
+    | "auth"
+    | "seo"
+    | "blog"
+    | "service"
+    | "location"
+    | "service_area"
+    | "user"
+    | "citation_backlink";
   resourceId: string;
   summary: string;
   ip: string;
