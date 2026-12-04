@@ -226,7 +226,7 @@ export default function BlogPage() {
 
 
 
-            {blogs.map((post) => (
+            {blogs.map((post, index) => (
 
 
               <article
@@ -250,7 +250,11 @@ export default function BlogPage() {
 
                     fill
 
-                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                    priority={index < 3}
+
+                    quality={75}
+
+                    sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 400px"
 
                     className="object-cover transition duration-500 group-hover:scale-110"
 

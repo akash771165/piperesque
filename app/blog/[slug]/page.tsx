@@ -444,7 +444,8 @@ export default async function BlogPostPage({
               alt={blog.imageAlt ?? blog.title ?? "PipeResque Plumbing Guide"}
               fill
               priority
-              sizes="(max-width: 768px) 100vw, 896px"
+              quality={80}
+              sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(100vw - 3rem), 896px"
               className="object-cover"
             />
           </div>

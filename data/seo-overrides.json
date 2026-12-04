@@ -1,95 +1,105 @@
 {
-  "lastOptimizedAt": "2026-11-28T07:17:57.482Z",
+  "lastOptimizedAt": "2026-12-04T05:50:00.000Z",
   "pages": {
     "/services/sewer-line-repair": {
       "page": "/services/sewer-line-repair",
-      "title": "24/7 Sewer Line Repair Houston, TX | Fast Local Dispatch",
-      "description": "Main sewer backup or broken line in Houston, TX? Fast local response & same-day service from licensed local technicians. Call (877) 587-3986 right now.",
-      "topQuery": "sewer line repair houston tx",
-      "previousCtr": 0.07,
-      "impressions": 1367,
-      "position": 77.6,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "title": "Emergency Sewer Line Repair Houston | Trenchless & 24/7",
+      "description": "Sewage backup or broken main line in Houston, TX? 24/7 camera checks, hydro-jetting & trenchless repair from licensed pros. Call (877) 587-3986 now.",
+      "topQuery": "emergency sewer repair houston",
+      "previousCtr": 0.06,
+      "impressions": 1549,
+      "position": 77.69,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/houston/emergency-plumbing": {
       "page": "/location/houston/emergency-plumbing",
-      "title": "24/7 Emergency Plumber Houston, TX | Fast Local Response",
-      "description": "Burst pipe, active leak, or backup in Houston, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986.",
+      "title": "24/7 Emergency Plumber Houston, TX | Fast Local Dispatch",
+      "description": "Active burst pipe, slab leak, or sewer backup in Houston, TX? Fast 24/7 local dispatch & same-day repairs by licensed pros. Call (877) 587-3986 now.",
       "topQuery": "emergency plumber houston",
-      "previousCtr": 0.41,
-      "impressions": 725,
-      "position": 69.6,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "previousCtr": 0.4,
+      "impressions": 756,
+      "position": 69.51,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/blog/sewer-line-repair-houston-tx": {
       "page": "/blog/sewer-line-repair-houston-tx",
-      "title": "Sewer Line Repair Houston, TX: Signs & Emergency Steps",
-      "description": "Dealing with a sewer backup or slow drains in Houston, TX? Learn camera check & repair steps or connect with licensed technicians. Call (877) 587-3986.",
+      "title": "Houston Sewer Line Repair Guide: Signs, Scope & Insurance",
+      "description": "Gurgling drains or yard sewage in Houston, TX? Learn camera inspection steps, insurance rules & repair options with local pros. Call (877) 587-3986.",
       "topQuery": "sewer line repair houston tx",
       "previousCtr": 0,
-      "impressions": 662,
-      "position": 71.5,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "impressions": 664,
+      "position": 71.3,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/houston/leak-detection": {
       "page": "/location/houston/leak-detection",
-      "title": "24/7 Leak Detection Houston, TX | Fast Local Technicians",
-      "description": "Hidden water or slab leak in Houston, TX? Get fast local response & non-invasive detection from licensed local technicians today. Call (877) 587-3986.",
+      "title": "Plumbing Leak Detection & Pipe Inspection | Houston, TX",
+      "description": "High water bill or warm slab floor in Houston, TX? Non-invasive acoustic & thermal pipe leak inspection from licensed pros. Call (877) 587-3986 now.",
       "topQuery": "leak detection houston tx",
       "previousCtr": 0,
       "impressions": 645,
-      "position": 70.7,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "position": 70.69,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/services/emergency-plumbing": {
       "page": "/services/emergency-plumbing",
-      "title": "24/7 Emergency Plumbing Services Houston, TX | Call Now",
-      "description": "Need 24/7 emergency plumbing in Houston & surrounding areas? Fast local response & same-day service from licensed technicians. Call (877) 587-3986 now.",
-      "topQuery": "emergency plumbing services houston",
-      "previousCtr": 0.17,
-      "impressions": 590,
-      "position": 54,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "title": "24/7 Emergency Plumbing Services Houston | Open Right Now",
+      "description": "Need urgent 24/7 emergency plumbing in Houston, TX? Licensed local pros for burst pipes, gas leaks, water heaters & drains. Call (877) 587-3986 now.",
+      "topQuery": "emergency plumbing services near me",
+      "previousCtr": 0.16,
+      "impressions": 639,
+      "position": 55,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/houston/water-heater-repair": {
       "page": "/location/houston/water-heater-repair",
-      "title": "24/7 Water Heater Repair Houston, TX | Same-Day Service",
-      "description": "No hot water or leaking tank in Houston, TX? Same-day gas, electric & tankless service from licensed local technicians nearby. Call (877) 587-3986 now.",
+      "title": "Gas & Electric Water Heater Repair Houston | Same-Day",
+      "description": "Pilot light out, cold water, or leaking attic tank in Houston? Same-day gas, electric & tankless water heater repair nearby. Call (877) 587-3986 now.",
       "topQuery": "water heater repair houston tx",
       "previousCtr": 0,
       "impressions": 553,
-      "position": 79,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "position": 78.98,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/services/water-heater-repair": {
+      "page": "/services/water-heater-repair",
+      "title": "Gas & Electric Water Heater Repair Houston | 24/7 Service",
+      "description": "No hot water or leaking tank in Houston, TX? Same-day gas hot water heater repair, annual sediment flush & tank replacement. Call (877) 587-3986 now.",
+      "topQuery": "gas hot water heater repair",
+      "previousCtr": 0.19,
+      "impressions": 524,
+      "position": 72.07,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/service-areas/cypress": {
       "page": "/service-areas/cypress",
-      "title": "24/7 Emergency Plumber Cypress, TX | Fast Local Dispatch",
-      "description": "Need an emergency plumber in Cypress, TX (77410, 77429, 77433)? Fast local response & same-day service from licensed technicians. Call (877) 587-3986.",
-      "topQuery": "emergency plumber cypress tx",
-      "previousCtr": 0.2,
-      "impressions": 501,
-      "position": 61.3,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "title": "24/7 Plumber Cypress, TX (77429) | Sewer & Water Lines",
+      "description": "Sewer stoppage, water line leak, or burst pipe in Cypress, TX (77429, 77433)? Fast 24/7 dispatch from licensed local pros. Call (877) 587-3986 today.",
+      "topQuery": "sewer stopage cypress tx",
+      "previousCtr": 0.15,
+      "impressions": 673,
+      "position": 59.62,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/houston/drain-cleaning": {
       "page": "/location/houston/drain-cleaning",
-      "title": "24/7 Drain Cleaning Houston, TX | Same-Day Local Service",
-      "description": "Clogged sink, tub, or main drain in Houston, TX? Fast local response, snaking & hydro-jetting from licensed local technicians. Call (877) 587-3986 now.",
+      "title": "24/7 Drain Cleaning & Hydro Jetting Houston | Same-Day",
+      "description": "Backed-up sink, tub, or main sewer drain in Houston, TX? Fast snaking & residential hydro-jetting from licensed local pros. Call (877) 587-3986 now.",
       "topQuery": "drain cleaning service houston",
       "previousCtr": 0,
       "impressions": 395,
-      "position": 76.9,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "position": 76.93,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/blog/emergency-plumber-near-me-houston": {
       "page": "/blog/emergency-plumber-near-me-houston",
-      "title": "24/7 Emergency Plumber Near Me Houston, TX | Fast Steps",
-      "description": "Searching for a 24/7 emergency plumber in Houston & surrounding areas? Follow quick shutoff steps & reach licensed local pros now. Call (877) 587-3986.",
+      "title": "Houston Plumbing Emergency Steps: Shutoff & Dispatch Tips",
+      "description": "Facing an active leak or sewer backup in Houston, TX? Follow essential valve shutoff steps & reach licensed 24/7 local pros. Call (877) 587-3986 now.",
       "topQuery": "24 hour plumber houston",
       "previousCtr": 0,
       "impressions": 374,
-      "position": 65.3,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "position": 65.28,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/houston/sewer-line-repair": {
       "page": "/location/houston/sewer-line-repair",
@@ -98,18 +108,158 @@
       "topQuery": "houston sewer line repair",
       "previousCtr": 0.27,
       "impressions": 369,
-      "position": 78.5,
-      "optimizedAt": "2026-11-29T21:20:00.000Z"
+      "position": 78.49,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/services/leak-detection": {
+      "page": "/services/leak-detection",
+      "title": "Plumbing Leak Detection & Pipe Inspection | Houston, TX",
+      "description": "Need a plumber to inspect pipes for hidden or slab leaks in Houston? Non-invasive acoustic, thermal & hydrostatic testing. Call (877) 587-3986 today.",
+      "topQuery": "plumbing leak detection",
+      "previousCtr": 0,
+      "impressions": 125,
+      "position": 48.18,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/services/expansion-tank-repair": {
+      "page": "/services/expansion-tank-repair",
+      "title": "Water Heater Expansion Tank Repair Houston | Same-Day",
+      "description": "Waterlogged thermal expansion tank or dripping relief valve in Houston & Sugar Land? Same-day pressure checks & replacement. Call (877) 587-3986 now.",
+      "topQuery": "expansion tanks repair houston",
+      "previousCtr": 0,
+      "impressions": 41,
+      "position": 11,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/services/commercial-plumbing": {
+      "page": "/services/commercial-plumbing",
+      "title": "Commercial Plumber Houston, TX | 24/7 Maintenance & Fix",
+      "description": "Need commercial plumbing assistance in Houston or Sugar Land? 24/7 dispatch for retail, apartments, grease traps & main lines. Call (877) 587-3986 now.",
+      "topQuery": "commercial plumbing assistance",
+      "previousCtr": 0,
+      "impressions": 71,
+      "position": 56.28,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/plumbing-vent-pipe-blockage-houston": {
+      "page": "/blog/plumbing-vent-pipe-blockage-houston",
+      "title": "Blocked Plumbing Vent Pipe? 5 Signs & Houston Clearing",
+      "description": "Hearing gurgling drains or smelling sewer gas in your Houston home? Learn the 5 signs of a blocked roof vent stack & safe fixes. Call (877) 587-3986.",
+      "topQuery": "plumbing vent pipe blockage houston",
+      "previousCtr": 0,
+      "impressions": 5,
+      "position": 6.2,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/drain-snaking-vs-hydro-jetting": {
+      "page": "/blog/drain-snaking-vs-hydro-jetting",
+      "title": "Drain Snaking vs. Hydro Jetting: Houston Guide (2026)",
+      "description": "Should you snake a clog or book residential hydro-jetting? Compare root removal, grease clearing & cast-iron safety in Houston. Call (877) 587-3986.",
+      "topQuery": "residential hydro jetting",
+      "previousCtr": 0,
+      "impressions": 53,
+      "position": 3,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/polybutylene-pipe-replacement-houston": {
+      "page": "/blog/polybutylene-pipe-replacement-houston",
+      "title": "Polybutylene Pipe Replacement Houston | Risks & Repipe",
+      "description": "Own a 1978-1995 Houston home with gray polybutylene water pipes? Learn why insurers flag PB piping & PEX repipe timelines. Call (877) 587-3986 today.",
+      "topQuery": "polybutylene pipes houston",
+      "previousCtr": 0,
+      "impressions": 10,
+      "position": 14.5,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/pex-vs-copper-repipe-houston": {
+      "page": "/blog/pex-vs-copper-repipe-houston",
+      "title": "PEX vs. Copper Repipe Houston: Water Quality & Lifespan",
+      "description": "Does Houston chloramine water shorten PEX or copper pipe life? Compare drinking safety, durability & repiping in Harris County. Call (877) 587-3986.",
+      "topQuery": "copper repipe",
+      "previousCtr": 0,
+      "impressions": 28,
+      "position": 10.4,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/leaking-water-heater-bottom-houston": {
+      "page": "/blog/leaking-water-heater-bottom-houston",
+      "title": "Water Heater Leaking From Bottom? Houston Fix vs Swap",
+      "description": "Water pooling under your Houston attic or garage tank? Diagnose drain valve leaks vs. rusted inner tanks before ceiling damage. Call (877) 587-3986.",
+      "topQuery": "water heater leaking houston",
+      "previousCtr": 0,
+      "impressions": 6,
+      "position": 6,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/gas-water-heater-pilot-light-houston": {
+      "page": "/blog/gas-water-heater-pilot-light-houston",
+      "title": "Gas Water Heater Pilot Light Out? 5 Causes & Repair",
+      "description": "Pilot light keeps going out on your Houston gas water heater? Troubleshoot thermocouples, gas valves & safe relighting steps. Call (877) 587-3986.",
+      "topQuery": "gas hot water heater repair",
+      "previousCtr": 0,
+      "impressions": 38,
+      "position": 7,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/pressure-reducing-valve-failure-houston": {
+      "page": "/blog/pressure-reducing-valve-failure-houston",
+      "title": "Bad Water Pressure Reducing Valve? 5 Signs & Fixes",
+      "description": "Banging pipes or sudden pressure spikes in Houston? Check the 5 signs of a failing PRV & protect water heaters and supply lines. Call (877) 587-3986.",
+      "topQuery": "pressure reducing valve failure houston",
+      "previousCtr": 0,
+      "impressions": 1,
+      "position": 7,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/lead-pipe-solder-testing-older-houston": {
+      "page": "/blog/lead-pipe-solder-testing-older-houston",
+      "title": "Lead Pipe & Solder Testing in Older Houston Homes",
+      "description": "Living in a pre-1986 Heights, Montrose, or Bellaire home? Learn how to test copper solder & service lines for lead safely. Call (877) 587-3986 today.",
+      "topQuery": "houston lead pipes",
+      "previousCtr": 0,
+      "impressions": 3,
+      "position": 14.67,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/apartment-complex-main-water-line-leak-houston": {
+      "page": "/blog/apartment-complex-main-water-line-leak-houston",
+      "title": "Apartment Main Water Line Leak Houston | Fast Response",
+      "description": "Managing a multifamily main water line break in Houston? Learn rapid valve isolation, tenant notice & commercial repair steps. Call (877) 587-3986.",
+      "topQuery": "sewer line repair for apartments",
+      "previousCtr": 0,
+      "impressions": 8,
+      "position": 6,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/burst-pipe-repair-houston-tx": {
+      "page": "/blog/burst-pipe-repair-houston-tx",
+      "title": "Burst Pipe in Houston? Shutoff Steps & Repair Guide",
+      "description": "Pipe burst behind a wall or attic in Houston, TX? Follow immediate main valve shutoff steps & connect with licensed 24/7 pros. Call (877) 587-3986.",
+      "topQuery": "burst pipe repair houston",
+      "previousCtr": 0,
+      "impressions": 333,
+      "position": 72.03,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
+    },
+    "/blog/leak-detection-houston-tx": {
+      "page": "/blog/leak-detection-houston-tx",
+      "title": "How to Check for Hidden Water Leaks in Houston Homes",
+      "description": "Spot hidden slab and wall leaks early in Houston using the water-meter test, floor checks & acoustic diagnostic guidelines. Call (877) 587-3986 now.",
+      "topQuery": "leak detection houston",
+      "previousCtr": 0,
+      "impressions": 50,
+      "position": 74.52,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/cypress/sewer-line-repair": {
       "page": "/location/cypress/sewer-line-repair",
       "title": "24/7 Sewer Line Repair Cypress, TX | Fast Local Dispatch",
       "description": "Sewer stoppage or backup in Cypress, TX (77410, 77429, 77433)? Fast local response & camera checks from licensed local technicians. Call (877) 587-3986.",
-      "topQuery": "sewer stoppage cypress tx",
+      "topQuery": "sewer stopage cypress tx",
       "previousCtr": 0,
-      "impressions": 40,
-      "position": 65.9,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "impressions": 16,
+      "position": 8.75,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/houston/expansion-tank-repair": {
       "page": "/location/houston/expansion-tank-repair",
@@ -118,8 +268,8 @@
       "topQuery": "expansion tanks repair houston",
       "previousCtr": 0,
       "impressions": 41,
-      "position": 85.6,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "position": 85.61,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/hedwig-village/sewer-line-repair": {
       "page": "/location/hedwig-village/sewer-line-repair",
@@ -127,9 +277,9 @@
       "description": "Sewer backup or root-damaged lateral in Hedwig Village, TX (77024)? Fast local response, camera checks & relining from licensed pros. Call (877) 587-3986.",
       "topQuery": "hedwig-village sewer line replacement",
       "previousCtr": 0,
-      "impressions": 30,
-      "position": 72.4,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "impressions": 31,
+      "position": 70.77,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/memorial-city/leak-detection": {
       "page": "/location/memorial-city/leak-detection",
@@ -138,8 +288,8 @@
       "topQuery": "memorial city leak detection",
       "previousCtr": 0,
       "impressions": 21,
-      "position": 71.5,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "position": 71.48,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/huntwick-forest/drain-cleaning": {
       "page": "/location/huntwick-forest/drain-cleaning",
@@ -148,18 +298,18 @@
       "topQuery": "huntwick forest clogged drain",
       "previousCtr": 0,
       "impressions": 26,
-      "position": 55.5,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "position": 55.46,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/houston/polybutylene-pipe-replacement": {
       "page": "/location/houston/polybutylene-pipe-replacement",
       "title": "Polybutylene Pipe Replacement Houston, TX | Local Pros",
       "description": "Gray polybutylene water pipes leaking in Houston, TX? Upgrade to PEX or copper with licensed local technicians in Houston & nearby. Call (877) 587-3986.",
-      "topQuery": "polybutylene pipe replacement houston",
+      "topQuery": "polybutylene pipes houston",
       "previousCtr": 0,
-      "impressions": 10,
-      "position": 30.1,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "impressions": 6,
+      "position": 14.5,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/houston/hydro-jetting": {
       "page": "/location/houston/hydro-jetting",
@@ -168,8 +318,8 @@
       "topQuery": "residential hydro jetting",
       "previousCtr": 0,
       "impressions": 53,
-      "position": 57.9,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "position": 57.87,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/spring/emergency-plumbing": {
       "page": "/location/spring/emergency-plumbing",
@@ -178,8 +328,8 @@
       "topQuery": "spring crossing plumbing services",
       "previousCtr": 0,
       "impressions": 19,
-      "position": 21.7,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "position": 21.74,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/katy/sewer-line-repair": {
       "page": "/location/katy/sewer-line-repair",
@@ -188,8 +338,8 @@
       "topQuery": "sewer line repair katy tx",
       "previousCtr": 0,
       "impressions": 18,
-      "position": 76.1,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
+      "position": 76.06,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/sugar-land/emergency-plumbing": {
       "page": "/location/sugar-land/emergency-plumbing",
@@ -198,102 +348,41 @@
       "topQuery": "24 hour plumber sugar land tx",
       "previousCtr": 0,
       "impressions": 19,
-      "position": 78.8,
-      "optimizedAt": "2026-11-29T21:30:00.000Z"
-    },
-    "/services/drain-cleaning": {
-      "page": "/services/drain-cleaning",
-      "title": "24/7 Drain Cleaning Houston, TX | Fast Local Help",
-      "description": "Need fast drain cleaning in Houston, TX? Connect for 24/7 emergency dispatch & same-day service with licensed local technicians. Call (877) 587-3986 now.",
-      "topQuery": "ac condensate line backing up into sink houston",
-      "previousCtr": 0.97,
-      "impressions": 1450,
-      "position": 17.2,
-      "optimizedAt": "2026-11-28T07:17:57.482Z"
-    },
-    "/services/leak-detection": {
-      "page": "/services/leak-detection",
-      "title": "24/7 Slab Leak Detection Houston, TX | Fast Response",
-      "description": "Need fast slab leak detection in Houston, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.",
-      "topQuery": "slab leak detection cost houston",
-      "previousCtr": 1.22,
-      "impressions": 980,
-      "position": 12.3,
-      "optimizedAt": "2026-11-28T07:17:57.482Z"
-    },
-    "/location/katy/drain-cleaning": {
-      "page": "/location/katy/drain-cleaning",
-      "title": "24/7 Drain Cleaning Katy, TX | Same-Day Service",
-      "description": "Need fast drain cleaning in Katy, TX? Connect for 24/7 emergency dispatch & same-day service with licensed local technicians. Call (877) 587-3986 now.",
-      "topQuery": "drain cleaning katy tx",
-      "previousCtr": 2.42,
-      "impressions": 620,
-      "position": 7.9,
-      "optimizedAt": "2026-11-28T07:17:57.482Z"
-    },
-    "/services/toilet-repair": {
-      "page": "/services/toilet-repair",
-      "title": "24/7 Toilet Repair Houston, TX | Same-Day Service",
-      "description": "Need fast toilet repair in Houston, TX? Connect for 24/7 emergency dispatch & same-day service with licensed local technicians. Call (877) 587-3986 now.",
-      "topQuery": "toilet constantly running repair cost houston",
-      "previousCtr": 1.96,
-      "impressions": 560,
-      "position": 15.1,
-      "optimizedAt": "2026-11-28T07:17:57.482Z"
+      "position": 78.79,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/location/sugar-land/water-heater-repair": {
       "page": "/location/sugar-land/water-heater-repair",
       "title": "24/7 Water Heater Repair Sugar Land, TX | Fast Dispatch",
-      "description": "Need fast water heater repair in Sugar Land, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.",
-      "topQuery": "tankless water heater repair sugar land",
-      "previousCtr": 1.67,
-      "impressions": 540,
-      "position": 11.2,
-      "optimizedAt": "2026-11-28T07:17:57.482Z"
+      "description": "No hot water or leaking tank in Sugar Land, TX (77478, 77479)? Same-day gas, electric & tankless repairs by licensed local pros. Call (877) 587-3986.",
+      "topQuery": "water heater repair sugar land tx",
+      "previousCtr": 0,
+      "impressions": 109,
+      "position": 80.03,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/services/pipe-repair": {
       "page": "/services/pipe-repair",
-      "title": "24/7 Burst Pipe Repair Houston, TX | Fast Dispatch",
-      "description": "Need fast burst pipe repair in Houston, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 right now.",
-      "topQuery": "burst pipe repair winter houston",
-      "previousCtr": 1.16,
-      "impressions": 430,
-      "position": 18.2,
-      "optimizedAt": "2026-11-28T07:17:57.482Z"
+      "title": "24/7 Burst Pipe Repair Houston, TX | Fast Local Dispatch",
+      "description": "Active burst pipe or pinhole copper leak in Houston, TX? Fast 24/7 emergency shutoff & licensed copper or PEX pipe repair nearby. Call (877) 587-3986.",
+      "topQuery": "burst pipe repair houston",
+      "previousCtr": 0,
+      "impressions": 63,
+      "position": 56.95,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     },
     "/services/gas-line-repair": {
       "page": "/services/gas-line-repair",
-      "title": "24/7 Gas Line Repair Houston, TX | Local Dispatch",
-      "description": "Need urgent gas line leak testing or repair in Houston, TX? Fast local response & same-day service from licensed technicians. Call (877) 587-3986 now.",
-      "topQuery": "gas line leak test houston permit",
-      "previousCtr": 1.79,
-      "impressions": 390,
-      "position": 9.4,
-      "optimizedAt": "2026-11-28T07:17:57.482Z"
+      "title": "24/7 Gas Line Repair Houston, TX | Pressure Test & Fix",
+      "description": "Smell gas or facing a CenterPoint red tag in Houston, TX? Licensed gas line leak detection, pressure testing & code repair today. Call (877) 587-3986.",
+      "topQuery": "gas leak detection houston tx",
+      "previousCtr": 0,
+      "impressions": 29,
+      "position": 78.59,
+      "optimizedAt": "2026-12-04T05:50:00.000Z"
     }
   },
-  "topServices": [
-    {
-      "service": "Sewer Line Repair",
-      "conversions": 1,
-      "revenue": 65
-    }
-  ],
-  "topCities": [
-    {
-      "city": "Katy",
-      "conversions": 1,
-      "revenue": 65
-    }
-  ],
-  "trendingHighlight": {
-    "service": "Sewer Line Repair",
-    "serviceSlug": "sewer-line-repair",
-    "city": "Katy",
-    "citySlug": "katy",
-    "conversions": 1,
-    "revenue": 65,
-    "badgeText": "Trending in Katy: Sewer Line Repair",
-    "updatedAt": "2026-11-28T07:17:57.482Z"
-  }
+  "topServices": [],
+  "topCities": [],
+  "trendingHighlight": null
 }

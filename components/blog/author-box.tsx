@@ -21,6 +21,7 @@ export default function AuthorBox({
           alt={author}
           width={80}
           height={80}
+          sizes="80px"
           className="rounded-full border"
         />
 

@@ -10,9 +10,9 @@ import { ENTERPRISE_SERVICES } from "@/data/services";
 import { HOUSTON_AREAS } from "@/data/areas";
 import { buildPageGraphSchema, serializeJsonLdSafe } from "@/lib/seo/graph-schema";
 
-const HOME_TITLE = "24/7 Emergency Plumber Houston, TX | PipeResque Dispatch";
+const HOME_TITLE = "24/7 Emergency Plumber Houston | Fast Local Dispatch";
 const HOME_DESCRIPTION =
-  "Active burst pipe, slab leak, sewer backup, or water heater failure in Houston? Call 877-587-3986 for 24/7 paid emergency dispatch across 16 Greater Houston areas.";
+  "Burst pipe, slab leak, sewer backup, or water heater leak in Houston? Call 877-587-3986 for 24/7 paid emergency dispatch across 16 Greater Houston areas.";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -126,6 +126,11 @@ const HOME_FAQS = [
     question: "Are the ballpark Houston repair prices shown online final quotes?",
     answer:
       "No. The published ballpark ranges reflect typical Greater Houston market pricing to help homeowners qualify urgency and scope before calling. Your dispatched licensed plumber provides an exact written quote on site before starting paid work.",
+  },
+  {
+    question: "Who offers emergency pipe repair for a burst pipe in the Houston area?",
+    answer:
+      "PipeResque connects Greater Houston homeowners 24/7 with independent licensed local plumbers equipped for emergency burst pipe shutoffs, copper and PEX line repairs, and slab leak reroutes across Harris, Fort Bend, and Montgomery Counties. Call 877-587-3986 for live dispatch.",
   },
   {
     question: "Which Greater Houston neighborhoods and suburbs are covered 24/7?",

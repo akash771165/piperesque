@@ -65,8 +65,9 @@ export function ServiceCard({ service }: ServiceCardProps) {
           src={service.image}
           alt={`${service.shortTitle} plumbing services in Houston, TX`}
           fill
-          sizes="(max-width: 768px) 100vw, 50vw"
+          sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 608px"
           loading="lazy"
+          quality={75}
           referrerPolicy="no-referrer"
           className="object-cover transition duration-300 group-hover:scale-105"
         />
