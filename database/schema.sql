@@ -103,7 +103,16 @@ CREATE TABLE IF NOT EXISTS public.citations_backlinks (
 );
 
 -- ----------------------------------------------------------------------------
--- 4. Performance Indexes
+-- 4. Growth Engine Persistent Key-Value Store (GSC, Revenue, SEO Overrides)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.growth_kv_store (
+    store_key         TEXT PRIMARY KEY,
+    payload           JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ----------------------------------------------------------------------------
+-- 5. Performance Indexes
 -- ----------------------------------------------------------------------------
 CREATE INDEX IF NOT EXISTS idx_call_events_created_at ON public.call_events(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_call_events_page_path ON public.call_events(page_path);
@@ -119,9 +128,12 @@ CREATE INDEX IF NOT EXISTS idx_citations_backlinks_category ON public.citations_
 CREATE INDEX IF NOT EXISTS idx_citations_backlinks_domain ON public.citations_backlinks(domain);
 CREATE INDEX IF NOT EXISTS idx_citations_backlinks_updated_at ON public.citations_backlinks(updated_at DESC);
 
+CREATE INDEX IF NOT EXISTS idx_growth_kv_store_updated_at ON public.growth_kv_store(updated_at DESC);
+
 -- ----------------------------------------------------------------------------
--- 5. Strict Row-Level Security (Block Public/Anon Direct Access)
+-- 6. Strict Row-Level Security (Block Public/Anon Direct Access)
 -- ----------------------------------------------------------------------------
 ALTER TABLE public.call_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dispatch_leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.citations_backlinks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.growth_kv_store ENABLE ROW LEVEL SECURITY;

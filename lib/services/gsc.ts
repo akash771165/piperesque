@@ -1369,6 +1369,102 @@ export class GoogleSearchConsoleService {
   }
 
   /**
+   * Fetches daily aggregated Search Console performance rows (`dimensions: ["date"]`)
+   * for populating the 30-day Organic Traffic & CTR chart without fabricating data.
+   */
+  public async fetchDailySearchAnalytics(
+    options: FetchAnalyticsOptions = {}
+  ): Promise<{
+    startDate: string;
+    endDate: string;
+    rows: Array<{
+      date: string;
+      clicks: number;
+      impressions: number;
+      ctr: number;
+      position: number;
+    }>;
+  }> {
+    const defaults = getDefaultDateWindow();
+    const startDate = options.startDate
+      ? validateIsoDate(options.startDate, "startDate")
+      : defaults.startDate;
+    const endDate = options.endDate
+      ? validateIsoDate(options.endDate, "endDate")
+      : defaults.endDate;
+    const country = options.country ? options.country.trim().toLowerCase() : "usa";
+
+    const accessToken = await this.authenticate({
+      errorReportPath: options.errorReportPath,
+      allowedBaseDir: options.allowedBaseDir,
+      writeErrorReport: options.writeErrorReport,
+    });
+    const endpoint = `${GSC_API_BASE_URL}/${encodeURIComponent(
+      this.siteUrl
+    )}/searchAnalytics/query`;
+
+    const requestBody: Record<string, unknown> = {
+      startDate,
+      endDate,
+      dimensions: ["date"],
+      type: "web",
+      rowLimit: 90,
+      startRow: 0,
+    };
+
+    if (country) {
+      requestBody.dimensionFilterGroups = [
+        {
+          filters: [
+            {
+              dimension: "country",
+              operator: "equals",
+              expression: country,
+            },
+          ],
+        },
+      ];
+    }
+
+    const response = await this.fetchImpl(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(requestBody),
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+
+    if (!response.ok) {
+      return { startDate, endDate, rows: [] };
+    }
+
+    const json = (await response.json()) as {
+      rows?: Array<{
+        keys?: string[];
+        clicks?: number;
+        impressions?: number;
+        ctr?: number;
+        position?: number;
+      }>;
+    };
+
+    const rows = (json.rows ?? [])
+      .map((row) => ({
+        date: typeof row.keys?.[0] === "string" ? row.keys[0] : "",
+        clicks: Math.max(0, Math.round(toSafeNumber(row.clicks))),
+        impressions: Math.max(0, Math.round(toSafeNumber(row.impressions))),
+        ctr: Math.max(0, toSafeNumber(row.ctr)),
+        position: Math.max(0, toSafeNumber(row.position)),
+      }))
+      .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    return { startDate, endDate, rows };
+  }
+
+  /**
    * Authenticates with Google Search Console, fetches search analytics data,
    * selects the top N (default 3) high-impression / low-CTR queries, and
    * atomically stores them in a JSON store on disk.

@@ -94,6 +94,66 @@ export function verifySecretToken(
 }
 
 /**
+ * Verifies a webhook request via either:
+ * 1. Shared secret token (`?token=...`, `Authorization: Bearer ...`, or custom header), OR
+ * 2. HMAC-SHA256 signature header (`x-leadsmart-signature`, supporting raw hex or `sha256=<hex>`)
+ *    computed over the raw request body (or sorted query string for GET postbacks).
+ * Fails closed when the secret env var is unconfigured.
+ */
+export function verifyWebhookSignatureOrToken(
+  req: NextRequest,
+  envVarNames: string | string[],
+  rawPayloadForHmac: string,
+  options?: {
+    customHeader?: string;
+    signatureHeader?: string;
+    env?: NodeJS.ProcessEnv;
+  }
+): SecretVerificationResult {
+  const env = options?.env ?? process.env;
+  const names = Array.isArray(envVarNames) ? envVarNames : [envVarNames];
+  const configuredSecrets = names
+    .map((name) => env[name]?.trim() || "")
+    .filter((val) => val.length > 0);
+
+  if (configuredSecrets.length === 0) {
+    return {
+      ok: false,
+      status: 503,
+      error: `Server secret is not configured (${names.join(" or ")}).`,
+    };
+  }
+
+  // 1. Check HMAC-SHA256 signature header if supplied
+  const sigHeaderName = options?.signatureHeader ?? "x-leadsmart-signature";
+  const rawSig = req.headers.get(sigHeaderName)?.trim();
+  if (rawSig) {
+    const providedHex = rawSig.replace(/^sha256=/i, "").trim().toLowerCase();
+    const matchedSig = configuredSecrets.some((secret) => {
+      const expectedHex = crypto
+        .createHmac("sha256", secret)
+        .update(rawPayloadForHmac, "utf8")
+        .digest("hex");
+      return timingSafeTokenEquals(providedHex, expectedHex);
+    });
+    if (matchedSig) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      status: 401,
+      error: "Invalid webhook HMAC signature.",
+    };
+  }
+
+  // 2. Fall back to shared secret token verification
+  return verifySecretToken(req, envVarNames, {
+    customHeader: options?.customHeader,
+    env,
+  });
+}
+
+/**
  * Rejects cross-origin browser requests when an Origin header is present and
  * does not match the request Host / X-Forwarded-Host.
  * Handles comma-separated proxy headers and Cloud Run / AI Studio preview

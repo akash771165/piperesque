@@ -31,6 +31,7 @@ export interface RevenueLogEntry {
   service: string;
   zip?: string;
   callId?: string;
+  idempotencyKey?: string;
   page?: string;
   isTest?: boolean;
   tag?: string;
@@ -401,6 +402,7 @@ export function recordLeadSmartConversion(
     service?: string;
     zip?: string;
     callId?: string;
+    idempotencyKey?: string;
     page?: string;
     isTest?: boolean;
     source?: "leadsmart_webhook" | "dashboard_simulation";
@@ -411,6 +413,7 @@ export function recordLeadSmartConversion(
 ): {
   store: ClosedLoopRevenueStore;
   entry: RevenueLogEntry;
+  deduplicated: boolean;
   storageMode: StorageMode;
 } {
   const store = readClosedLoopRevenueStore(rootDir);
@@ -424,9 +427,44 @@ export function recordLeadSmartConversion(
   const service = resolveCanonicalService(input.service).label;
   const zip = sanitizeText(input.zip, 16, "") || undefined;
   const callId = sanitizeText(input.callId, 80, "") || undefined;
+  const idempotencyKey =
+    sanitizeText(input.idempotencyKey, 120, "") || undefined;
   const page = normalizePagePath(input.page) ?? undefined;
   const source = input.source ?? "leadsmart_webhook";
   const isTest = Boolean(input.isTest || source === "dashboard_simulation");
+
+  // Strict idempotency guard: prevent duplicate webhook postbacks from double-counting
+  if (!isTest && (callId || idempotencyKey)) {
+    const normalizedCallId = callId?.toLowerCase();
+    const normalizedIdem = idempotencyKey?.toLowerCase();
+    const existingDuplicate = store.logs.find((log) => {
+      if (log.eventType !== "conversion") return false;
+      if (
+        normalizedCallId &&
+        log.callId &&
+        log.callId.toLowerCase() === normalizedCallId
+      ) {
+        return true;
+      }
+      if (
+        normalizedIdem &&
+        log.idempotencyKey &&
+        log.idempotencyKey.toLowerCase() === normalizedIdem
+      ) {
+        return true;
+      }
+      return false;
+    });
+
+    if (existingDuplicate) {
+      return {
+        store,
+        entry: existingDuplicate,
+        deduplicated: true,
+        storageMode: getStorageMode({ rootDir }),
+      };
+    }
+  }
 
   const isQualifiedSale =
     status !== "rejected" &&
@@ -445,6 +483,7 @@ export function recordLeadSmartConversion(
     service,
     ...(zip ? { zip } : {}),
     ...(callId ? { callId } : {}),
+    ...(idempotencyKey ? { idempotencyKey } : {}),
     ...(page ? { page } : {}),
     ...(isTest ? { isTest: true, tag: "[TEST]" } : {}),
     source,
@@ -479,7 +518,7 @@ export function recordLeadSmartConversion(
   const filePath = resolveDataStorePath("revenue-store.json", rootDir);
   const { storageMode } = writeJsonAtomically(filePath, store, rootDir);
 
-  return { store, entry, storageMode };
+  return { store, entry, deduplicated: false, storageMode };
 }
 
 /**
@@ -1788,13 +1827,77 @@ export function runSiteAutoOptimizer(
   };
   const newlyOptimized: PageSeoOverride[] = [];
 
-  for (const metric of gscStore.pages) {
+  // Derive effective page list (falls back to query rows with page paths when pages[] is empty)
+  const effectivePages: GscPageMetric[] =
+    gscStore.pages.length > 0
+      ? gscStore.pages
+      : (() => {
+          const derived = new Map<
+            string,
+            {
+              page: string;
+              topQuery: string;
+              topQueryImpressions: number;
+              clicks: number;
+              impressions: number;
+              weightedPos: number;
+            }
+          >();
+          for (const q of gscStore.queries ?? []) {
+            const p = normalizePagePath(q.page);
+            if (!p) continue;
+            const impr = Math.round(toFiniteNonNegative(q.impressions));
+            const clicks = Math.round(toFiniteNonNegative(q.clicks));
+            const pos = toFiniteNonNegative(q.position);
+            const curr = derived.get(p);
+            if (!curr) {
+              derived.set(p, {
+                page: p,
+                topQuery: sanitizeText(q.query, 140, ""),
+                topQueryImpressions: impr,
+                clicks,
+                impressions: impr,
+                weightedPos: pos * Math.max(1, impr),
+              });
+            } else {
+              curr.clicks += clicks;
+              curr.impressions += impr;
+              curr.weightedPos += pos * Math.max(1, impr);
+              if (impr > curr.topQueryImpressions && q.query) {
+                curr.topQuery = sanitizeText(q.query, 140, curr.topQuery);
+                curr.topQueryImpressions = impr;
+              }
+            }
+          }
+          return Array.from(derived.values()).map((entry) => ({
+            page: entry.page,
+            topQuery: entry.topQuery,
+            clicks: entry.clicks,
+            impressions: entry.impressions,
+            ctr:
+              entry.impressions > 0
+                ? Number(((entry.clicks / entry.impressions) * 100).toFixed(2))
+                : 0,
+            position:
+              entry.impressions > 0
+                ? Number((entry.weightedPos / entry.impressions).toFixed(1))
+                : 0,
+          }));
+        })();
+
+  for (const metric of effectivePages) {
     if (metric.impressions > 100 && metric.ctr < 2.5) {
+      const existing = existingOverrides.pages[metric.page];
       const upgraded = buildHighCtrPlumbingMetadata(metric);
       const override: PageSeoOverride = {
         page: metric.page,
         title: upgraded.title,
         description: upgraded.description,
+        // Strictly preserve existing canonicalUrl, h1, and noindex — never alter URLs or canonical tags
+        ...(existing?.canonicalUrl ? { canonicalUrl: existing.canonicalUrl } : {}),
+        ...(existing?.h1 ? { h1: existing.h1 } : {}),
+        ...(existing?.noindex !== undefined ? { noindex: existing.noindex } : {}),
+        updatedBy: "auto-optimizer:deterministic",
         topQuery: metric.topQuery,
         previousCtr: metric.ctr,
         impressions: metric.impressions,

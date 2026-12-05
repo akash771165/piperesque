@@ -1,15 +1,20 @@
 name: PipeResque Autonomous Growth Engine
 
 on:
-  # Automated daily cron schedule remains disabled until authorized by site owner
-  # schedule:
-  #   - cron: '0 6 * * *'
+  schedule:
+    # Daily sync at 06:00 UTC (12:00 AM CST)
+    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
         description: 'Execute in dry-run mode (analysis only, no writes)'
         required: false
         default: 'false'
+        type: boolean
+      trigger_live_endpoints:
+        description: 'Also trigger live /api/sync/gsc and /api/optimize-site endpoints'
+        required: false
+        default: 'true'
         type: boolean
 
 permissions:
@@ -38,10 +43,17 @@ jobs:
       - name: Run Autonomous Growth Cycle
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           GSC_CLIENT_EMAIL: ${{ secrets.GSC_CLIENT_EMAIL }}
           GSC_PRIVATE_KEY: ${{ secrets.GSC_PRIVATE_KEY }}
           GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
-          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID || '545324869' }}
+          LEADSMART_WEBHOOK_SECRET: ${{ secrets.LEADSMART_WEBHOOK_SECRET }}
+          GSC_SYNC_SECRET: ${{ secrets.GSC_SYNC_SECRET }}
+          OPTIMIZE_SITE_SECRET: ${{ secrets.OPTIMIZE_SITE_SECRET }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DAILY_LEAD_TARGET: ${{ secrets.DAILY_LEAD_TARGET || '5' }}
           NODE_ENV: production
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
@@ -49,6 +61,33 @@ jobs:
           else
             node scripts/growth/runner.mjs
           fi
+
+      - name: Sync Live Deployment GSC & Auto-Optimizer (Optional)
+        if: github.event.inputs.dry_run != 'true' && github.event.inputs.trigger_live_endpoints != 'false'
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL || 'https://www.piperesque.com' }}
+          GSC_SYNC_SECRET: ${{ secrets.GSC_SYNC_SECRET }}
+          OPTIMIZE_SITE_SECRET: ${{ secrets.OPTIMIZE_SITE_SECRET }}
+        run: |
+          if [ -z "$GSC_SYNC_SECRET" ]; then
+            echo "Skipping live endpoint trigger (GSC_SYNC_SECRET not configured)."
+            exit 0
+          fi
+
+          echo "Triggering live GSC API sync on ${SITE_BASE_URL}/api/sync/gsc..."
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST "${SITE_BASE_URL}/api/sync/gsc" \
+            -H "Authorization: Bearer ${GSC_SYNC_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d '{}' || echo "::warning::Live GSC sync returned non-2xx; check content/growth/gsc-errors.json"
+
+          OPT_SECRET="${OPTIMIZE_SITE_SECRET:-$GSC_SYNC_SECRET}"
+          echo "Triggering live Auto-Optimizer on ${SITE_BASE_URL}/api/optimize-site..."
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST "${SITE_BASE_URL}/api/optimize-site" \
+            -H "Authorization: Bearer ${OPT_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d '{}' || echo "::warning::Live Auto-Optimizer returned non-2xx"
 
       - name: Run Quality & Test Suite Verification
         run: npm test
@@ -60,7 +99,7 @@ jobs:
         id: diff-check
         run: |
           git status --short
-          
+
           # Ensure no forbidden files were touched
           FORBIDDEN_TOUCHED=$(git status --short | grep -E '\.(env|github\/workflows|next\.config|tsconfig)|package(-lock)?\.json' || true)
           if [ -n "$FORBIDDEN_TOUCHED" ]; then
@@ -69,17 +108,18 @@ jobs:
           fi
 
       - name: Commit and Push Permitted Updates
+        if: github.event.inputs.dry_run != 'true'
         run: |
           git config user.name "PipeResque Autonomous Growth Engine"
           git config user.email "growth-engine@piperesque.com"
 
-          # Add only permitted directories
-          git add content/blogs/*.json content/growth/ content/seo/ reports/daily/ || true
+          # Add only permitted directories and Growth Engine data stores
+          git add content/blogs/*.json content/growth/ content/seo/ reports/daily/ data/gsc-store.json data/seo-overrides.json || true
 
           if git diff --staged --quiet; then
             echo "No eligible autonomous changes to commit today."
           else
             TODAY=$(date -u +"%Y-%m-%d")
-            git commit -m "chore(growth): autonomous daily research, intelligence & content update for ${TODAY} [skip ci]"
+            git commit -m "chore(growth): autonomous daily research, GSC sync & SEO update for ${TODAY} [skip ci]"
             git push origin HEAD:${{ github.ref_name }}
           fi

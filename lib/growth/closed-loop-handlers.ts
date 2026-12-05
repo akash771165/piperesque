@@ -1,14 +1,20 @@
+import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  hydrateClosedLoopStoresFromPersistentDb,
+  runSiteAutoOptimizerAsync,
+} from "@/lib/growth/auto-optimizer";
+import { persistJsonStore } from "@/lib/growth/persistent-store";
 import {
   checkSlidingWindowRateLimit,
   extractClientIp,
   isCrossOriginRequest,
   verifySecretToken,
+  verifyWebhookSignatureOrToken,
 } from "@/lib/growth/route-security";
 import {
   clearTestLeads,
-  ensureClosedLoopDataStores,
   importRawGscJson,
   normalizePagePath,
   readClosedLoopRevenueStore,
@@ -17,15 +23,19 @@ import {
   recordLeadSmartConversion,
   recordSiteIntent,
   resetRevenueStore,
-  runSiteAutoOptimizer,
+  resolveDataStorePath,
   saveGscPerformanceMetrics,
   type GscPageMetric,
 } from "@/lib/growth/closed-loop-store";
 import { getStorageMode } from "@/lib/growth/serverless-storage";
 import {
+  DEFAULT_GSC_SITE_URL,
   GoogleSearchConsoleService,
+  resolveSafeStorePath,
   sanitizeErrorText,
   sanitizeGscSiteUrl,
+  selectTopHighImpressionLowCtrQueries,
+  type GscTopQueriesStore,
 } from "@/lib/services/gsc";
 
 const NO_STORE_HEADERS = {
@@ -60,11 +70,15 @@ function safeRevalidate(paths: string[], skip?: boolean): void {
 
 /**
  * Extracts Leads Smart conversion parameters from JSON body, form-urlencoded
- * body, or URL query parameters (supporting both GET postbacks and POST webhooks).
+ * body, or URL query parameters (supporting both GET postbacks and POST webhooks),
+ * along with the raw body string for optional HMAC-SHA256 verification.
  */
 async function parseLeadSmartPayload(
   req: NextRequest
-): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true; data: Record<string, unknown>; rawForHmac: string }
+  | { ok: false; error: string }
+> {
   const params = req.nextUrl.searchParams;
   const fromQuery: Record<string, unknown> = {};
   for (const [key, value] of params.entries()) {
@@ -73,19 +87,20 @@ async function parseLeadSmartPayload(
     }
   }
 
+  const queryForHmac = params.toString();
   if (req.method === "GET") {
-    return { ok: true, data: fromQuery };
+    return { ok: true, data: fromQuery, rawForHmac: queryForHmac };
   }
 
   let rawText = "";
   try {
     rawText = await req.text();
   } catch {
-    return { ok: true, data: fromQuery };
+    return { ok: true, data: fromQuery, rawForHmac: queryForHmac };
   }
 
   if (!rawText.trim()) {
-    return { ok: true, data: fromQuery };
+    return { ok: true, data: fromQuery, rawForHmac: queryForHmac };
   }
 
   const contentType = (req.headers.get("content-type") ?? "").toLowerCase();
@@ -95,7 +110,7 @@ async function parseLeadSmartPayload(
     for (const [k, v] of formParams.entries()) {
       if (k.toLowerCase() !== "token") merged[k] = v;
     }
-    return { ok: true, data: merged };
+    return { ok: true, data: merged, rawForHmac: rawText };
   }
 
   try {
@@ -106,6 +121,7 @@ async function parseLeadSmartPayload(
     return {
       ok: true,
       data: { ...fromQuery, ...(parsed as Record<string, unknown>) },
+      rawForHmac: rawText,
     };
   } catch {
     return { ok: false, error: "Invalid JSON payload." };
@@ -114,16 +130,26 @@ async function parseLeadSmartPayload(
 
 /**
  * 1. Leads Smart Webhook (`GET` & `POST /api/webhooks/leadsmart?token=...`)
- * Protected by `LEADSMART_WEBHOOK_SECRET`.
+ * Protected by `LEADSMART_WEBHOOK_SECRET` (token or `x-leadsmart-signature` HMAC-SHA256).
+ * Strictly idempotent on `call_id` / `lead_id` / `transaction_id` / `x-idempotency-key`.
  */
 export async function handleLeadSmartWebhook(
   req: NextRequest,
   options: ClosedLoopHandlerOptions = {}
 ): Promise<NextResponse> {
-  const auth = verifySecretToken(req, "LEADSMART_WEBHOOK_SECRET", {
-    customHeader: "x-leadsmart-secret",
-    env: options.env,
-  });
+  const parsed = await parseLeadSmartPayload(req);
+  const rawForHmac = parsed.ok ? parsed.rawForHmac : req.nextUrl.searchParams.toString();
+
+  const auth = verifyWebhookSignatureOrToken(
+    req,
+    "LEADSMART_WEBHOOK_SECRET",
+    rawForHmac,
+    {
+      customHeader: "x-leadsmart-secret",
+      signatureHeader: "x-leadsmart-signature",
+      env: options.env,
+    }
+  );
   if (!auth.ok) {
     return NextResponse.json(
       { success: false, error: auth.error },
@@ -131,9 +157,6 @@ export async function handleLeadSmartWebhook(
     );
   }
 
-  ensureClosedLoopDataStores(options.rootDir);
-
-  const parsed = await parseLeadSmartPayload(req);
   if (!parsed.ok) {
     return NextResponse.json(
       { success: false, error: parsed.error },
@@ -141,12 +164,26 @@ export async function handleLeadSmartWebhook(
     );
   }
 
+  const rootDir = options.rootDir ?? process.cwd();
+  const env = options.env ?? process.env;
+  await hydrateClosedLoopStoresFromPersistentDb({ rootDir, env });
+
   const body = parsed.data;
-  const callIdValue = body.call_id ?? body.callId;
+  const callIdValue =
+    body.call_id ??
+    body.callId ??
+    body.lead_id ??
+    body.leadId ??
+    body.transaction_id ??
+    body.transactionId;
   const callId =
     typeof callIdValue === "string" || typeof callIdValue === "number"
       ? String(callIdValue).trim()
       : undefined;
+  const idempotencyKey =
+    req.headers.get("x-idempotency-key")?.trim() ||
+    (typeof body.idempotency_key === "string" ? body.idempotency_key.trim() : undefined) ||
+    (typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : undefined);
   const zipValue = body.zip ?? body.zipcode ?? body.zip_code ?? body.postal_code;
   const zip =
     typeof zipValue === "string" || typeof zipValue === "number"
@@ -182,29 +219,42 @@ export async function handleLeadSmartWebhook(
     );
   }
 
-  const { store, entry, storageMode } = recordLeadSmartConversion(
-    {
-      type: rawType,
-      payout: payoutNum,
-      status: typeof body.status === "string" ? body.status : "sold",
-      city: typeof body.city === "string" ? body.city : "Houston",
-      service:
-        typeof body.service === "string" ? body.service : "Emergency Plumbing",
-      zip,
-      callId,
-      page: typeof body.page === "string" ? body.page : undefined,
-      source: "leadsmart_webhook",
-    },
-    options.rootDir
-  );
+  const { store, entry, deduplicated, storageMode: localMode } =
+    recordLeadSmartConversion(
+      {
+        type: rawType,
+        payout: payoutNum,
+        status: typeof body.status === "string" ? body.status : "sold",
+        city: typeof body.city === "string" ? body.city : "Houston",
+        service:
+          typeof body.service === "string" ? body.service : "Emergency Plumbing",
+        zip,
+        callId,
+        idempotencyKey,
+        page: typeof body.page === "string" ? body.page : undefined,
+        source: "leadsmart_webhook",
+      },
+      rootDir
+    );
 
-  safeRevalidate(["/growth", "/"], options.skipRevalidate);
+  let effectiveStorageMode = localMode;
+  if (!deduplicated) {
+    const persisted = await persistJsonStore(
+      "revenue-store",
+      resolveDataStorePath("revenue-store.json", rootDir),
+      store,
+      { rootDir, env }
+    );
+    effectiveStorageMode = persisted.storageMode;
+    safeRevalidate(["/growth", "/"], options.skipRevalidate);
+  }
 
   return NextResponse.json(
     {
       success: true,
+      deduplicated,
       method: req.method,
-      storageMode,
+      storageMode: effectiveStorageMode,
       entry,
       summary: {
         qualifiedLeads: store.qualifiedLeads,
@@ -272,7 +322,11 @@ export async function handleTrackIntent(
     );
   }
 
-  const { store, entry, storageMode } = recordSiteIntent(
+  const rootDir = options.rootDir ?? process.cwd();
+  const env = options.env ?? process.env;
+  await hydrateClosedLoopStoresFromPersistentDb({ rootDir, env });
+
+  const { store, entry } = recordSiteIntent(
     {
       type: rawType,
       city: typeof body.city === "string" ? body.city : undefined,
@@ -280,13 +334,20 @@ export async function handleTrackIntent(
       page: typeof body.page === "string" ? body.page : "/",
       event: typeof body.event === "string" ? body.event : undefined,
     },
-    options.rootDir
+    rootDir
+  );
+
+  const persisted = await persistJsonStore(
+    "revenue-store",
+    resolveDataStorePath("revenue-store.json", rootDir),
+    store,
+    { rootDir, env }
   );
 
   return NextResponse.json(
     {
       success: true,
-      storageMode,
+      storageMode: persisted.storageMode,
       entry,
       intents: {
         callIntents: store.callIntents,
@@ -317,11 +378,14 @@ export async function handleGscSyncGet(
     );
   }
 
-  const store = readGscPerformanceStore(options.rootDir);
+  const rootDir = options.rootDir ?? process.cwd();
+  const env = options.env ?? process.env;
+  await hydrateClosedLoopStoresFromPersistentDb({ rootDir, env });
+  const store = readGscPerformanceStore(rootDir);
   return NextResponse.json(
     {
       success: true,
-      storageMode: getStorageMode({ rootDir: options.rootDir, env: options.env }),
+      storageMode: getStorageMode({ rootDir, env }),
       data: store,
     },
     { status: 200, headers: NO_STORE_HEADERS }
@@ -359,22 +423,32 @@ export async function handleGscSyncPost(
   }
 
   // Path A0: Accept raw text/csv uploads directly (e.g., Queries.csv, Pages.csv, Dates.csv)
+  const rootDir = options.rootDir ?? process.cwd();
+  const env = options.env ?? process.env;
+
   if (
     rawText.trim() &&
     (contentType.includes("text/csv") ||
       (!rawText.trim().startsWith("{") && !rawText.trim().startsWith("[")))
   ) {
     try {
-      const imported = importRawGscJson(rawText, options.rootDir, {
+      await hydrateClosedLoopStoresFromPersistentDb({ rootDir, env });
+      const imported = importRawGscJson(rawText, rootDir, {
         replace: req.nextUrl.searchParams.get("replace") === "true",
         sourceOverride: "csv_import",
       });
+      const persisted = await persistJsonStore(
+        "gsc-store",
+        resolveDataStorePath("gsc-store.json", rootDir),
+        imported.store,
+        { rootDir, env }
+      );
       safeRevalidate(["/growth"], options.skipRevalidate);
       return NextResponse.json(
         {
           success: true,
           mode: "csv_import",
-          storageMode: imported.storageMode,
+          storageMode: persisted.storageMode,
           syncedPages: imported.store.pages.length,
           syncedQueries: imported.store.queries?.length ?? 0,
           syncedDays: imported.store.dailyHistory?.length ?? 0,
@@ -416,16 +490,23 @@ export async function handleGscSyncPost(
         : null;
   if (embeddedCsv && embeddedCsv.trim()) {
     try {
-      const imported = importRawGscJson(embeddedCsv, options.rootDir, {
+      await hydrateClosedLoopStoresFromPersistentDb({ rootDir, env });
+      const imported = importRawGscJson(embeddedCsv, rootDir, {
         replace: body.replace === true,
         sourceOverride: "csv_import",
       });
+      const persisted = await persistJsonStore(
+        "gsc-store",
+        resolveDataStorePath("gsc-store.json", rootDir),
+        imported.store,
+        { rootDir, env }
+      );
       safeRevalidate(["/growth"], options.skipRevalidate);
       return NextResponse.json(
         {
           success: true,
           mode: "csv_import",
-          storageMode: imported.storageMode,
+          storageMode: persisted.storageMode,
           syncedPages: imported.store.pages.length,
           syncedQueries: imported.store.queries?.length ?? 0,
           syncedDays: imported.store.dailyHistory?.length ?? 0,
@@ -464,10 +545,17 @@ export async function handleGscSyncPost(
       : null;
 
   if ((incomingList && incomingList.length > 0) || (incomingDaily && incomingDaily.length > 0)) {
-    const imported = importRawGscJson(body, options.rootDir, {
+    await hydrateClosedLoopStoresFromPersistentDb({ rootDir, env });
+    const imported = importRawGscJson(body, rootDir, {
       replace: body.replace === true,
       sourceOverride: "post_sync",
     });
+    const persisted = await persistJsonStore(
+      "gsc-store",
+      resolveDataStorePath("gsc-store.json", rootDir),
+      imported.store,
+      { rootDir, env }
+    );
 
     safeRevalidate(["/growth"], options.skipRevalidate);
 
@@ -475,7 +563,7 @@ export async function handleGscSyncPost(
       {
         success: true,
         mode: "post_sync",
-        storageMode: imported.storageMode,
+        storageMode: persisted.storageMode,
         syncedPages: imported.store.pages.length,
         syncedQueries: imported.store.queries?.length ?? 0,
         syncedDays: imported.store.dailyHistory?.length ?? 0,
@@ -487,14 +575,14 @@ export async function handleGscSyncPost(
   }
 
   // Path B: Fetch directly from Google Search Console API if credentials are configured
-  const env = options.env ?? process.env;
+  const siteUrl = sanitizeGscSiteUrl(env.GSC_SITE_URL);
   const createService =
     options.createGscService ??
     (() =>
       new GoogleSearchConsoleService({
         clientEmail: env.GSC_CLIENT_EMAIL,
         privateKey: env.GSC_PRIVATE_KEY,
-        siteUrl: sanitizeGscSiteUrl(env.GSC_SITE_URL),
+        siteUrl,
       }));
 
   try {
@@ -511,6 +599,28 @@ export async function handleGscSyncPost(
     }
 
     const analytics = await service.fetchSearchAnalytics({ rowLimit: 500 });
+    let dailyRows: Array<{
+      date: string;
+      clicks: number;
+      impressions: number;
+      ctr: number;
+      position: number;
+    }> = [];
+    if (
+      "fetchDailySearchAnalytics" in service &&
+      typeof service.fetchDailySearchAnalytics === "function"
+    ) {
+      try {
+        const dailyResult = await service.fetchDailySearchAnalytics({
+          startDate: analytics.startDate,
+          endDate: analytics.endDate,
+        });
+        dailyRows = dailyResult.rows;
+      } catch {
+        // Daily chart fetch is non-fatal
+      }
+    }
+
     const byPage = new Map<
       string,
       {
@@ -565,9 +675,58 @@ export async function handleGscSyncPost(
     const store = saveGscPerformanceMetrics(
       metrics,
       "google_search_console_api",
-      options.rootDir,
-      { queries: analytics.rows }
+      rootDir,
+      {
+        queries: analytics.rows,
+        dailyHistory: dailyRows.length > 0 ? dailyRows : undefined,
+      }
     );
+
+    const persistedGsc = await persistJsonStore(
+      "gsc-store",
+      resolveDataStorePath("gsc-store.json", rootDir),
+      store,
+      { rootDir, env }
+    );
+
+    // Also refresh content/growth/gsc-opportunities.json in lockstep
+    let opportunitiesUpdated = false;
+    if (analytics.rows.length > 0) {
+      try {
+        const growthDir = path.resolve(rootDir, "content/growth");
+        const oppPath = resolveSafeStorePath("gsc-opportunities.json", growthDir);
+        const topQueries = selectTopHighImpressionLowCtrQueries(analytics.rows, 3);
+        const oppStore: GscTopQueriesStore = {
+          status: "LIVE",
+          source: "google_search_console_api",
+          siteUrl: siteUrl || DEFAULT_GSC_SITE_URL,
+          updatedAt: new Date().toISOString(),
+          dateRange: {
+            startDate: analytics.startDate,
+            endDate: analytics.endDate,
+          },
+          asOfDate: analytics.endDate,
+          totalQueriesAnalyzed: analytics.rows.length,
+          topLimit: 3,
+          criteria: {
+            primaryMinImpressions: 100,
+            primaryMaxCtr: 0.02,
+            fallbackMinImpressions: 10,
+            fallbackMaxCtr: 0.03,
+          },
+          queries: topQueries,
+          auditNotice:
+            "Populated exclusively from authenticated Google Search Console API telemetry. Zero fabricated queries.",
+        };
+        await persistJsonStore("gsc-opportunities", oppPath, oppStore, {
+          rootDir,
+          env,
+        });
+        opportunitiesUpdated = true;
+      } catch {
+        // Non-fatal opportunities mirror error
+      }
+    }
 
     safeRevalidate(["/growth"], options.skipRevalidate);
 
@@ -575,9 +734,11 @@ export async function handleGscSyncPost(
       {
         success: true,
         mode: "google_search_console_api",
-        storageMode: getStorageMode({ rootDir: options.rootDir, env }),
+        storageMode: persistedGsc.storageMode,
         syncedPages: store.pages.length,
         syncedQueries: store.queries?.length ?? 0,
+        syncedDays: store.dailyHistory?.length ?? 0,
+        opportunitiesUpdated,
         data: store,
       },
       { status: 200, headers: NO_STORE_HEADERS }
@@ -596,7 +757,7 @@ export async function handleGscSyncPost(
 
 /**
  * 4. Auto-Optimization Endpoint (`POST /api/optimize-site`)
- * Protected by secret token (`GSC_SYNC_SECRET` or `LEADSMART_WEBHOOK_SECRET`).
+ * Protected by secret token (`OPTIMIZE_SITE_SECRET`, `GSC_SYNC_SECRET`, or `LEADSMART_WEBHOOK_SECRET`).
  */
 export async function handleOptimizeSitePost(
   req: NextRequest,
@@ -617,7 +778,10 @@ export async function handleOptimizeSitePost(
     );
   }
 
-  const result = runSiteAutoOptimizer(options.rootDir);
+  const result = await runSiteAutoOptimizerAsync({
+    rootDir: options.rootDir,
+    env: options.env,
+  });
 
   safeRevalidate(
     ["/", "/growth", ...result.optimizedPages.map((p) => p.page)],
@@ -628,7 +792,12 @@ export async function handleOptimizeSitePost(
     {
       success: true,
       storageMode: result.storageMode,
+      persistentBackend: result.persistentBackend,
+      persistedToRemote: result.persistedToRemote,
+      aiMode: result.aiMode,
+      modelUsed: result.modelUsed,
       optimizedPageCount: result.optimizedPageCount,
+      diagnosticNote: result.diagnosticNote,
       trendingHighlight: result.overrides.trendingHighlight,
       overrides: result.overrides,
     },
@@ -677,12 +846,21 @@ export async function handleDashboardClosedLoopGet(
   options: ClosedLoopHandlerOptions = {}
 ): Promise<NextResponse> {
   try {
-    const { revenueStore, gscStore, overrides, storageMode } =
-      ensureClosedLoopDataStores(options.rootDir);
+    const {
+      revenueStore,
+      gscStore,
+      overrides,
+      storageMode,
+      persistentBackend,
+    } = await hydrateClosedLoopStoresFromPersistentDb({
+      rootDir: options.rootDir,
+      env: options.env,
+    });
     return NextResponse.json(
       {
         success: true,
         storageMode,
+        persistentBackend,
         revenueStore,
         gscStore,
         overrides,
@@ -737,8 +915,11 @@ export async function handleDashboardClosedLoopAction(
       );
     }
 
-    // Ensure data/ directory and JSON stores exist with valid JSON before mutating
-    ensureClosedLoopDataStores(options.rootDir);
+    const rootDir = options.rootDir ?? process.cwd();
+    const env = options.env ?? process.env;
+
+    // Hydrate from Supabase/KV if configured and ensure data/*.json exist
+    await hydrateClosedLoopStoresFromPersistentDb({ rootDir, env });
 
     let body: Record<string, unknown>;
     try {
@@ -756,7 +937,7 @@ export async function handleDashboardClosedLoopAction(
     const action = typeof body.action === "string" ? body.action.trim() : "";
 
     if (action === "simulate_lead") {
-      const existing = readClosedLoopRevenueStore(options.rootDir);
+      const existing = readClosedLoopRevenueStore(rootDir);
       const scenario =
         SIMULATION_SCENARIOS[
           existing.qualifiedLeads % SIMULATION_SCENARIOS.length
@@ -767,7 +948,7 @@ export async function handleDashboardClosedLoopAction(
           ? body.channel
           : scenario.type;
 
-      const { store, entry, storageMode } = recordLeadSmartConversion(
+      const { store, entry } = recordLeadSmartConversion(
         {
           type: preferredChannel,
           payout: scenario.payout,
@@ -779,11 +960,17 @@ export async function handleDashboardClosedLoopAction(
           source: "dashboard_simulation",
           incrementIntent: true,
         },
-        options.rootDir
+        rootDir
       );
 
-      const overrides = readSeoOverridesStore(options.rootDir);
-      const gscStore = readGscPerformanceStore(options.rootDir);
+      const persisted = await persistJsonStore(
+        "revenue-store",
+        resolveDataStorePath("revenue-store.json", rootDir),
+        store,
+        { rootDir, env }
+      );
+      const overrides = readSeoOverridesStore(rootDir);
+      const gscStore = readGscPerformanceStore(rootDir);
 
       safeRevalidate(["/growth", "/"], options.skipRevalidate);
 
@@ -791,7 +978,7 @@ export async function handleDashboardClosedLoopAction(
         {
           success: true,
           action: "simulate_lead",
-          storageMode,
+          storageMode: persisted.storageMode,
           message: `[TEST] Simulated ${preferredChannel === "call" ? "Sold Call" : "Sold Form"} (+$${scenario.payout.toFixed(2)}) for ${scenario.service} in ${scenario.city}. Use "Clear Test Leads" to remove simulated rows.`,
           entry,
           revenueStore: store,
@@ -803,11 +990,15 @@ export async function handleDashboardClosedLoopAction(
     }
 
     if (action === "clear_test_leads") {
-      const { store, removedCount, storageMode } = clearTestLeads(
-        options.rootDir
+      const { store, removedCount } = clearTestLeads(rootDir);
+      const persisted = await persistJsonStore(
+        "revenue-store",
+        resolveDataStorePath("revenue-store.json", rootDir),
+        store,
+        { rootDir, env }
       );
-      const overrides = readSeoOverridesStore(options.rootDir);
-      const gscStore = readGscPerformanceStore(options.rootDir);
+      const overrides = readSeoOverridesStore(rootDir);
+      const gscStore = readGscPerformanceStore(rootDir);
 
       safeRevalidate(["/growth", "/"], options.skipRevalidate);
 
@@ -815,7 +1006,7 @@ export async function handleDashboardClosedLoopAction(
         {
           success: true,
           action: "clear_test_leads",
-          storageMode,
+          storageMode: persisted.storageMode,
           removedCount,
           message:
             removedCount > 0
@@ -830,9 +1021,15 @@ export async function handleDashboardClosedLoopAction(
     }
 
     if (action === "reset_revenue") {
-      const { store, storageMode } = resetRevenueStore(options.rootDir);
-      const overrides = readSeoOverridesStore(options.rootDir);
-      const gscStore = readGscPerformanceStore(options.rootDir);
+      const { store } = resetRevenueStore(rootDir);
+      const persisted = await persistJsonStore(
+        "revenue-store",
+        resolveDataStorePath("revenue-store.json", rootDir),
+        store,
+        { rootDir, env }
+      );
+      const overrides = readSeoOverridesStore(rootDir);
+      const gscStore = readGscPerformanceStore(rootDir);
 
       safeRevalidate(["/growth", "/"], options.skipRevalidate);
 
@@ -840,7 +1037,7 @@ export async function handleDashboardClosedLoopAction(
         {
           success: true,
           action: "reset_revenue",
-          storageMode,
+          storageMode: persisted.storageMode,
           message: "Revenue store reset to clean $0.00 baseline.",
           revenueStore: store,
           gscStore,
@@ -851,7 +1048,7 @@ export async function handleDashboardClosedLoopAction(
     }
 
     if (action === "run_optimizer") {
-      const result = runSiteAutoOptimizer(options.rootDir);
+      const result = await runSiteAutoOptimizerAsync({ rootDir, env });
 
       safeRevalidate(
         ["/", "/growth", ...result.optimizedPages.map((p) => p.page)],
@@ -861,15 +1058,24 @@ export async function handleDashboardClosedLoopAction(
       const highlightNote = result.overrides.trendingHighlight
         ? ` Homepage highlight set to "${result.overrides.trendingHighlight.badgeText}".`
         : "";
+      const noteSuffix = result.diagnosticNote ? ` ${result.diagnosticNote}` : "";
+      const aiTag =
+        result.aiMode === "gemini_live"
+          ? ` via ${result.modelUsed}`
+          : " (deterministic fallback)";
 
       return NextResponse.json(
         {
           success: true,
           action: "run_optimizer",
           storageMode: result.storageMode,
+          persistentBackend: result.persistentBackend,
+          aiMode: result.aiMode,
+          modelUsed: result.modelUsed,
+          optimizedPageCount: result.optimizedPageCount,
           message: `Auto-optimizer updated ${result.optimizedPageCount} low-CTR ${
             result.optimizedPageCount === 1 ? "page" : "pages"
-          } (${result.storageMode}).${highlightNote}`,
+          } (${result.storageMode})${aiTag}.${noteSuffix}${highlightNote}`,
           revenueStore: result.revenueStore,
           gscStore: result.gscStore,
           overrides: result.overrides,
@@ -902,11 +1108,17 @@ export async function handleDashboardClosedLoopAction(
       }
 
       try {
-        const imported = importRawGscJson(rawGscPayload, options.rootDir, {
+        const imported = importRawGscJson(rawGscPayload, rootDir, {
           replace: body.replace === true,
         });
-        const revenueStore = readClosedLoopRevenueStore(options.rootDir);
-        const overrides = readSeoOverridesStore(options.rootDir);
+        const persisted = await persistJsonStore(
+          "gsc-store",
+          resolveDataStorePath("gsc-store.json", rootDir),
+          imported.store,
+          { rootDir, env }
+        );
+        const revenueStore = readClosedLoopRevenueStore(rootDir);
+        const overrides = readSeoOverridesStore(rootDir);
 
         safeRevalidate(["/growth", "/"], options.skipRevalidate);
 
@@ -939,7 +1151,7 @@ export async function handleDashboardClosedLoopAction(
           {
             success: true,
             action: "import_gsc",
-            storageMode: imported.storageMode,
+            storageMode: persisted.storageMode,
             importedRowCount: imported.importedRowCount,
             importedPagesCount: imported.importedPagesCount,
             importedQueriesCount: imported.importedQueriesCount,

@@ -22,8 +22,9 @@ import { OrganicTrafficCtrChart } from "@/components/growth/organic-traffic-ctr-
 import { QualifiedLeadRevenueChart } from "@/components/growth/qualified-lead-revenue-chart";
 import { RevenueConversionCard } from "@/components/growth/revenue-conversion-card";
 import { SystemHealthAlert } from "@/components/growth/system-health-alert";
-import { ensureClosedLoopDataStores } from "@/lib/growth/closed-loop-store";
+import { hydrateClosedLoopStoresFromPersistentDb } from "@/lib/growth/auto-optimizer";
 import { resolveDailyLeadTarget } from "@/lib/growth/daily-lead-goal";
+import { resolveGeminiModelName } from "@/lib/growth/gemini-optimizer";
 import { loadTopLowCtrQueries } from "@/lib/growth/gsc-opportunities";
 import { buildLast30DaysGscTrend } from "@/lib/growth/gsc-trend";
 import { buildLast30DaysRevenueTrend } from "@/lib/growth/revenue-trend";
@@ -159,15 +160,48 @@ interface ResearchStoreData {
     findings: []
   });
 
+  // 1. Hydrate all closed-loop stores from persistent DB (Supabase / KV) when configured
+  const {
+    revenueStore: closedLoopRevenue,
+    gscStore: closedLoopGsc,
+    overrides: seoOverrides,
+    storageMode,
+    persistentBackend,
+  } = await hydrateClosedLoopStoresFromPersistentDb();
+
   // 2. Determine integration statuses based on real environment credentials
-  const gscConfigured = Boolean(process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY);
+  const gscConfigured = Boolean(
+    process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY
+  );
   const gscSiteUrl = sanitizeGscSiteUrl(process.env.GSC_SITE_URL);
-  const ga4Configured = Boolean(process.env.GA4_PROPERTY_ID && process.env.GSC_CLIENT_EMAIL);
-  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY);
+  const ga4PropertyId = process.env.GA4_PROPERTY_ID?.trim() || "545324869";
+  const ga4Configured = Boolean(
+    ga4PropertyId &&
+      process.env.GSC_CLIENT_EMAIL &&
+      process.env.GSC_PRIVATE_KEY
+  );
+  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const geminiModelName = resolveGeminiModelName();
 
   const gscStatus = gscConfigured ? "LIVE" : "NOT_CONFIGURED";
   const ga4Status = ga4Configured ? "LIVE" : "NOT_CONFIGURED";
-  const geminiStatus = geminiConfigured ? "LIVE (Free Tier)" : "NOT_CONFIGURED (Deterministic Fallback)";
+  const geminiStatus = geminiConfigured
+    ? "LIVE"
+    : "NOT_CONFIGURED (Deterministic Fallback)";
+  const storageBadge =
+    storageMode === "persistent_db"
+      ? "PERSISTENT DB"
+      : storageMode === "ephemeral_tmp"
+        ? "EPHEMERAL TMP"
+        : "LOCAL FS";
+  const storageLabel =
+    persistentBackend === "supabase"
+      ? "Supabase PostgreSQL"
+      : persistentBackend === "upstash_kv"
+        ? "Upstash / Vercel KV"
+        : storageMode === "ephemeral_tmp"
+          ? "Serverless /tmp (Add Supabase)"
+          : "Local Filesystem";
 
   // 3. Load Top 3 High-Impression / Low-CTR Search Console queries (live API when available, persisted stores otherwise)
   const gscOpportunitySummary = await loadTopLowCtrQueries(3);
@@ -178,13 +212,6 @@ interface ResearchStoreData {
 
   // 4. Read persisted GSC error report (after live attempt so fresh interruptions are immediately surfaced)
   const gscErrorReport = sanitizeClientErrorReport(readGscErrorReport());
-
-  // 5. Auto-initialize and read unified closed-loop data/*.json stores (seeding real GSC cache automatically)
-  const {
-    revenueStore: closedLoopRevenue,
-    gscStore: closedLoopGsc,
-    overrides: seoOverrides,
-  } = ensureClosedLoopDataStores();
 
   // Unify all dashboard counters from revenue-store.json so Leads Smart calls/forms update every card in lockstep
   const baseVerifiedRevenue =
@@ -304,41 +331,57 @@ interface ResearchStoreData {
           </p>
         </GscManualSyncHeader>
 
-        {/* Integration Status Badges */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between">
-            <div>
+        {/* Integration & Persistence Status Badges */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
               <div className="text-xs text-slate-400 font-medium">Google Search Console API</div>
-              <div className="text-xs font-mono mt-1 text-slate-200">{gscSiteUrl}</div>
+              <div className="text-xs font-mono mt-1 text-slate-200 truncate">{gscSiteUrl}</div>
             </div>
-            <span className={`px-2.5 py-1 rounded text-[11px] font-bold border ${
+            <span className={`px-2.5 py-1 rounded text-[11px] font-bold border shrink-0 ${
               gscStatus === "LIVE" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" : "bg-slate-700/50 text-slate-400 border-slate-600"
             }`}>
               {gscStatus}
             </span>
           </div>
 
-          <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between">
-            <div>
+          <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
               <div className="text-xs text-slate-400 font-medium">Google Analytics 4 API</div>
-              <div className="text-xs font-mono mt-1 text-slate-200">Property: 545324869</div>
+              <div className="text-xs font-mono mt-1 text-slate-200">Property: {ga4PropertyId}</div>
             </div>
-            <span className={`px-2.5 py-1 rounded text-[11px] font-bold border ${
+            <span className={`px-2.5 py-1 rounded text-[11px] font-bold border shrink-0 ${
               ga4Status === "LIVE" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" : "bg-slate-700/50 text-slate-400 border-slate-600"
             }`}>
               {ga4Status}
             </span>
           </div>
 
-          <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between">
-            <div>
+          <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
               <div className="text-xs text-slate-400 font-medium">Gemini AI Model</div>
-              <div className="text-xs font-mono mt-1 text-slate-200">gemini-3.8-flash</div>
+              <div className="text-xs font-mono mt-1 text-slate-200 truncate">{geminiModelName}</div>
             </div>
-            <span className={`px-2.5 py-1 rounded text-[11px] font-bold border ${
+            <span className={`px-2.5 py-1 rounded text-[11px] font-bold border shrink-0 ${
               geminiConfigured ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" : "bg-slate-700/50 text-slate-400 border-slate-600"
             }`}>
               {geminiStatus}
+            </span>
+          </div>
+
+          <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs text-slate-400 font-medium">Persistence Layer</div>
+              <div className="text-xs font-mono mt-1 text-slate-200 truncate">{storageLabel}</div>
+            </div>
+            <span className={`px-2.5 py-1 rounded text-[11px] font-bold border shrink-0 ${
+              storageMode === "persistent_db"
+                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                : storageMode === "ephemeral_tmp"
+                  ? "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                  : "bg-blue-500/10 text-blue-300 border-blue-500/30"
+            }`}>
+              {storageBadge}
             </span>
           </div>
         </div>

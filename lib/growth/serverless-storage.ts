@@ -12,7 +12,8 @@ export function isPersistentDbConfigured(
   env: NodeJS.ProcessEnv = process.env
 ): boolean {
   return Boolean(
-    (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) ||
+    (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) ||
+      (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) ||
       (env.KV_REST_API_URL && env.KV_REST_API_TOKEN) ||
       env.FIREBASE_PROJECT_ID
   );

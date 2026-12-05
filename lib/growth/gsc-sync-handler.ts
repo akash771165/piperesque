@@ -222,6 +222,14 @@ export async function handlePostGscManualSync(
   }
 
   if (fetchResult.success) {
+    try {
+      const { writeToPersistentStore } = await import(
+        "@/lib/growth/persistent-store"
+      );
+      await writeToPersistentStore("gsc-opportunities", fetchResult.data);
+    } catch {
+      // Non-fatal remote sync error
+    }
     const count = fetchResult.data.queries.length;
     const totalAnalyzed = fetchResult.data.totalQueriesAnalyzed;
     const body: GscManualSyncResponseBody = {

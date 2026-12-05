@@ -1,7 +1,7 @@
 /**
  * Free-First Gemini Client for Autonomous Growth Engine
  * 
- * Uses @google/genai SDK with the free-tier model: gemini-3.8-flash.
+ * Uses @google/genai SDK with the configured Gemini model (default: gemini-4-hydrogen).
  * Features:
  * - Token budget awareness and daily rate limiting
  * - Exponential backoff and retry handling

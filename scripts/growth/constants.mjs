@@ -26,7 +26,7 @@ export const GROWTH_CONFIG = {
   CONTENT_MAX_WORDS: 3500,
 
   // Free-First Rate Limits & Quotas
-  GEMINI_MODEL: "gemini-3.8-flash",
+  GEMINI_MODEL: process.env.GEMINI_MODEL || "gemini-4-hydrogen",
   MAX_GEMINI_TOKENS_PER_DAY: 150000,
   API_REQUEST_TIMEOUT_MS: 30000,
   MAX_RETRY_ATTEMPTS: 3,

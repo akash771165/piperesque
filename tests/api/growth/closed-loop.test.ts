@@ -797,4 +797,242 @@ describe("Closed-Loop Lead Generation & Self-Optimizing SEO System", () => {
       }
     });
   });
+
+  describe("Production Growth Engine upgrades (Idempotency, HMAC, Persistent DB, Gemini Fallback, Live Dual-Store Sync)", () => {
+    it("deduplicates Lead Smart webhook retries by call_id and supports HMAC-SHA256 x-leadsmart-signature auth", async () => {
+      const crypto = await import("node:crypto");
+      const secret = "hmac-leadsmart-secret-888";
+      const env = makeTestEnv({ LEADSMART_WEBHOOK_SECRET: secret });
+
+      // 1. First POST authenticated strictly via x-leadsmart-signature (no ?token=)
+      const rawBody = JSON.stringify({
+        type: "call",
+        call_id: "LS-IDEM-4001",
+        payout: 90,
+        status: "sold",
+        city: "Houston",
+        service: "Emergency Plumbing",
+      });
+      const validSig = crypto
+        .createHmac("sha256", secret)
+        .update(rawBody, "utf8")
+        .digest("hex");
+
+      const firstReq = new NextRequest("http://127.0.0.1:3000/api/webhooks/leadsmart", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-leadsmart-signature": `sha256=${validSig}`,
+        },
+        body: rawBody,
+      });
+      const firstRes = await handleLeadSmartWebhook(firstReq, {
+        rootDir: tmpDir,
+        env,
+        skipRevalidate: true,
+      });
+      expect(firstRes.status).toBe(200);
+      const firstJson = await firstRes.json();
+      expect(firstJson.deduplicated).toBe(false);
+      expect(firstJson.summary.qualifiedLeads).toBe(1);
+      expect(firstJson.summary.revenue).toBe(90);
+
+      // 2. Retry with the SAME call_id must NOT double-count revenue or leads
+      const retryReq = new NextRequest("http://127.0.0.1:3000/api/webhooks/leadsmart", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-leadsmart-signature": `sha256=${validSig}`,
+        },
+        body: rawBody,
+      });
+      const retryRes = await handleLeadSmartWebhook(retryReq, {
+        rootDir: tmpDir,
+        env,
+        skipRevalidate: true,
+      });
+      expect(retryRes.status).toBe(200);
+      const retryJson = await retryRes.json();
+      expect(retryJson.deduplicated).toBe(true);
+      expect(retryJson.summary.qualifiedLeads).toBe(1);
+      expect(retryJson.summary.revenue).toBe(90);
+
+      // 3. Invalid HMAC signature must fail closed with 401
+      const badReq = new NextRequest("http://127.0.0.1:3000/api/webhooks/leadsmart", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-leadsmart-signature": "sha256=deadbeef",
+        },
+        body: rawBody,
+      });
+      const badRes = await handleLeadSmartWebhook(badReq, {
+        rootDir: tmpDir,
+        env,
+        skipRevalidate: true,
+      });
+      expect(badRes.status).toBe(401);
+    });
+
+    it("detects Supabase service-role credentials as persistent_db even when VERCEL=1", async () => {
+      const { getStorageMode, isPersistentDbConfigured } = await import(
+        "@/lib/growth/serverless-storage"
+      );
+      const { getPersistentBackendName } = await import(
+        "@/lib/growth/persistent-store"
+      );
+
+      const supabaseVercelEnv = makeTestEnv({
+        VERCEL: "1",
+        SUPABASE_URL: "https://example-project.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "service-role-test-key",
+      });
+
+      expect(isPersistentDbConfigured(supabaseVercelEnv)).toBe(true);
+      expect(getPersistentBackendName(supabaseVercelEnv)).toBe("supabase");
+      expect(getStorageMode({ rootDir: tmpDir, env: supabaseVercelEnv })).toBe(
+        "persistent_db"
+      );
+    });
+
+    it("preserves canonicalUrl, uses deterministic fallback when GEMINI_API_KEY is absent, and returns clear diagnosticNote on empty GSC", async () => {
+      const { generateCompliantSeoMetadataWithGemini } = await import(
+        "@/lib/growth/gemini-optimizer"
+      );
+      const { runSiteAutoOptimizerAsync } = await import(
+        "@/lib/growth/auto-optimizer"
+      );
+
+      // 1. Empty GSC store produces clear diagnostic note and 0 fake overrides
+      const emptyResult = await runSiteAutoOptimizerAsync({
+        rootDir: tmpDir,
+        env: makeTestEnv(),
+      });
+      expect(emptyResult.optimizedPageCount).toBe(0);
+      expect(emptyResult.aiMode).toBe("deterministic_fallback");
+      expect(emptyResult.diagnosticNote).toContain("No live GSC metrics synced yet");
+
+      // 2. Gemini fallback when API key missing returns compliant metadata
+      const fallbackMeta = await generateCompliantSeoMetadataWithGemini(
+        {
+          page: "/services/sewer-line-repair",
+          topQuery: "sewer line repair houston",
+          clicks: 3,
+          impressions: 420,
+          ctr: 0.71,
+          position: 9.4,
+        },
+        { env: makeTestEnv() }
+      );
+      expect(fallbackMeta.aiMode).toBe("deterministic_fallback");
+      expect(fallbackMeta.title.length).toBeLessThanOrEqual(60);
+      expect(fallbackMeta.description.length).toBeGreaterThanOrEqual(145);
+      expect(fallbackMeta.description.length).toBeLessThanOrEqual(155);
+
+      // 3. Seed an existing override with a canonicalUrl, sync low-CTR GSC metric, verify canonicalUrl preserved
+      const dataDir = path.join(tmpDir, "data");
+      fs.mkdirSync(dataDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(dataDir, "seo-overrides.json"),
+        JSON.stringify(
+          {
+            lastOptimizedAt: null,
+            pages: {
+              "/services/sewer-line-repair": {
+                page: "/services/sewer-line-repair",
+                title: "Old Title",
+                description: "Old Description",
+                canonicalUrl: "https://www.piperesque.com/services/sewer-line-repair",
+                topQuery: "sewer line repair houston",
+                previousCtr: 1.0,
+                impressions: 200,
+                position: 10.0,
+                optimizedAt: "2026-12-01T00:00:00.000Z",
+              },
+            },
+            topServices: [],
+            topCities: [],
+            trendingHighlight: null,
+          },
+          null,
+          2
+        )
+      );
+
+      await handleGscSyncPost(
+        makeRequest("http://127.0.0.1:3000/api/sync/gsc?token=sync-sec", {
+          body: {
+            pages: [
+              {
+                page: "/services/sewer-line-repair",
+                topQuery: "sewer line repair houston",
+                clicks: 4,
+                impressions: 500,
+                ctr: 0.8,
+                position: 9.1,
+              },
+            ],
+          },
+        }),
+        {
+          rootDir: tmpDir,
+          env: makeTestEnv({ GSC_SYNC_SECRET: "sync-sec" }),
+          skipRevalidate: true,
+        }
+      );
+
+      const optResult = await runSiteAutoOptimizerAsync({
+        rootDir: tmpDir,
+        env: makeTestEnv(),
+      });
+      expect(optResult.optimizedPageCount).toBe(1);
+      expect(
+        optResult.overrides.pages["/services/sewer-line-repair"]?.canonicalUrl
+      ).toBe("https://www.piperesque.com/services/sewer-line-repair");
+    });
+
+    it("live GSC API sync updates both data/gsc-store.json and content/growth/gsc-opportunities.json", async () => {
+      const env = makeTestEnv({ GSC_SYNC_SECRET: "live-sync-token" });
+      const res = await handleGscSyncPost(
+        makeRequest("http://127.0.0.1:3000/api/sync/gsc?token=live-sync-token", {
+          body: {},
+        }),
+        {
+          rootDir: tmpDir,
+          env,
+          skipRevalidate: true,
+          createGscService: () => ({
+            isConfigured: () => true,
+            fetchSearchAnalytics: async () => ({
+              startDate: "2026-11-01",
+              endDate: "2026-11-28",
+              rows: [
+                {
+                  query: "sewer line repair houston",
+                  page: "https://www.piperesque.com/services/sewer-line-repair",
+                  clicks: 5,
+                  impressions: 620,
+                  ctr: 5 / 620,
+                  position: 8.6,
+                },
+              ],
+            }),
+          }),
+        }
+      );
+
+      expect(res.status).toBe(200);
+      const json = await res.json();
+      expect(json.success).toBe(true);
+      expect(json.mode).toBe("google_search_console_api");
+      expect(json.syncedPages).toBe(1);
+      expect(json.opportunitiesUpdated).toBe(true);
+
+      const oppPath = path.join(tmpDir, "content", "growth", "gsc-opportunities.json");
+      expect(fs.existsSync(oppPath)).toBe(true);
+      const oppData = JSON.parse(fs.readFileSync(oppPath, "utf-8"));
+      expect(oppData.status).toBe("LIVE");
+      expect(oppData.queries[0]?.query).toBe("sewer line repair houston");
+    });
+  });
 });
