@@ -18,12 +18,17 @@ import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
 
 import JsonLd from "@/components/seo/json-ld";
 
+import EmergencyTriageBox from "@/components/seo/EmergencyTriageBox";
+
+import PlumbingJsonLd from "@/components/seo/PlumbingJsonLd";
+
 import LeadSmartEmbedSection from "@/components/contact/leadsmart-embed-section";
 
 
 
 import { services } from "@/lib/data/services";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
+import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 import { locations, locationContent } from "@/lib/data/locations";
 import { siteConfig } from "@/lib/config/site";
 
@@ -133,7 +138,7 @@ const relatedBlogsByService: Record<string, { title: string; href: string }[]> =
     { title: "Gas & Electric Water Heater Repair Guide", href: "/blog/water-heater-repair-houston-tx" },
     { title: "Tankless Water Heater Descaling & Repairs", href: "/blog/tankless-water-heater-repair-houston" },
     { title: "Attic Water Heater Texas Code Essentials", href: "/blog/attic-water-heater-code-requirements-houston" },
-    { title: "Emergency Plumbing in Houston, TX", href: "/location/houston/emergency-plumbing" },
+    { title: "Emergency Plumbing in Houston, TX", href: "/services/emergency-plumbing" },
   ],
   "pipe-repair": [
     { title: "Burst Pipe Repair & Emergency Shutoff", href: "/blog/burst-pipe-repair-houston-tx" },
@@ -142,14 +147,14 @@ const relatedBlogsByService: Record<string, { title: string; href: string }[]> =
   "expansion-tank-repair": [
     { title: "Attic Water Heater Texas Code Essentials", href: "/blog/attic-water-heater-code-requirements-houston" },
     { title: "Gas & Electric Water Heater Repair Guide", href: "/blog/water-heater-repair-houston-tx" },
-    { title: "Houston Water Heater Repair Services", href: "/location/houston/water-heater-repair" },
-    { title: "Emergency Plumbing in Houston, TX", href: "/location/houston/emergency-plumbing" },
+    { title: "Houston Water Heater Repair Services", href: "/services/water-heater-repair" },
+    { title: "Emergency Plumbing in Houston, TX", href: "/services/emergency-plumbing" },
   ],
   "polybutylene-pipe-replacement": [
     { title: "Polybutylene Pipe Replacement Guide in Houston", href: "/blog/polybutylene-pipe-replacement-houston" },
     { title: "PEX vs. Copper Repiping Comparison", href: "/blog/pex-vs-copper-repipe-houston" },
     { title: "Burst Pipe Repair & Emergency Shutoff", href: "/blog/burst-pipe-repair-houston-tx" },
-    { title: "Emergency Plumbing in Houston, TX", href: "/location/houston/emergency-plumbing" },
+    { title: "Emergency Plumbing in Houston, TX", href: "/services/emergency-plumbing" },
   ],
   "hydro-jetting": [
     { title: "Hydro-Jetting Sewer Lines in Greater Houston", href: "/blog/hydro-jetting-sewer-lines-houston" },
@@ -218,6 +223,11 @@ const PROGRAMMATIC_PAGE_METADATA: Record<
     title: "24/7 Emergency Plumber Spring, TX | Fast Local Dispatch",
     description:
       "Burst pipe, active leak, or backup in Spring, TX (77373, 77379, 77386)? 24/7 emergency dispatch & same-day service from licensed pros. Call (877) 587-3986.",
+  },
+  "/location/spring/drain-cleaning": {
+    title: "Drain Pipe Repair & Clogged Drain Cleaning Spring TX 24/7",
+    description:
+      "Slow drains, backed-up tubs, or broken drain pipes in Spring, TX (77373-77389)? Connect 24/7 with an independent local drain pro. Call (877) 587-3986.",
   },
   "/location/katy/sewer-line-repair": {
     title: "24/7 Sewer Line Repair Katy, TX | Fast Local Response",
@@ -1869,6 +1879,16 @@ function getLocalizedSection(
     }
   }
 
+  if (citySlug === "spring" && serviceSlug === "drain-cleaning") {
+    return {
+      title: "Spring, TX Pine-Root Intrusion, Aging Drain Pipes & Hydro-Jetting Diagnostics (77373–77389)",
+      paragraphs: [
+        "Across Spring neighborhoods including Old Town Spring, Klein, Springwoods, Gleannloch Farms, and Imperial Oaks (ZIP codes 77373, 77379, 77386, 77388, and 77389), mature pine and oak root systems combined with North Harris and Montgomery County clay soils routinely shift underground drain pipes and infiltrate cast-iron or PVC joints.",
+        "When a kitchen line clogs repeatedly, a downstairs shower backs up during laundry cycles, or an exterior cleanout overflows, independent local Spring drain technicians inspect the line with a fiber-optic sewer camera first—confirming whether motorized augering, high-pressure hydro-jetting, or targeted drain pipe repair will stop the backup permanently.",
+      ],
+    };
+  }
+
   if (citySlug === "cypress" && (serviceSlug === "sewer-line-repair" || serviceSlug === "drain-cleaning")) {
     return {
       title: "Sewer Stoppages, Shifting Clay Soil & MUD Cleanouts in Cypress, TX",
@@ -1929,20 +1949,45 @@ export default async function LocationServicePage({ params }: Props) {
   const localizedCostTitle = content.costTitle;
   const localizedCostText = content.costText;
 
+  const isSpringDrainCleaning =
+    city.slug === "spring" && plumbing.slug === "drain-cleaning";
   const pagePath = `/location/${city.slug}/${plumbing.slug}`;
   const canonical = `${baseUrl}${pagePath}`;
+
+  const springDrainFaqs: FAQItem[] = [
+    {
+      question: "When does a clogged drain in Spring, TX need drain pipe repair instead of snaking?",
+      answer:
+        "If the same tub, kitchen sink, or toilet clogs again within weeks—or if multiple fixtures back up together across Spring (77373–77389)—tree roots, offset PVC joints, or corroded cast-iron drain piping may be catching debris. An independent Spring plumber can run a camera through your cleanout to confirm whether hydro-jetting or targeted drain pipe repair is required.",
+    },
+    {
+      question: "What should I do before a drain cleaning plumber arrives in Spring, TX?",
+      answer:
+        "Pause washing machines, dishwashers, and showers immediately so wastewater cannot overflow into ground-floor tubs, avoid pouring caustic chemical drain cleaners into standing water, and clear access around your backyard or side-yard sewer cleanout cap. Call (877) 587-3986 to connect 24/7 with an independent local drain specialist.",
+    },
+    {
+      question: "Does PipeResque send its own trucks or connect me with local Spring plumbers?",
+      answer:
+        "PipeResque is a transparent 24/7 referral line connecting Spring, TX homeowners directly with independent local plumbing professionals. The independent contractor handles all on-site diagnostics, upfront quotes, repairs, and warranties directly.",
+    },
+  ];
+
+  const activeFaqs = isSpringDrainCleaning ? springDrainFaqs : content.faqs;
+  const resolvedFaqs = mergeCompliantFaqs(activeFaqs, pagePath);
+
+  const middleBreadcrumb =
+    city.slug === "spring"
+      ? { name: "Service Areas", url: `${baseUrl}/service-areas` }
+      : { name: cityName, url: `${baseUrl}/service-areas/${city.slug}` };
 
   const breadcrumbItems = [
     {
       name: "Home",
       url: baseUrl,
     },
+    middleBreadcrumb,
     {
-      name: cityName,
-      url: `${baseUrl}/service-areas/${city.slug}`,
-    },
-    {
-      name: serviceName,
+      name: isSpringDrainCleaning ? "Spring Drain Cleaning & Pipe Repair" : serviceName,
       url: canonical,
     },
   ];
@@ -1967,7 +2012,7 @@ export default async function LocationServicePage({ params }: Props) {
     },
     provider: {
       "@type": "Organization",
-      name: `Independent Licensed Plumbing Contractors Serving ${cityName}, ${stateName} (via PipeResque)`,
+      name: `Independent Local Plumbing Contractors Serving ${cityName}, ${stateName} (via PipeResque)`,
     },
   };
 
@@ -1997,63 +2042,43 @@ export default async function LocationServicePage({ params }: Props) {
 
             <li>
               <Link
-                href={`/service-areas/${city.slug}`}
+                href={city.slug === "spring" ? "/service-areas" : `/service-areas/${city.slug}`}
                 className="transition-colors hover:text-gray-900"
               >
-                {cityName}
+                {city.slug === "spring" ? "Service Areas" : cityName}
               </Link>
             </li>
 
-
-
             <li aria-hidden="true">/</li>
 
-
-
             <li
-
               aria-current="page"
-
               className="font-medium text-gray-900"
-
             >
-
-              {serviceName}
-
+              {isSpringDrainCleaning ? "Spring Drain Cleaning & Pipe Repair" : serviceName}
             </li>
-
           </ol>
-
         </nav>
 
-
-
         {/* Hero */}
-
         <section className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pt-16">
-
           <div className="max-w-4xl">
-
             <p className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-600">
-
-              {cityName}, {stateName}
-
+              {isSpringDrainCleaning
+                ? "Spring, TX • ZIP 77373, 77379, 77386, 77388, 77389"
+                : `${cityName}, ${stateName}`}
             </p>
 
-
-
             <h1 className="text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl lg:text-6xl">
-
-              {serviceName} in {cityName}, {stateName}
-
+              {isSpringDrainCleaning
+                ? "Clogged Drain Cleaning & Drain Pipe Repair in Spring, TX"
+                : `${serviceName} in ${cityName}, ${stateName}`}
             </h1>
 
-
-
             <p className="mt-6 max-w-3xl text-lg leading-8 text-gray-700">
-
-              {content.intro}
-
+              {isSpringDrainCleaning
+                ? "Dealing with a backed-up tub, slow kitchen sink, gurgling toilets, or broken underground drain pipe in Spring, TX (77373–77389)? Pause water-using appliances immediately and skip harsh chemical openers, then call (877) 587-3986 to connect 24/7 with an independent local Spring drain specialist equipped for snaking, hydro-jetting, camera scopes, and drain pipe repair."
+                : content.intro}
             </p>
 
             <p className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-slate-900">
@@ -2061,13 +2086,10 @@ export default async function LocationServicePage({ params }: Props) {
               <span aria-hidden="true">•</span>
               <span>Fast Local Response</span>
               <span aria-hidden="true">•</span>
-              <span>Licensed &amp; Local Technicians Serving {cityName}, {stateName}</span>
+              <span>Independent Local Technicians Serving {cityName}, {stateName}</span>
             </p>
 
-
-
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-
               <a
                 href="tel:+18775873986"
                 data-event="phone_click_service"
@@ -2077,34 +2099,31 @@ export default async function LocationServicePage({ params }: Props) {
                 Call (877) 587-3986
               </a>
 
-
-
               <Link
-
                 href="#request-referral"
-
                 className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-6 py-3 text-base font-semibold text-gray-900 transition hover:bg-gray-50"
-
               >
-
                 Request Callback
-
               </Link>
-
             </div>
 
-
+            {isSpringDrainCleaning && (
+              <div className="max-w-3xl">
+                <EmergencyTriageBox
+                  areaLabel="Spring, TX (77373–77389)"
+                  stepOneTitle="Step 1: Stop Running Fixtures & Skip Chemical Openers"
+                  stepOneDetail="Pause dishwashers, washing machines, and showers so standing wastewater cannot overflow downstairs tubs. Caustic drain chemicals can trap heat in PVC or corrode older Spring cast-iron drain pipes."
+                  stepTwoDetail="Call (877) 587-3986 to connect 24/7 with an independent local Spring drain technician for cable clearing, hydro-jetting, camera inspection, or broken drain pipe repair."
+                  phoneEvent="phone_click_spring_drain_triage"
+                />
+              </div>
+            )}
 
             <p className="mt-4 text-sm text-gray-500">
-
               Independent plumbing providers • Availability varies by
-
               location and provider
-
             </p>
-
           </div>
-
         </section>
 
 
@@ -2455,10 +2474,11 @@ export default async function LocationServicePage({ params }: Props) {
 
       {/* FAQ Section with synchronized FAQPage JSON-LD */}
       <FAQSection
-        faqs={content.faqs}
+        faqs={activeFaqs}
         pagePath={pagePath}
         title="Frequently Asked Questions"
         subtitle={`Common questions about ${serviceName.toLowerCase()} in ${cityName}, ${stateName}.`}
+        includeSchema={!isSpringDrainCleaning}
         schemaUrl={canonical}
         phoneEvent="phone_click_service"
       />
@@ -2541,12 +2561,22 @@ export default async function LocationServicePage({ params }: Props) {
 
 
       {/* Structured Data */}
-
-    <JsonLd schema={serviceSchema} />
-
-
-
-      <BreadcrumbSchema items={breadcrumbItems} />
+      {isSpringDrainCleaning ? (
+        <PlumbingJsonLd
+          pageUrl={canonical}
+          serviceName="Spring, TX Drain Pipe Repair & Clogged Drain Cleaning Referral"
+          serviceType="Drain Cleaning & Drain Pipe Repair"
+          description="Slow drains, backed-up tubs, or broken drain pipes in Spring, TX (77373-77389)? Connect 24/7 with an independent local drain pro. Call (877) 587-3986."
+          areaServed={["Spring", "Houston"]}
+          breadcrumbs={breadcrumbItems}
+          faqs={resolvedFaqs}
+        />
+      ) : (
+        <>
+          <JsonLd schema={serviceSchema} />
+          <BreadcrumbSchema items={breadcrumbItems} />
+        </>
+      )}
 
 
 

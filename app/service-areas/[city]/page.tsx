@@ -16,6 +16,8 @@ import NearbyCities from "@/components/sections/nearby-cities";
 import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
 import FAQSchema from "@/components/seo/faq-schema";
 import LocalBusinessSchema from "@/components/seo/local-business-schema";
+import EmergencyTriageBox from "@/components/seo/EmergencyTriageBox";
+import PlumbingJsonLd from "@/components/seo/PlumbingJsonLd";
 import ReferralLeadForm from "@/components/contact/referral-lead-form";
 
 interface PageProps {
@@ -76,13 +78,13 @@ export async function generateMetadata({
   const pageTitle =
     seoOverride?.title ||
     (isCypress
-      ? "24/7 Emergency Plumber Cypress, TX | Fast Local Dispatch"
+      ? "Cypress TX Emergency Plumber | Sewer & Pipe Repair 24/7"
       : `24/7 Plumber & Plumbing Help in ${city.name}, TX`);
   const pageDescription =
     seoOverride?.description ||
     (isCypress
-      ? "Need an emergency plumber in Cypress, TX (77410, 77429, 77433)? Fast local response & same-day service from licensed technicians. Call (877) 587-3986."
-      : `Need a plumber in ${city.name}, TX (${city.county})? Fast local response & same-day service from licensed local technicians. Call (877) 587-3986 now.`);
+      ? "Sewer stoppage, burst pipe, or water line leak in Cypress, TX (77429, 77433)? Connect 24/7 with an independent local plumber now. Call (877) 587-3986."
+      : `Need a plumber in ${city.name}, TX (${city.county})? Fast local response & same-day service from independent local technicians. Call (877) 587-3986 now.`);
 
   const canonical =
     seoOverride?.canonicalUrl || `${siteConfig.website}/service-areas/${city.slug}`;
@@ -146,49 +148,69 @@ export default async function CityPage({ params }: PageProps) {
 
   const isCypress = city.slug === "cypress";
   const pagePath = `/service-areas/${city.slug}`;
-  const baseFaqs = [
-    ...(isCypress
-      ? [
-          {
-            question: "What should I do first for a sewer stoppage in Cypress, TX?",
-            answer: `If multiple drains are backing up or water rises into a downstairs tub or shower in Cypress, stop running washers, dishwashers, and toilets immediately and avoid pouring chemical drain cleaners into standing water. Call ${siteConfig.phoneDisplay} or submit the service request form below to connect with an independent Cypress plumber who can inspect your backyard cleanout, run a sewer camera, and clear or repair the main line.`,
-          },
-          {
-            question: "Why do sewer backups and high water pressure happen frequently in Cypress neighborhoods?",
-            answer: "Expansive Northwest Harris County clay soil shifts seasonally around buried PVC sewer laterals—creating bellies, offset joints, and tree-root intrusion—while local Cypress MUD supply lines often run above 75–80 PSI, accelerating pressure-reducing valve (PRV), toilet fill-valve, and attic water heater wear.",
-          },
-        ]
-      : []),
+  const baseFaqs = isCypress
+    ? [
+        {
+          question:
+            "What should I do first during a sewer stoppage or backup in Cypress, TX?",
+          answer: `Stop running washers, dishwashers, showers, and toilets right away so wastewater cannot rise further in downstairs tubs, and avoid pouring caustic chemical drain cleaners into standing water. Call ${siteConfig.phoneDisplay} to connect 24/7 with an independent Cypress plumber who can check your backyard cleanout, run a sewer camera, and clear or repair the main line.`,
+        },
+        {
+          question:
+            "Why do main water line leaks and sewer stoppages happen so often in Cypress (77429 & 77433)?",
+          answer:
+            "Northwest Harris County sits on expansive clay soil that swells after Gulf Coast rains and shrinks during summer droughts. That seasonal movement shifts buried sewer laterals and main water service lines across Bridgeland, Fairfield, Towne Lake, and Coles Crossing, while local MUD supply pressures frequently test older PRVs and shutoff valves.",
+        },
+        {
+          question:
+            "How does PipeResque connect Cypress homeowners with a 24-hour plumber?",
+          answer: `PipeResque is an independent plumbing referral service. When you call ${siteConfig.phoneDisplay} or request a callback below, we connect you directly with an independent local plumbing professional serving Cypress, TX (77410, 77429, 77433). The independent contractor handles all on-site diagnostics, quotes, scheduling, and warranties directly.`,
+        },
+      ]
+    : [
+        {
+          question: `How can I request plumbing help or same-day service in ${city.name}, TX?`,
+          answer: `Call PipeResque at ${siteConfig.phoneDisplay} or submit the callback request form on this page to connect with independent plumbing contractors serving ${city.name} (${zipText}). Provider availability, scheduling, and pricing are determined directly by the servicing contractor.`,
+        },
+        {
+          question: `What plumbing problems are common in ${city.name}?`,
+          answer: `Homeowners in ${city.name} and ${city.county} commonly request help for main sewer stoppages and backups, emergency pipe leaks, hydro-jetting and drain clearing, slab leak inspections, and gas or tankless water heater repairs.`,
+        },
+        {
+          question: `Does PipeResque perform plumbing repairs in ${city.name}?`,
+          answer: `No. PipeResque is a plumbing referral platform. All diagnostic evaluations, estimates, workmanship, and warranties are provided solely by independent third-party contractors.`,
+        },
+      ];
+  const faqs = mergeCompliantFaqs(baseFaqs, pagePath);
+  const breadcrumbItems = [
+    { name: "Home", url: siteConfig.website },
+    { name: "Service Areas", url: `${siteConfig.website}/service-areas` },
     {
-      question: `How can I request plumbing help or same-day service in ${city.name}, TX?`,
-      answer: `Call PipeResque at ${siteConfig.phoneDisplay} or submit the callback request form on this page to connect with independent plumbing contractors serving ${city.name} (${zipText}). Provider availability, scheduling, and pricing are determined directly by the servicing contractor.`,
-    },
-    {
-      question: `What plumbing problems are common in ${city.name}?`,
-      answer: `Homeowners in ${city.name} and ${city.county} commonly request help for main sewer stoppages and backups, emergency pipe leaks, hydro-jetting and drain clearing, slab leak inspections, and gas or tankless water heater repairs.`,
-    },
-    {
-      question: `Does PipeResque perform plumbing repairs in ${city.name}?`,
-      answer: `No. PipeResque is a plumbing referral platform. All diagnostic evaluations, estimates, workmanship, and warranties are provided solely by independent third-party contractors.`,
+      name: `${city.name}, TX`,
+      url: `${siteConfig.website}/service-areas/${city.slug}`,
     },
   ];
-  const faqs = mergeCompliantFaqs(baseFaqs, pagePath);
 
   return (
     <>
       <Navbar />
       <LocalBusinessSchema city={city} />
-      <BreadcrumbSchema
-        items={[
-          { name: "Home", url: siteConfig.website },
-          { name: "Service Areas", url: `${siteConfig.website}/service-areas` },
-          {
-            name: `${city.name}, TX`,
-            url: `${siteConfig.website}/service-areas/${city.slug}`,
-          },
-        ]}
-      />
-      <FAQSchema faqs={faqs} pagePath={pagePath} />
+      {isCypress ? (
+        <PlumbingJsonLd
+          pageUrl={`${siteConfig.website}/service-areas/cypress`}
+          serviceName="Cypress, TX Emergency Plumbing, Sewer Stoppage & Pipe Repair Referral"
+          serviceType="Emergency Plumbing & Sewer Line Repair"
+          description="24/7 local referral line connecting Cypress, TX homeowners (77410, 77429, 77433) with independent plumbers for sewer stoppages, burst pipes, main water line leaks, and drain backups."
+          areaServed={["Cypress", "Houston"]}
+          breadcrumbs={breadcrumbItems}
+          faqs={faqs}
+        />
+      ) : (
+        <>
+          <BreadcrumbSchema items={breadcrumbItems} />
+          <FAQSchema faqs={faqs} pagePath={pagePath} />
+        </>
+      )}
 
       <main className="min-h-screen">
         {/* Hero Section */}
@@ -200,13 +222,13 @@ export default async function CityPage({ params }: PageProps) {
 
             <h1 className="mt-6 text-4xl font-bold md:text-6xl">
               {isCypress
-                ? "Plumbing, Sewer Stoppage & Emergency Help in Cypress, TX"
+                ? "24/7 Emergency Plumber in Cypress, TX — Sewer Stoppage, Pipe & Water Line Repair"
                 : `Plumbing Services in ${city.name}, TX`}
             </h1>
 
             <p className="mt-6 max-w-3xl text-lg text-slate-300">
               {isCypress
-                ? `Dealing with a main sewer stoppage, slab leak, burst pipe, or gas water heater issue in Cypress (${zipText})? Stop water flow at your main shutoff if active flooding is occurring, then call ${siteConfig.phoneDisplay} or request a callback below to connect with independent local plumbers serving Cypress and Northwest Harris County.`
+                ? `Dealing with a sewer stoppage, backed-up downstairs tub, burst pipe, or yard water line leak in Cypress, TX (${zipText})? Across Bridgeland, Fairfield, Towne Lake, and Coles Crossing, shifting Northwest Harris County clay soil stresses buried sewer laterals and main supply pipes year-round. Close your main shutoff valve for active water leaks or pause all drains for sewage backups, then call ${siteConfig.phoneDisplay} to connect directly with an independent local Cypress plumber.`
                 : `PipeResque helps homeowners across ${city.name}, Texas (${city.county}) connect with independent third-party plumbing professionals for emergency leaks, sewer line backups, drain cleaning, slab leak detection, and water heater repair. Call ${siteConfig.phoneDisplay} or request a callback below.`}
             </p>
 
@@ -227,6 +249,18 @@ export default async function CityPage({ params }: PageProps) {
                 Request Callback
               </Link>
             </div>
+
+            {isCypress && (
+              <div className="max-w-3xl">
+                <EmergencyTriageBox
+                  areaLabel="Cypress, TX (77410, 77429, 77433)"
+                  stepOneTitle="Step 1: Stop Water Flow or Pause All Drains"
+                  stepOneDetail="For a burst pipe or water line leak, close your quarter-turn shutoff valve by the garage or street meter box. For a Cypress sewer stoppage, pause toilets, tubs, and laundry immediately—never pour chemical drain openers into standing backups."
+                  stepTwoDetail="Tap below to reach our 24/7 Cypress referral line and connect directly with an independent local plumbing technician serving Bridgeland, Fairfield, Towne Lake, and Coles Crossing."
+                  phoneEvent="phone_click_cypress_triage"
+                />
+              </div>
+            )}
           </div>
         </section>
 
@@ -280,16 +314,16 @@ export default async function CityPage({ params }: PageProps) {
                     Sewer Backup &amp; Clay Soil Guide →
                   </Link>
                   <Link
-                    href="/location/houston/emergency-plumbing"
+                    href="/services/emergency-plumbing"
                     className="rounded-lg border border-amber-300 bg-white px-4 py-2 text-blue-800 hover:bg-blue-50 transition"
                   >
                     Houston Emergency Plumbing →
                   </Link>
                   <Link
-                    href="/location/houston/leak-detection"
+                    href="/services/slab-leak-repair"
                     className="rounded-lg border border-amber-300 bg-white px-4 py-2 text-blue-800 hover:bg-blue-50 transition"
                   >
-                    Plumbing Leak Detection →
+                    Slab &amp; Water Line Leak Repair →
                   </Link>
                   <Link
                     href="/contact"
@@ -319,11 +353,19 @@ export default async function CityPage({ params }: PageProps) {
 
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {services.map((service) => {
+                const canonicalHoustonServices = new Set([
+                  "emergency-plumbing",
+                  "sewer-line-repair",
+                  "water-heater-repair",
+                  "slab-leak-repair",
+                ]);
                 const targetHref =
-                  hasDedicatedLocationHubs &&
-                  (city.slug === "houston" || coreLocationServices.has(service.slug))
-                    ? `/location/${city.slug}/${service.slug}`
-                    : `/services/${service.slug}`;
+                  city.slug === "houston" && canonicalHoustonServices.has(service.slug)
+                    ? `/services/${service.slug}`
+                    : hasDedicatedLocationHubs &&
+                        (city.slug === "houston" || coreLocationServices.has(service.slug))
+                      ? `/location/${city.slug}/${service.slug}`
+                      : `/services/${service.slug}`;
 
                 return (
                   <Link

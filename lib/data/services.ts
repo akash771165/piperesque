@@ -42,10 +42,10 @@ export const services: Service[] = [
 
     shortTitle: "Emergency Plumbing",
 
-    seoTitle: "24/7 Emergency Plumbing Services Houston, TX | Call Now",
+    seoTitle: "24-Hour Emergency Plumber Houston | Rapid Burst Pipe Help",
 
     metaDescription:
-      "Need 24/7 emergency plumbing in Houston & surrounding areas? Fast local response & same-day service from licensed technicians. Call (877) 587-3986 now.",
+      "Burst pipe, active leak, or sewage backup in Houston, TX? Connect directly with an independent 24/7 local emergency plumber now. Call (877) 587-3986.",
 
     keywords: [
       "emergency plumbing houston tx",
@@ -252,10 +252,10 @@ export const services: Service[] = [
 
     shortTitle: "Sewer Line Repair",
 
-    seoTitle: "24/7 Sewer Line Repair Houston, TX | Fast Local Dispatch",
+    seoTitle: "Sewer Line Repair Houston TX | Backup & Trenchless Help",
 
     metaDescription:
-      "Main sewer backup or broken line in Houston, TX? Fast local response & same-day service from licensed local technicians. Call (877) 587-3986 right now.",
+      "Sewer backup, root intrusion, or shifted clay-soil main line in Houston, TX? Connect 24/7 with an independent sewer repair pro. Call (877) 587-3986.",
 
     keywords: [
       "sewer line repair houston tx",
@@ -499,10 +499,10 @@ export const services: Service[] = [
 
     shortTitle: "Slab Leak Repair",
 
-    seoTitle: "Slab Leak Repair Houston TX | Fast Local Response",
+    seoTitle: "Houston Slab Leak Repair | Acoustic Detection & Rerouting",
 
     metaDescription:
-      "Warm floor spot or high water bill from a slab leak in Houston? Call (877) 587-3986 now for same-day service & 24/7 emergency dispatch by local pros.",
+      "Warm floor spots, unexplained water bill spikes, or foundation moisture in Houston? Connect with an independent slab leak pro. Call (877) 587-3986.",
 
     keywords: [
       "slab leak repair houston tx",

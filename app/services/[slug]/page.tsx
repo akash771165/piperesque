@@ -14,6 +14,8 @@ import {
 
 import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
 import JsonLd from "@/components/seo/json-ld";
+import EmergencyTriageBox from "@/components/seo/EmergencyTriageBox";
+import PlumbingJsonLd from "@/components/seo/PlumbingJsonLd";
 
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
@@ -21,6 +23,7 @@ import CTA from "@/components/sections/cta";
 import FAQSection from "@/components/sections/faq-section";
 import LeadSmartEmbedSection from "@/components/contact/leadsmart-embed-section";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
+import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 
 import { services } from "@/lib/data/services";
 import { siteConfig } from "@/lib/config/site";
@@ -571,6 +574,56 @@ const serviceContent: Record<string, ServiceContent> = {
     overview:
       "Residential plumbing services cover home water supply, drainage, fixtures, valves, and water heaters throughout the Houston metropolitan area."
   },
+
+  "slab-leak-repair": {
+    heroBadge: "Non-invasive slab leak detection & rerouting",
+    intro: [
+      "When warm spots appear on tile or hardwood flooring, your water bill spikes unexpectedly, or you hear faint hissing behind a bathroom wall with all fixtures turned off, you may have an active pressurized supply line leak beneath your concrete foundation. Across Greater Houston—from Bellaire and Memorial City to Katy, Sugar Land, and Cypress—expansive Beaumont clay soil swells and contracts seasonally, stressing under-slab copper pipes.",
+      "Modern slab leak diagnostics start with non-invasive electronic acoustic listening, thermal imaging, and static line-isolation pressure testing to pinpoint the exact leaking line before any flooring or concrete is touched. Once isolated, an independent local plumber can walk you through targeted spot repair, overhead attic PEX rerouting, or under-slab tunneling so you can protect your slab without unnecessary demolition.",
+      "Suspect a hidden foundation leak right now? Shut off your main water valve if active flooring moisture is spreading, run the 5-minute meter check below, and call (877) 587-3986 to connect 24/7 with an independent local Houston slab leak specialist."
+    ],
+    warningSigns: [
+      "Unexplained warm or hot spots on tile, vinyl, or hardwood floors above hot-water copper runs.",
+      "Sudden jump in your City of Houston or local MUD monthly water bill with unchanged usage.",
+      "Water meter leak-indicator triangle spinning even when every indoor and outdoor fixture is off.",
+      "Faint hissing, rushing, or dripping sounds inside walls or near the water heater manifold.",
+      "Damp carpet edges, warped baseboards, mildew odors, or standing water along the exterior slab perimeter.",
+      "Noticeable drop in hot-water pressure or the water heater cycling continuously."
+    ],
+    repairProcess: [
+      "Shut off fixtures and verify active water loss at the street meter dial and water heater supply valve.",
+      "Perform electronic acoustic listening, infrared thermal imaging, and hot/cold manifold pressure isolation.",
+      "Confirm whether the breach is on a pressurized supply line or a gravity under-slab drain line.",
+      "Review repair options directly with the independent contractor: overhead PEX reroute, targeted spot access, or exterior tunneling.",
+      "Complete the approved repair, pressure-test the isolated circuit, and verify zero meter movement."
+    ],
+    pricing: [
+      { label: "Acoustic & thermal leak locating", value: "Determined directly by provider" },
+      { label: "Hot or cold line isolation test", value: "Varies by manifold access" },
+      { label: "Overhead attic PEX reroute", value: "Varies by fixture count & run length" },
+      { label: "Targeted spot access or tunneling", value: "Varies by slab depth & flooring" },
+      { label: "Hydrostatic drain slab test", value: "Provided directly by contractor" }
+    ],
+    faqs: [
+      {
+        question: "How can I check for a Houston slab leak before hiring a plumber?",
+        answer:
+          "Turn off every indoor faucet, icemaker, washing machine, and outdoor irrigation zone, then open your street water meter box. Watch the small triangular leak indicator dial for 5 minutes—if it rotates with all water off, a hidden leak is active. Closing your home's main shutoff valve next helps show whether the leak is in the yard service line or inside/under the slab."
+      },
+      {
+        question: "Do plumbers always have to jackhammer my concrete floor for slab leak repair?",
+        answer:
+          "Not always. Many independent Houston plumbers recommend an overhead attic PEX reroute that bypasses the failed under-slab copper run cleanly without breaking tile or concrete, or exterior under-slab tunneling when multiple lines or drain manifolds need access while preserving finished floors."
+      },
+      {
+        question: "Why are slab leaks so common in Houston, Bellaire, Katy, and Cypress homes?",
+        answer:
+          "Greater Houston sits on expansive Gulf Coast clay soils that heave during heavy rain and shrink during hot Texas summers. Over decades, soil movement and mineralized water cause pinhole corrosion and abrasion in under-slab copper lines installed directly in concrete or fill dirt."
+      }
+    ],
+    overview:
+      "Warm floor spots, sudden water bill spikes, or foundation moisture in Houston? Pinpoint hidden under-slab copper leaks with non-invasive acoustic testing and explore overhead PEX rerouting or tunneling with an independent local specialist."
+  },
 };
 const indexableCoreServices = new Set([
   "emergency-plumbing",
@@ -597,13 +650,13 @@ const relatedGuidesByService: Record<
       summary: "Northwest Harris County cleanout backups, shifting clay laterals, and local plumber referrals.",
     },
     {
-      title: "Emergency Plumbing in Houston, TX",
-      href: "/location/houston/emergency-plumbing",
+      title: "24-Hour Emergency Plumbing in Houston, TX",
+      href: "/services/emergency-plumbing",
       summary: "Immediate shutoff guidance and urgent referral routing for active backups and flooding.",
     },
     {
-      title: "Plumbing Leak Detection & Inspection in Houston",
-      href: "/location/houston/leak-detection",
+      title: "Houston Slab Leak Detection & Rerouting",
+      href: "/services/slab-leak-repair",
       summary: "Non-invasive acoustic, thermal, and pressure diagnostics for hidden pipe or slab leaks.",
     },
     {
@@ -615,6 +668,28 @@ const relatedGuidesByService: Record<
       title: "Request Same-Day Plumbing Service",
       href: "/contact",
       summary: "Submit your ZIP code and issue details online or call (877) 587-3986 directly.",
+    },
+  ],
+  "slab-leak-repair": [
+    {
+      title: "High Water Bill in Houston? Hidden Leak Meter Check",
+      href: "/blog/high-water-bill-hidden-leak-houston",
+      summary: "Step-by-step 5-minute water meter check to confirm silent under-slab or pipe leaks.",
+    },
+    {
+      title: "Slab Leak Repair & Overhead Rerouting Guide",
+      href: "/blog/slab-leak-repair-houston-tx",
+      summary: "Comparing attic PEX rerouting, spot access, and tunneling on Houston clay foundations.",
+    },
+    {
+      title: "24-Hour Emergency Plumbing in Houston, TX",
+      href: "/services/emergency-plumbing",
+      summary: "Immediate valve shutoff and urgent local plumber dispatch for active water damage.",
+    },
+    {
+      title: "Sewer Line Repair & Hydrostatic Drain Checks",
+      href: "/services/sewer-line-repair",
+      summary: "Distinguishing pressurized supply slab leaks from cracked cast-iron under-slab drains.",
     },
   ],
   "drain-cleaning": [
@@ -860,6 +935,31 @@ export default async function ServicePage({ params }: Props) {
   };
 
   const pagePath = `/services/${service.slug}`;
+  const isPrioritySeoPage =
+    service.slug === "sewer-line-repair" || service.slug === "slab-leak-repair";
+  const resolvedFaqs = mergeCompliantFaqs(content.faqs, pagePath);
+
+  const customH1 =
+    service.slug === "sewer-line-repair"
+      ? "Sewer Line Repair & Emergency Sewer Repipe in Houston, TX"
+      : service.slug === "slab-leak-repair"
+        ? "Houston Slab Leak Repair — Non-Invasive Detection, Rerouting & Tunneling"
+        : `${service.title} in Houston, TX`;
+
+  const breadcrumbItems = [
+    {
+      name: "Home",
+      url: "https://www.piperesque.com",
+    },
+    {
+      name: "Services",
+      url: "https://www.piperesque.com/services",
+    },
+    {
+      name: service.shortTitle,
+      url: `https://www.piperesque.com/services/${service.slug}`,
+    },
+  ];
 
   const serviceSchema = {
     "@context": "https://schema.org",
@@ -881,30 +981,32 @@ export default async function ServicePage({ params }: Props) {
     },
     provider: {
       "@type": "Organization",
-      name: "Independent Licensed Houston Plumbing Contractors (via PipeResque)",
+      name: "Independent Local Plumbing Contractors (via PipeResque)",
     },
   };
 
   return (
     <main className="overflow-x-hidden bg-white">
-      <BreadcrumbSchema
-        items={[
-          {
-            name: "Home",
-            url: "https://www.piperesque.com",
-          },
-          {
-            name: "Services",
-            url: "https://www.piperesque.com/services",
-          },
-          {
-            name: service.shortTitle,
-            url: `https://www.piperesque.com/services/${service.slug}`,
-          },
-        ]}
-      />
-
-      <JsonLd schema={serviceSchema} />
+      {isPrioritySeoPage ? (
+        <PlumbingJsonLd
+          pageUrl={`https://www.piperesque.com${pagePath}`}
+          serviceName={
+            service.slug === "sewer-line-repair"
+              ? "Sewer Line Repair & Emergency Sewer Repipe Referral in Houston, TX"
+              : "Houston Slab Leak Repair, Acoustic Detection & Rerouting Referral"
+          }
+          serviceType={service.shortTitle}
+          description={content.overview}
+          areaServed={["Houston", "Cypress", "Katy", "Sugar Land", "Bellaire", "Spring"]}
+          breadcrumbs={breadcrumbItems}
+          faqs={resolvedFaqs}
+        />
+      ) : (
+        <>
+          <BreadcrumbSchema items={breadcrumbItems} />
+          <JsonLd schema={serviceSchema} />
+        </>
+      )}
 
       <Navbar />
 
@@ -919,7 +1021,7 @@ export default async function ServicePage({ params }: Props) {
             </div>
 
             <h1 className="mt-6 text-4xl font-black leading-tight sm:text-5xl md:text-6xl">
-              {service.title} in Houston, TX
+              {customH1}
             </h1>
 
             <p className="mt-6 max-w-3xl text-xl leading-9 text-blue-100">
@@ -953,11 +1055,34 @@ export default async function ServicePage({ params }: Props) {
               </Link>
             </div>
 
-            {/* Transparent Referral Platform Notice */}
-            <div className="mt-8 rounded-2xl border border-blue-400/30 bg-blue-900/60 p-4 text-xs leading-relaxed text-blue-100 backdrop-blur-sm max-w-3xl">
-              <span className="font-bold text-amber-300">Referral Platform Notice: </span>
-              PipeResque is an informational plumbing referral platform connecting Greater Houston homeowners with independent licensed plumbing contractors. PipeResque does not directly perform physical plumbing work. Independent service providers determine their own pricing, availability, and warranty terms.
-            </div>
+            {isPrioritySeoPage ? (
+              <div className="max-w-3xl">
+                <EmergencyTriageBox
+                  areaLabel="Greater Houston, TX"
+                  stepOneTitle={
+                    service.slug === "sewer-line-repair"
+                      ? "Step 1: Pause All Drains & Skip Chemical Openers"
+                      : "Step 1: Isolate Water Flow & Check Your Street Meter"
+                  }
+                  stepOneDetail={
+                    service.slug === "sewer-line-repair"
+                      ? "Stop washers, dishwashers, showers, and toilets right away so wastewater cannot overflow downstairs tubs. Never pour caustic drain cleaners into a blocked main sewer line."
+                      : "Shut off your home's main water valve if warm floor moisture is spreading, or close the water heater cold inlet valve to test whether a hot-water slab line stops meter movement."
+                  }
+                  stepTwoDetail={
+                    service.slug === "sewer-line-repair"
+                      ? "Call (877) 587-3986 to connect 24/7 with an independent Houston sewer repair pro for cleanout camera inspection, hydro-jetting, trenchless CIPP relining, or sewer repipe."
+                      : "Call (877) 587-3986 to connect 24/7 with an independent Houston slab leak specialist for acoustic locating, overhead PEX rerouting, or targeted under-slab repair."
+                  }
+                  phoneEvent={`phone_click_${service.slug.replace(/-/g, "_")}_triage`}
+                />
+              </div>
+            ) : (
+              <div className="mt-8 rounded-2xl border border-blue-400/30 bg-blue-900/60 p-4 text-xs leading-relaxed text-blue-100 backdrop-blur-sm max-w-3xl">
+                <span className="font-bold text-amber-300">Referral Platform Notice: </span>
+                PipeResque is an informational plumbing referral platform connecting Greater Houston homeowners with independent local plumbing contractors. PipeResque does not directly perform physical plumbing work. Independent service providers determine their own pricing, availability, and warranty terms.
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -997,41 +1122,163 @@ export default async function ServicePage({ params }: Props) {
             )}
 
             {service.slug === "sewer-line-repair" && (
-              <div className="mt-10 rounded-2xl border border-amber-200 bg-amber-50/80 p-6 md:p-8">
-                <h3 className="text-2xl font-black text-slate-900">
-                  Emergency Sewer Backup: Immediate Safety &amp; Shutoff Checklist
-                </h3>
-                <ul className="mt-4 space-y-2 text-slate-700">
-                  <li>• Pause washing machines, dishwashers, and showers immediately so wastewater cannot rise higher inside lowest-level tubs.</li>
-                  <li>• Keep children and pets away from any backed-up floor drain or toilet overflow.</li>
-                  <li>• Do not pour caustic chemical drain openers into standing sewage, as trapped chemicals create splash hazards for technicians.</li>
-                  <li>• Locate your outdoor ground-level sewer cleanout cap if safe to inspect, or read our{" "}
-                    <Link
-                      href="/blog/how-to-shut-off-main-water-houston"
-                      className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900"
-                    >
-                      main water shutoff guide
-                    </Link>{" "}
-                    if fresh water continues supplying overflowing fixtures.
-                  </li>
-                  <li>• Facing a recurring sewer stoppage in Northwest Harris County? Review our{" "}
-                    <Link
-                      href="/service-areas/cypress"
-                      className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900"
-                    >
-                      Cypress, TX plumbing &amp; sewer guide
-                    </Link>{" "}
-                    or visit{" "}
-                    <Link
-                      href="/location/houston/emergency-plumbing"
-                      className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900"
-                    >
-                      Houston emergency plumbing
-                    </Link>{" "}
-                    for active flooding triage.
-                  </li>
-                </ul>
-              </div>
+              <>
+                <div className="mt-10 rounded-2xl border border-amber-200 bg-amber-50/80 p-6 md:p-8">
+                  <h3 className="text-2xl font-black text-slate-900">
+                    Emergency Sewer Backup: Immediate Safety &amp; Shutoff Checklist
+                  </h3>
+                  <ul className="mt-4 space-y-2 text-slate-700">
+                    <li>• Pause washing machines, dishwashers, and showers immediately so wastewater cannot rise higher inside lowest-level tubs.</li>
+                    <li>• Keep children and pets away from any backed-up floor drain or toilet overflow.</li>
+                    <li>• Do not pour caustic chemical drain openers into standing sewage, as trapped chemicals create splash hazards for technicians.</li>
+                    <li>• Locate your outdoor ground-level sewer cleanout cap if safe to inspect, or read our{" "}
+                      <Link
+                        href="/blog/how-to-shut-off-main-water-houston"
+                        className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900"
+                      >
+                        main water shutoff guide
+                      </Link>{" "}
+                      if fresh water continues supplying overflowing fixtures.
+                    </li>
+                    <li>• Facing a recurring sewer stoppage in Northwest Harris County? Review our{" "}
+                      <Link
+                        href="/service-areas/cypress"
+                        className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900"
+                      >
+                        Cypress, TX plumbing &amp; sewer guide
+                      </Link>{" "}
+                      or visit{" "}
+                      <Link
+                        href="/services/emergency-plumbing"
+                        className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900"
+                      >
+                        Houston emergency plumbing
+                      </Link>{" "}
+                      for active flooding triage.
+                    </li>
+                  </ul>
+                </div>
+
+                {/* 4-Option Houston Sewer Repair Comparison Table */}
+                <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
+                  <h3 className="text-2xl font-black text-slate-900">
+                    Houston Sewer Line Repair Options Compared
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    Compare common diagnostic and repair methods independent Houston sewer contractors recommend based on camera findings.
+                  </p>
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-700">
+                          <th className="px-4 py-3">Method</th>
+                          <th className="px-4 py-3">Best Used For</th>
+                          <th className="px-4 py-3">Yard / Slab Impact</th>
+                          <th className="px-4 py-3">Key Houston Factor</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-slate-700">
+                        <tr>
+                          <td className="px-4 py-3.5 font-bold text-slate-900">HD Camera Inspection</td>
+                          <td className="px-4 py-3.5">Pinpointing roots, offset clay joints, bellies, or collapsed cast iron</td>
+                          <td className="px-4 py-3.5">None (uses existing cleanout)</td>
+                          <td className="px-4 py-3.5">Essential first step before approving digging or repiping</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3.5 font-bold text-slate-900">Hydro-Jetting</td>
+                          <td className="px-4 py-3.5">Heavy kitchen grease, soap scale, and fine oak/pine root intrusion</td>
+                          <td className="px-4 py-3.5">None (cleanout access)</td>
+                          <td className="px-4 py-3.5">Requires structurally intact pipe walls confirmed on video</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3.5 font-bold text-slate-900">Trenchless CIPP Relining</td>
+                          <td className="px-4 py-3.5">Cracked or corroded cast-iron/PVC runs under driveways or mature trees</td>
+                          <td className="px-4 py-3.5">Minimal (small access pits)</td>
+                          <td className="px-4 py-3.5">Cannot correct severe sag/bellies where slope is reversed</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3.5 font-bold text-slate-900">Full Sewer Repipe / Excavation</td>
+                          <td className="px-4 py-3.5">Collapsed cast iron, severe Beaumont-clay bellies, or multi-joint separation</td>
+                          <td className="px-4 py-3.5">Open trench or under-slab tunnel</td>
+                          <td className="px-4 py-3.5">Restores proper Schedule 40 PVC slope and new cleanouts</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {service.slug === "slab-leak-repair" && (
+              <>
+                {/* 5-Minute Water Meter Leak Check Guide */}
+                <div className="mt-10 rounded-2xl border border-amber-200 bg-amber-50/80 p-6 md:p-8">
+                  <h3 className="text-2xl font-black text-slate-900">
+                    5-Minute Houston Water Meter Slab Leak Check
+                  </h3>
+                  <ol className="mt-4 space-y-2.5 text-slate-700 list-decimal pl-5">
+                    <li>Turn off every indoor faucet, toilet fill cycle, washing machine, icemaker, and outdoor sprinkler zone.</li>
+                    <li>Open your street water meter box near the curb and watch the small triangular or star leak indicator dial for 5 full minutes.</li>
+                    <li>If the dial rotates with all fixtures shut off, pressurized water is escaping somewhere on your property.</li>
+                    <li>Close your home&apos;s main shutoff valve (near the garage or exterior wall) and re-check the street meter: if the dial stops, the leak is inside or under your concrete slab; if it keeps spinning, the leak is on the yard main service line.</li>
+                    <li>Need an independent specialist to pinpoint the leak? Call{" "}
+                      <a href="tel:+18775873986" className="font-bold text-blue-800 underline">
+                        (877) 587-3986
+                      </a>{" "}
+                      or read our{" "}
+                      <Link
+                        href="/blog/high-water-bill-hidden-leak-houston"
+                        className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900"
+                      >
+                        high water bill hidden leak checklist
+                      </Link>
+                      .
+                    </li>
+                  </ol>
+                </div>
+
+                {/* Slab Leak Repair Methods Comparison Table */}
+                <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
+                  <h3 className="text-2xl font-black text-slate-900">
+                    Houston Slab Leak Repair Methods Compared
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    Compare the three primary ways independent local Houston plumbers address under-slab copper leaks after acoustic pinpointing.
+                  </p>
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-700">
+                          <th className="px-4 py-3">Repair Approach</th>
+                          <th className="px-4 py-3">How It Works</th>
+                          <th className="px-4 py-3">Flooring Impact</th>
+                          <th className="px-4 py-3">Best Fit in Houston</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-slate-700">
+                        <tr>
+                          <td className="px-4 py-3.5 font-bold text-slate-900">Overhead Attic PEX Reroute</td>
+                          <td className="px-4 py-3.5">Abandons leaking under-slab copper run and routes insulated PEX through the attic</td>
+                          <td className="px-4 py-3.5">None to slab/tile (small drywall access)</td>
+                          <td className="px-4 py-3.5">Older copper systems prone to repeat clay-soil pinholes</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3.5 font-bold text-slate-900">Targeted Spot Slab Access</td>
+                          <td className="px-4 py-3.5">Opens a localized concrete square directly over the acoustic pinpoint mark</td>
+                          <td className="px-4 py-3.5">Localized tile/concrete patch</td>
+                          <td className="px-4 py-3.5">Single isolated breach in newer piping with spare flooring</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3.5 font-bold text-slate-900">Exterior Under-Slab Tunneling</td>
+                          <td className="px-4 py-3.5">Excavates beneath the slab perimeter from outside to reach lines from below</td>
+                          <td className="px-4 py-3.5">Zero indoor flooring demolition</td>
+                          <td className="px-4 py-3.5">High-end hardwood/stone floors or under-slab sewer drains</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -1179,6 +1426,7 @@ export default async function ServicePage({ params }: Props) {
         pagePath={pagePath}
         title={`${service.shortTitle} Frequently Asked Questions`}
         subtitle={`Common questions about ${service.shortTitle.toLowerCase()} in Houston, TX and how local provider referrals work.`}
+        includeSchema={!isPrioritySeoPage}
         schemaUrl={`https://www.piperesque.com${pagePath}`}
         phoneEvent="phone_click_service"
       />
@@ -1207,14 +1455,28 @@ export default async function ServicePage({ params }: Props) {
                   Helpful Houston {service.shortTitle} Guides
                 </h2>
                 <p className="mt-2 text-slate-600">
-                  Review local technical resources and jump straight to the Houston neighborhood hub.
+                  Review local technical resources and jump straight to priority Greater Houston service hubs.
                 </p>
               </div>
               <Link
-                href={`/location/houston/${service.slug}`}
+                href={
+                  service.slug === "sewer-line-repair"
+                    ? "/service-areas/cypress"
+                    : service.slug === "slab-leak-repair" ||
+                        service.slug === "water-heater-repair" ||
+                        service.slug === "emergency-plumbing"
+                      ? "/services/emergency-plumbing"
+                      : `/location/houston/${service.slug}`
+                }
                 className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 shrink-0"
               >
-                Houston {service.shortTitle} Hub
+                {service.slug === "sewer-line-repair"
+                  ? "Cypress Sewer & Plumbing Hub"
+                  : service.slug === "slab-leak-repair" ||
+                      service.slug === "water-heater-repair" ||
+                      service.slug === "emergency-plumbing"
+                    ? "24/7 Houston Emergency Hub"
+                    : `Houston ${service.shortTitle} Hub`}
                 <ArrowRight size={16} />
               </Link>
             </div>
@@ -1269,10 +1531,19 @@ export default async function ServicePage({ params }: Props) {
                   "missouri-city",
                   "the-woodlands",
                 ].map((city) => {
+                  const canonicalServiceSlugs = new Set([
+                    "emergency-plumbing",
+                    "sewer-line-repair",
+                    "water-heater-repair",
+                  ]);
                   const targetHref =
-                    city === "houston" || indexableCoreServices.has(service.slug)
-                      ? `/location/${city}/${service.slug}`
-                      : `/service-areas/${city}`;
+                    city === "spring"
+                      ? "/location/spring/drain-cleaning"
+                      : city === "houston" && canonicalServiceSlugs.has(service.slug)
+                        ? `/services/${service.slug}`
+                        : indexableCoreServices.has(service.slug)
+                          ? `/location/${city}/${service.slug}`
+                          : `/service-areas/${city}`;
 
                   return (
                     <Link

@@ -732,13 +732,22 @@ describe("Closed-Loop Lead Generation & Self-Optimizing SEO System", () => {
         "utf-8"
       );
       expect(nextConfigSrc).toContain(
-        '{ source: "/blog/best-plumber-houston-tx", destination: "/location/houston/emergency-plumbing", statusCode: 301 }'
+        '{ source: "/blog/best-plumber-houston-tx", destination: "/services/emergency-plumbing", statusCode: 301 }'
       );
       expect(nextConfigSrc).toContain(
-        '{ source: "/blog/24-hour-plumber-houston-tx", destination: "/location/houston/emergency-plumbing", statusCode: 301 }'
+        '{ source: "/blog/24-hour-plumber-houston-tx", destination: "/blog/emergency-plumber-near-me-houston", statusCode: 301 }'
       );
       expect(nextConfigSrc).toContain(
-        '{ source: "/blog/24-hour-emergency-plumber-houston", destination: "/location/houston/emergency-plumbing", statusCode: 301 }'
+        '{ source: "/blog/24-hour-emergency-plumber-houston", destination: "/blog/emergency-plumber-near-me-houston", statusCode: 301 }'
+      );
+      expect(nextConfigSrc).toContain(
+        '{ source: "/areas/cypress", destination: "/service-areas/cypress", statusCode: 301 }'
+      );
+      expect(nextConfigSrc).toContain(
+        '{ source: "/location/houston/emergency-plumbing", destination: "/services/emergency-plumbing", statusCode: 301 }'
+      );
+      expect(nextConfigSrc).toContain(
+        '{ source: "/services/slab-leak-detection", destination: "/services/slab-leak-repair", statusCode: 301 }'
       );
     });
 

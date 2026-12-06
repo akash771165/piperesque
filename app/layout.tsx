@@ -6,7 +6,7 @@ import "./globals.css";
 
 import ClarityProvider from "@/components/providers/clarity";
 import PhoneClickTracker from "@/components/providers/phone-tracker";
-import StickyMobileCallBar from "@/components/StickyMobileCallBar";
+import MobileStickyCallBar from "@/components/seo/MobileStickyCallBar";
 import { siteConfig } from "@/lib/config/site";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -143,7 +143,7 @@ export default function RootLayout({
 
         {children}
 
-        <StickyMobileCallBar />
+        <MobileStickyCallBar />
         <PhoneClickTracker />
         <ClarityProvider />
       </body>

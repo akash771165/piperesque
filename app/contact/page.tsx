@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import CTA from "@/components/sections/cta";
 import OrganizationSchema from "@/components/seo/organization-schema";
 import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
+import EmergencyTriageBox from "@/components/seo/EmergencyTriageBox";
 import LeadSmartEmbedSection from "@/components/contact/leadsmart-embed-section";
 
 import {
   Phone,
-  Mail,
+  ClipboardList,
   MapPin,
   Clock3,
   ShieldCheck,
@@ -20,16 +22,16 @@ import {
 import { siteConfig } from "@/lib/config/site";
 
 export const metadata: Metadata = {
-  title: "Contact PipeResque — Phone & Email Plumbing Referral in Houston, TX",
+  title: "Contact PipeResque | 24/7 Houston Emergency Plumbing Line",
   description:
-    "Contact Piperesque for plumbing assistance in Houston, TX. Call (877) 587-3986 or email resquepipe@gmail.com to connect with independent local plumbing professionals.",
+    "Need urgent plumbing help in Houston, TX? Call (877) 587-3986 or request a fast callback online to connect 24/7 with an independent local plumber.",
   alternates: {
     canonical: `${siteConfig.website}/contact`,
   },
   openGraph: {
-    title: "Contact Piperesque | Plumbing Assistance in Houston, TX",
+    title: "Contact PipeResque | 24/7 Houston Emergency Plumbing Line",
     description:
-      "Have questions about plumbing services? Call (877) 587-3986 or email resquepipe@gmail.com to connect with independent plumbing providers in Greater Houston.",
+      "Need urgent plumbing help in Houston, TX? Call (877) 587-3986 or request a fast callback online to connect 24/7 with an independent local plumber.",
     url: `${siteConfig.website}/contact`,
     type: "website",
   },
@@ -51,7 +53,7 @@ export default function ContactPage() {
       <section className="relative overflow-hidden bg-slate-950 py-24 text-white md:py-28">
         <Image
           src="/images/contact.webp"
-          alt="Contact Piperesque plumbing referral team in Houston, TX"
+          alt="Contact PipeResque 24/7 plumbing referral line in Houston, TX"
           fill
           priority
           sizes="100vw"
@@ -63,20 +65,21 @@ export default function ContactPage() {
         <div className="container-custom relative z-10 text-center">
           <div className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-blue-200">
             <Phone size={14} aria-hidden="true" />
-            Direct Contact Options
+            24/7 Houston Phone &amp; Callback Routing
           </div>
 
           <h1 className="mt-6 text-4xl font-black tracking-tight text-white sm:text-5xl md:text-6xl">
-            Contact Piperesque
+            Contact PipeResque
           </h1>
 
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-slate-300 md:text-xl">
-            Have questions about plumbing services or our website? Contact us by phone
-            or email. Piperesque helps connect homeowners with independent plumbing service
-            providers serving Houston and nearby communities.
+            Dealing with a burst pipe, sewer backup, slab leak, or leaking water heater in
+            Greater Houston? Call {siteConfig.phoneDisplay} for immediate routing or submit
+            the online callback request form below to connect with an independent local
+            plumbing professional.
           </p>
 
-          {/* Primary Phone Call CTA and Secondary Email Button */}
+          {/* Primary Phone Call CTA and Secondary Callback Form CTA (no scrapeable email) */}
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             <a
               href={`tel:${siteConfig.phone}`}
@@ -88,13 +91,13 @@ export default function ContactPage() {
               Call {siteConfig.phoneDisplay}
             </a>
 
-            <a
-              href={`mailto:${siteConfig.email}`}
+            <Link
+              href="#callback-request"
               className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/25 bg-white/10 px-7 py-4 text-base font-semibold text-white transition hover:bg-white hover:text-slate-950"
             >
-              <Mail size={19} aria-hidden="true" />
-              Email {siteConfig.email}
-            </a>
+              <ClipboardList size={19} aria-hidden="true" />
+              Request Online Callback
+            </Link>
           </div>
         </div>
       </section>
@@ -102,8 +105,14 @@ export default function ContactPage() {
       {/* Main Contact Section */}
       <section className="py-20 md:py-24">
         <div className="container-custom max-w-5xl">
+          <div className="mb-10">
+            <EmergencyTriageBox
+              areaLabel="Greater Houston, TX"
+              phoneEvent="phone_click_contact_triage"
+            />
+          </div>
+
           <div className="grid gap-8 md:grid-cols-2">
-            
             {/* Phone Card (Primary) */}
             <div className="flex flex-col justify-between rounded-3xl border-2 border-amber-500/30 bg-amber-50/30 p-8 shadow-sm transition hover:shadow-md md:p-10">
               <div>
@@ -113,20 +122,20 @@ export default function ContactPage() {
 
                 <div className="mt-6">
                   <span className="text-xs font-bold uppercase tracking-wider text-amber-900">
-                    Fastest Response • Tap to Call
+                    Fastest Response • Tap to Call 24/7
                   </span>
                   <h2 className="mt-1 text-2xl font-black text-slate-900">
-                    Phone Contact
+                    Direct Phone Referral Line
                   </h2>
                   <p className="mt-3 text-slate-600 leading-7">
-                    For urgent plumbing issues, burst pipes, drain clogs, or immediate questions,
-                    calling our telephone line connects you directly to service routing.
+                    For urgent burst pipes, active leaks, sewer backups, or water heater failures,
+                    calling connects you directly with independent local plumbing dispatch.
                   </p>
                 </div>
 
                 <div className="mt-6">
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Telephone Number
+                    24/7 Houston Hotline
                   </p>
                   <p className="mt-1 text-2xl font-black text-slate-900">
                     {siteConfig.phoneDisplay}
@@ -147,55 +156,54 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {/* Email Card (Secondary) */}
+            {/* Online Callback Request Card (Replaces Scrapeable Email) */}
             <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-8 shadow-sm transition hover:shadow-md md:p-10">
               <div>
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
-                  <Mail size={26} aria-hidden="true" />
+                  <ClipboardList size={26} aria-hidden="true" />
                 </div>
 
                 <div className="mt-6">
                   <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
-                    Inquiries &amp; Non-Urgent
+                    Scheduled Service &amp; Callbacks
                   </span>
                   <h2 className="mt-1 text-2xl font-black text-slate-900">
-                    Email Contact
+                    Online Service Request Form
                   </h2>
                   <p className="mt-3 text-slate-600 leading-7">
-                    Have questions about our website, partnerships, or non-urgent general questions?
-                    Send an email to our inbox and we will follow up with you.
+                    Prefer a callback for a slab leak inspection, sewer camera scope, water heater
+                    replacement, or general inquiry? Submit your ZIP code and issue details below.
                   </p>
                 </div>
 
                 <div className="mt-6">
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Email Address
+                    Covered Suburbs &amp; ZIPs
                   </p>
-                  <p className="mt-1 text-xl font-bold text-slate-900">
-                    {siteConfig.email}
+                  <p className="mt-1 text-base font-bold text-slate-900">
+                    Houston, Cypress, Spring, Katy, Sugar Land &amp; Bellaire
                   </p>
                 </div>
               </div>
 
               <div className="mt-8 pt-6 border-t border-slate-100">
-                <a
-                  href={`mailto:${siteConfig.email}`}
+                <Link
+                  href="#callback-request"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-6 py-3.5 text-base font-bold text-slate-800 transition hover:bg-slate-100"
                 >
-                  <Mail size={18} aria-hidden="true" />
-                  Send Email
+                  <ClipboardList size={18} aria-hidden="true" />
+                  Open Callback Form Below
                   <ArrowRight size={16} aria-hidden="true" />
-                </a>
+                </Link>
               </div>
             </div>
-
           </div>
 
-          {/* Online Plumbing Quote Embed */}
-          <div className="mt-12">
+          {/* Online Plumbing Request Embed */}
+          <div id="callback-request" className="mt-12 scroll-mt-24">
             <LeadSmartEmbedSection
               variant="quote-form"
-              heading="Get a Free Plumbing Quote in Houston"
+              heading="Request Plumbing Service or Callback in Houston"
               phoneEvent="phone_click_contact"
             />
           </div>

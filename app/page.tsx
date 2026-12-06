@@ -60,7 +60,7 @@ const HOME_PRICING_ROWS = [
   },
   {
     service: "Acoustic Slab Leak Detection & Overhead PEX Reroute",
-    slug: "slab-leak-detection",
+    slug: "slab-leak-repair",
     severity: "Urgent",
     range: "$375 – $2,950",
     window: "Same day",
@@ -139,6 +139,71 @@ const HOME_FAQS = [
   },
 ];
 
+const PRIORITY_EMERGENCY_HUBS = [
+  {
+    title: "24-Hour Emergency Plumber Houston",
+    href: "/services/emergency-plumbing",
+    badge: "24/7 Burst Pipe & Flood Dispatch",
+    summary:
+      "Immediate valve shutoff triage and 24/7 independent local plumber routing for burst pipes, active leaks, and urgent Houston emergencies.",
+  },
+  {
+    title: "Cypress, TX Emergency Plumber & Sewer Stoppages",
+    href: "/service-areas/cypress",
+    badge: "ZIP 77410, 77429, 77433",
+    summary:
+      "Dedicated Cypress hub for Bridgeland, Fairfield, Towne Lake, and Coles Crossing sewer stoppages, water line leaks, and clay-soil repairs.",
+  },
+  {
+    title: "Houston Sewer Line Repair & Emergency Repipe",
+    href: "/services/sewer-line-repair",
+    badge: "Camera Scope · Hydro-Jet · CIPP",
+    summary:
+      "Compare HD sewer camera inspections, hydro-jetting, trenchless CIPP relining, and full sewer repiping for Beaumont clay soil lines.",
+  },
+  {
+    title: "Houston Slab Leak Repair & Acoustic Detection",
+    href: "/services/slab-leak-repair",
+    badge: "Non-Invasive · PEX Reroute",
+    summary:
+      "5-minute street meter check, electronic acoustic pinpointing, overhead attic PEX rerouting, and exterior under-slab tunneling options.",
+  },
+  {
+    title: "Spring, TX Drain Pipe Repair & Drain Cleaning",
+    href: "/location/spring/drain-cleaning",
+    badge: "ZIP 77373–77389",
+    summary:
+      "Clogged tub, slow kitchen drain, pine-root intrusion, and cast-iron or PVC drain pipe repair across Old Town Spring, Klein, and Imperial Oaks.",
+  },
+  {
+    title: "Houston Gas, Electric & Tankless Water Heaters",
+    href: "/services/water-heater-repair",
+    badge: "Attic Code & Same-Day Help",
+    summary:
+      "Leaking attic drain pans, pilot light failures, thermal expansion tanks, and code-compliant gas or tankless water heater repairs.",
+  },
+] as const;
+
+const CANONICAL_SERVICE_HREF_MAP: Record<string, string> = {
+  "24-7-emergency-plumber": "/services/emergency-plumbing",
+  "slab-leak-detection": "/services/slab-leak-repair",
+};
+
+const ONLY_IN_AREAS_SLUGS = new Set([
+  "houston-metro",
+  "montrose",
+  "memorial",
+  "midtown",
+  "clear-lake",
+  "league-city",
+]);
+
+function getCanonicalAreaHref(areaSlug: string): string {
+  if (areaSlug === "spring") return "/location/spring/drain-cleaning";
+  if (ONLY_IN_AREAS_SLUGS.has(areaSlug)) return `/areas/${areaSlug}`;
+  return `/service-areas/${areaSlug}`;
+}
+
 export default function HomePage() {
   const graphSchema = buildPageGraphSchema({
     pageUrl: "https://www.piperesque.com/",
@@ -210,7 +275,7 @@ export default function HomePage() {
 
               <div className="lg:col-span-5">
                 <QuickDispatchCard
-                  defaultServiceSlug="24-7-emergency-plumber"
+                  defaultServiceSlug="emergency-plumbing"
                   areaDisplayName="16 Greater Houston Areas"
                   heading="Fast Dispatch Callback Request"
                 />
@@ -257,6 +322,58 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* HOUSTON & SUBURB EMERGENCY PLUMBING HUBS (CRAWLABLE PRIORITY AUTHORITY DISTRIBUTION) */}
+        <section className="border-b border-slate-200 bg-white py-14 md:py-16">
+          <div className="container-custom">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                  Direct Priority Dispatch Hubs
+                </p>
+                <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+                  Houston &amp; Suburb Emergency Plumbing Hubs
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Jump directly to our canonical Greater Houston, Cypress, and Spring repair hubs for immediate shutoff steps, diagnostics, and 24/7 local referral dispatch.
+                </p>
+              </div>
+              <a
+                href="tel:+18775873986"
+                data-event="phone_click_home_hubs"
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-black text-slate-950 transition hover:bg-amber-400"
+              >
+                Call (877) 587-3986
+              </a>
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {PRIORITY_EMERGENCY_HUBS.map((hub) => (
+                <Link
+                  key={hub.href}
+                  href={hub.href}
+                  className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-5 transition-colors hover:border-blue-400 hover:bg-white"
+                >
+                  <div>
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-blue-700">
+                      {hub.badge}
+                    </p>
+                    <h3 className="mt-2 text-base font-bold text-slate-950 group-hover:text-blue-700">
+                      {hub.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">
+                      {hub.summary}
+                    </p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-blue-700">
+                    Open Priority Hub
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* 8 HIGH-TICKET SERVICES */}
         <section className="py-16 md:py-20">
           <div className="container-custom">
@@ -279,42 +396,46 @@ export default function HomePage() {
             </div>
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {ENTERPRISE_SERVICES.map((service, idx) => (
-                <article
-                  key={service.slug}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-blue-300"
-                >
-                  <div>
-                    <p className="font-mono text-xs tabular-nums text-slate-400">
-                      0{idx + 1} · {service.category}
-                    </p>
-                    <h3 className="mt-2.5 text-lg font-bold tracking-tight text-slate-950">
-                      <Link
-                        href={`/services/${service.slug}`}
-                        className="hover:text-blue-700"
-                      >
-                        {service.name}
-                      </Link>
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-6 text-slate-600">
-                      {service.heroSubheadline}
-                    </p>
-                  </div>
+              {ENTERPRISE_SERVICES.map((service, idx) => {
+                const serviceHref =
+                  CANONICAL_SERVICE_HREF_MAP[service.slug] ?? `/services/${service.slug}`;
+                return (
+                  <article
+                    key={service.slug}
+                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-blue-300"
+                  >
+                    <div>
+                      <p className="font-mono text-xs tabular-nums text-slate-400">
+                        0{idx + 1} · {service.category}
+                      </p>
+                      <h3 className="mt-2.5 text-lg font-bold tracking-tight text-slate-950">
+                        <Link
+                          href={serviceHref}
+                          className="hover:text-blue-700"
+                        >
+                          {service.name}
+                        </Link>
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-6 text-slate-600">
+                        {service.heroSubheadline}
+                      </p>
+                    </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
-                    <span className="font-mono font-semibold tabular-nums text-slate-900">
-                      {service.pricingTable[0]?.houstonBallpark}
-                    </span>
-                    <Link
-                      href={`/services/${service.slug}`}
-                      className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:text-blue-900"
-                    >
-                      Details
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              ))}
+                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+                      <span className="font-mono font-semibold tabular-nums text-slate-900">
+                        {service.pricingTable[0]?.houstonBallpark}
+                      </span>
+                      <Link
+                        href={serviceHref}
+                        className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:text-blue-900"
+                      >
+                        Details
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -476,7 +597,7 @@ export default function HomePage() {
               {HOUSTON_AREAS.map((area) => (
                 <Link
                   key={area.slug}
-                  href={`/areas/${area.slug}`}
+                  href={getCanonicalAreaHref(area.slug)}
                   className="group rounded-xl border border-slate-800 bg-slate-900/70 p-4 transition-colors hover:border-amber-400/60 hover:bg-slate-900"
                 >
                   <div className="flex items-center justify-between gap-2">

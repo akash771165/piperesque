@@ -7,15 +7,16 @@ import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import CTA from "@/components/sections/cta";
 import FAQSection, { type FAQItem } from "@/components/sections/faq-section";
-import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
-import JsonLd from "@/components/seo/json-ld";
+import EmergencyTriageBox from "@/components/seo/EmergencyTriageBox";
+import PlumbingJsonLd from "@/components/seo/PlumbingJsonLd";
 import LeadSmartEmbedSection from "@/components/contact/leadsmart-embed-section";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
+import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 
 const DEFAULT_EMERGENCY_TITLE =
-  "24/7 Emergency Plumbing Services Houston, TX | Call Now";
+  "24-Hour Emergency Plumber Houston | Rapid Burst Pipe Help";
 const DEFAULT_EMERGENCY_DESCRIPTION =
-  "Need 24/7 emergency plumbing in Houston & surrounding areas? Fast local response & same-day service from licensed technicians. Call (877) 587-3986 now.";
+  "Burst pipe, active leak, or sewage backup in Houston, TX? Connect directly with an independent 24/7 local emergency plumber now. Call (877) 587-3986.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const override = getPageSeoOverride("/services/emergency-plumbing");
@@ -58,101 +59,63 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const emergencyServiceSchema = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  name: "Emergency Plumbing Referral in Houston, TX",
-  serviceType: "Emergency Plumbing",
-  description:
-    "Informational resource and telephone referral platform connecting Houston property owners with independent third-party plumbing contractors for burst pipes, major leaks, and sewer backups.",
-  url: "https://www.piperesque.com/services/emergency-plumbing",
-  areaServed: {
-    "@type": "City",
-    name: "Houston",
-    addressRegion: "TX",
-    addressCountry: "US",
-  },
-  broker: {
-    "@type": "Organization",
-    name: "PipeResque",
-    url: "https://www.piperesque.com",
-  },
-  provider: {
-    "@type": "Organization",
-    name: "Independent Licensed Houston Plumbing Contractors (via PipeResque)",
-  },
-};
-
 const EMERGENCY_PLUMBING_FAQS: FAQItem[] = [
   {
-    question: "What qualifies as a plumbing emergency?",
+    question: "How do I reach a 24-hour emergency plumber in Houston, TX right now?",
     answer:
-      "A plumbing emergency includes an active burst pipe, major water leak, raw sewage backup, overflowing toilet or tub drain, leaking attic or gas water heater, or any plumbing failure threatening immediate water damage or loss of essential water service.",
+      "Call our 24/7 local referral line at (877) 587-3986 or submit the callback form below to connect directly with an independent Houston emergency plumber serving Greater Houston, Cypress, Katy, Spring, and Sugar Land. Independent providers confirm their own arrival windows, diagnostic fees, and repair terms directly.",
   },
   {
-    question:
-      "Can I reach a 24-hour or after-hours emergency plumber in Houston or Cypress, TX?",
+    question: "What should I do immediately for a burst pipe in Houston?",
     answer:
-      "You can call the PipeResque referral line at (877) 587-3986 or submit a callback request on this page anytime to seek connection with independent local plumbers serving Houston and Cypress. Independent third-party providers determine their own after-hours availability, response times, pricing, and service terms.",
+      "Close your home's quarter-turn main water shutoff valve (usually near the garage wall, exterior hose bibb riser, or street meter box), open the lowest cold-water faucet to relieve line pressure, shut off power to any wet room at the breaker panel if safe, and call (877) 587-3986 to reach an independent local plumber.",
   },
   {
-    question: "How quickly can a plumbing professional respond?",
+    question: "What plumbing emergencies require immediate after-hours dispatch?",
     answer:
-      "Response times vary by provider, location, time of day, and current demand. The independent plumbing provider handling the request determines availability and scheduling.",
+      "Active burst supply pipes, attic or ceiling water leaks, raw sewage backing up into downstairs tubs or floor drains, leaking attic gas water heaters, and sudden complete water loss all require immediate isolation and urgent plumbing evaluation to prevent structural and mold damage.",
   },
   {
     question: "Does emergency plumbing cost more?",
     answer:
-      "Emergency plumbing pricing varies by provider and may depend on the type of problem, time of service, labor, materials, equipment, accessibility, and whether repair or replacement is required. Ask the provider about applicable service or diagnostic fees before authorizing work.",
+      "Emergency plumbing pricing varies by independent provider and depends on the type of failure, time of service, labor, parts, accessibility, and whether localized repair or replacement is needed. Ask the servicing technician to confirm diagnostic and repair terms before authorizing work.",
   },
   {
-    question: "How do I request emergency plumbing assistance or same-day service?",
+    question: "What should I do if I smell natural gas?",
     answer:
-      "Call our referral line directly at (877) 587-3986 or submit the request form on this page to seek connection with independent plumbing professionals serving Greater Houston and Cypress, subject to provider availability.",
+      "Do not attempt to locate or repair a suspected gas leak. Evacuate the property immediately without flipping light switches and contact emergency services or CenterPoint Energy according to local safety guidance.",
   },
   {
-    question: "Are plumbing providers licensed?",
+    question: "Does PipeResque perform the plumbing work directly?",
     answer:
-      "Licensing, insurance, qualifications, warranties, and service terms are determined by the independent plumbing provider. Homeowners should confirm applicable credentials and terms directly with the provider before authorizing work.",
-  },
-  {
-    question: "What should I do if a pipe bursts?",
-    answer:
-      "If it is safe to do so, stop or limit the water supply using the appropriate shutoff valve and move belongings away from active water. Avoid electrical hazards and seek professional plumbing assistance for the damaged pipe.",
-  },
-  {
-    question: "What should I do if I smell gas?",
-    answer:
-      "Do not attempt to locate or repair a suspected gas leak. Leave the area and contact the appropriate emergency service or gas utility provider according to local safety guidance.",
-  },
-  {
-    question: "Does PipeResque perform the plumbing work?",
-    answer:
-      "No. PipeResque does not employ or directly perform plumbing services. PipeResque helps homeowners connect with independent plumbing professionals who determine availability, pricing, qualifications, warranties, and workmanship.",
+      "No. PipeResque is a transparent local referral platform connecting Houston homeowners 24/7 with independent local plumbing professionals who handle all diagnostics, quotes, licensing, warranties, and repairs directly.",
   },
 ];
 
 export default function EmergencyPlumbingPage() {
+  const resolvedFaqs = mergeCompliantFaqs(
+    EMERGENCY_PLUMBING_FAQS,
+    "/services/emergency-plumbing"
+  );
+
   return (
     <main className="overflow-x-hidden bg-white">
-      <BreadcrumbSchema
-        items={[
-          {
-            name: "Home",
-            url: "https://www.piperesque.com",
-          },
-          {
-            name: "Services",
-            url: "https://www.piperesque.com/services",
-          },
+      <PlumbingJsonLd
+        pageUrl="https://www.piperesque.com/services/emergency-plumbing"
+        serviceName="24-Hour Emergency Plumber & Burst Pipe Referral in Houston, TX"
+        serviceType="Emergency Plumbing"
+        description={DEFAULT_EMERGENCY_DESCRIPTION}
+        areaServed={["Houston", "Cypress", "Katy", "Spring", "Sugar Land"]}
+        breadcrumbs={[
+          { name: "Home", url: "https://www.piperesque.com" },
+          { name: "Services", url: "https://www.piperesque.com/services" },
           {
             name: "Emergency Plumbing",
             url: "https://www.piperesque.com/services/emergency-plumbing",
           },
         ]}
+        faqs={resolvedFaqs}
       />
-
-      <JsonLd schema={emergencyServiceSchema} />
 
       <Navbar />
 
@@ -179,21 +142,23 @@ export default function EmergencyPlumbingPage() {
               </span>
             </div>
 
-            <h1 className="text-5xl md:text-6xl font-black leading-tight text-white">
-              Emergency Plumbing Services &amp; Help in Houston, TX
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-tight text-white">
+              24-Hour Emergency Plumber in Houston, TX — Immediate Burst Pipe &amp; Leak Dispatch
             </h1>
 
-            <p className="mt-6 text-xl leading-8 text-blue-100 max-w-2xl">
-              Dealing with a burst pipe, active water leak, main sewer backup,
-              or leaking gas water heater right now? Shut off your nearest
-              fixture or main water valve first, then call (877) 587-3986 or
-              request same-day service below to connect with independent local
-              plumbers serving Houston and Cypress, TX.
+            <p className="mt-6 text-xl leading-8 text-blue-100 max-w-3xl">
+              Dealing with a burst attic pipe, active wall leak, raw sewer backup,
+              or leaking water heater in Greater Houston? Close your home&apos;s
+              main shutoff valve immediately to stop water damage, then call{" "}
+              (877) 587-3986 to connect 24/7 with an independent local Houston
+              emergency plumber serving Houston, Cypress, Spring, Katy, Sugar Land,
+              and Bellaire.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
               <a
                 href="tel:+18775873986"
+                data-event="phone_click_service"
                 className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-8 py-4 font-black text-slate-950 hover:bg-amber-400 transition shadow-lg shadow-amber-500/20 active:scale-[0.98]"
               >
                 <Phone size={20} />
@@ -206,6 +171,16 @@ export default function EmergencyPlumbingPage() {
               >
                 Request Callback
               </Link>
+            </div>
+
+            <div className="max-w-3xl">
+              <EmergencyTriageBox
+                areaLabel="Greater Houston, TX"
+                stepOneTitle="Step 1: Shut Off Main Water & Protect Power"
+                stepOneDetail="Turn your quarter-turn main shutoff valve clockwise (or 90 degrees perpendicular to the pipe) and open a lowest-level cold faucet to drain pressure. Keep clear of standing water near outlets or appliances."
+                stepTwoDetail="Call (877) 587-3986 now to connect 24/7 with an independent local Houston plumber for burst pipe isolation, active leak repair, or emergency sewer clearing."
+                phoneEvent="phone_click_emergency_triage"
+              />
             </div>
 
             <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-8">
@@ -1024,34 +999,28 @@ export default function EmergencyPlumbingPage() {
 
                 <div className="space-y-3">
                   <Link
-                    href="/location/houston/emergency-plumbing"
-                    className="block text-blue-700 font-semibold hover:underline"
-                  >
-                    Houston Emergency Plumbing Hub
-                  </Link>
-                  <Link
                     href="/services/sewer-line-repair"
                     className="block text-blue-700 font-semibold hover:underline"
                   >
                     Emergency Sewer Line Repair &amp; Backups
                   </Link>
                   <Link
-                    href="/location/houston/leak-detection"
+                    href="/services/slab-leak-repair"
                     className="block text-blue-700 font-semibold hover:underline"
                   >
-                    Houston Plumbing Leak Detection &amp; Inspection
+                    Houston Slab Leak Detection &amp; Rerouting
                   </Link>
                   <Link
-                    href="/location/houston/water-heater-repair"
+                    href="/services/water-heater-repair"
                     className="block text-blue-700 font-semibold hover:underline"
                   >
                     Gas &amp; Tankless Water Heater Repair
                   </Link>
                   <Link
-                    href="/location/houston/drain-cleaning"
+                    href="/location/spring/drain-cleaning"
                     className="block text-blue-700 font-semibold hover:underline"
                   >
-                    Houston Drain Cleaning &amp; Hydro-Jetting
+                    Spring, TX Drain Pipe &amp; Clog Clearing
                   </Link>
                   <Link
                     href="/service-areas/cypress"
@@ -1205,8 +1174,8 @@ export default function EmergencyPlumbingPage() {
         faqs={EMERGENCY_PLUMBING_FAQS}
         pagePath="/services/emergency-plumbing"
         title="Emergency Plumbing FAQs"
-        subtitle="Answers to common questions about urgent plumbing repairs, response times, and independent local technicians serving Houston, TX."
-        schemaUrl="https://www.piperesque.com/services/emergency-plumbing"
+        subtitle="Answers to common questions about urgent burst pipe repairs, response times, and independent local technicians serving Houston, TX."
+        includeSchema={false}
         phoneEvent="phone_click_service"
         background="white"
       />

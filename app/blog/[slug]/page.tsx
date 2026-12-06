@@ -21,6 +21,7 @@ import Footer from "@/components/layout/footer";
 import BreadcrumbSchema from "@/components/seo/breadcrumb-schema";
 import FAQSchema from "@/components/seo/faq-schema";
 import JsonLd from "@/components/seo/json-ld";
+import EmergencyTriageBox from "@/components/seo/EmergencyTriageBox";
 import RelatedServices from "@/components/blog/related-services";
 import NewsletterSignup from "@/components/blog/newsletter-signup";
 import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
@@ -282,6 +283,69 @@ const CITY_SLUG_MAP: Record<string, string> = {
   "the woodlands": "the-woodlands",
 };
 
+const STRIKING_DISTANCE_HUB_CALLOUTS: Record<
+  string,
+  {
+    eyebrow: string;
+    summary: string;
+    anchorText: string;
+    href: string;
+    stepOneTitle: string;
+    stepOneDetail: string;
+  }
+> = {
+  "high-water-bill-hidden-leak-houston": {
+    eyebrow: "Active Water Bill Spike or Suspected Slab Leak?",
+    summary:
+      "If your street meter triangle is spinning with all fixtures off, isolate your main shutoff valve and connect with an independent Houston specialist to",
+    anchorText: "hire a plumber to inspect my pipes for leaks",
+    href: "/services/slab-leak-repair",
+    stepOneTitle: "Step 1: Run the 5-Minute Street Water Meter Check",
+    stepOneDetail:
+      "Shut off all faucets, icemakers, and sprinklers. If the meter leak dial keeps rotating, close your main house shutoff valve to isolate a yard line vs. under-slab leak.",
+  },
+  "plumbing-vent-pipe-blockage-houston": {
+    eyebrow: "Gurgling Toilets, Slow Drains & Sewer Odors?",
+    summary:
+      "When multiple drains gurgle together, a roof vent clog can mimic a main lateral backup. Explore camera diagnostics and",
+    anchorText: "sewer line repair houston tx",
+    href: "/services/sewer-line-repair",
+    stepOneTitle: "Step 1: Check Whether Multiple Fixtures Gurgle Together",
+    stepOneDetail:
+      "Pause washing machines and showers if wastewater rises in a downstairs tub, and skip caustic drain chemicals until a technician inspects the vent stack or cleanout.",
+  },
+  "attic-water-heater-code-requirements-houston": {
+    eyebrow: "Leaking Attic Tank or Replacement Code Check?",
+    summary:
+      "Prevent ceiling drywall collapse by confirming drain pan sizing, T&P relief routing, and thermal expansion compliance with",
+    anchorText: "water heater repair houston tx",
+    href: "/services/water-heater-repair",
+    stepOneTitle: "Step 1: Close the Cold Inlet Valve & Cut Power or Gas",
+    stepOneDetail:
+      "If water is pooling in your attic drain pan, shut off the cold-water supply valve above the tank and switch off the breaker or gas control valve immediately.",
+  },
+  "sewer-line-repair-houston-tx": {
+    eyebrow: "Active Sewer Backup or Recurring Clay-Soil Stoppage?",
+    summary:
+      "Skip guesswork digging—request an HD cleanout camera scope to compare hydro-jetting, trenchless CIPP lining, and",
+    anchorText: "emergency sewer repipe houston",
+    href: "/services/sewer-line-repair",
+    stepOneTitle: "Step 1: Pause All Drains & Locate Your Exterior Cleanout",
+    stepOneDetail:
+      "Stop running toilets, laundry, and showers immediately so wastewater cannot overflow downstairs tubs. Avoid pouring chemical drain openers into standing backups.",
+  },
+  "emergency-plumber-near-me-houston": {
+    eyebrow: "Burst Pipe, Active Flooding, or Urgent Leak Right Now?",
+    summary:
+      "Contain active water at your quarter-turn main shutoff valve first, then jump straight to our dispatch hub for a",
+    anchorText: "24 hour emergency plumber houston",
+    href: "/services/emergency-plumbing",
+    stepOneTitle: "Step 1: Close Your Main Water Valve & Protect Breakers",
+    stepOneDetail:
+      "Turn the main house shutoff valve clockwise (or 90 degrees perpendicular to the pipe) and open a lowest-level cold faucet to drain pressure safely.",
+  },
+};
+
 export default async function BlogPostPage({
   params,
 }: {
@@ -450,6 +514,45 @@ export default async function BlogPostPage({
             />
           </div>
         )}
+
+        {/* Above-the-Fold Priority Hub Callout & Triage for Striking-Distance Guides */}
+        {(() => {
+          const hubCallout = STRIKING_DISTANCE_HUB_CALLOUTS[slug];
+          if (!hubCallout) return null;
+          return (
+            <div className="mb-10">
+              <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 sm:p-6">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                  {hubCallout.eyebrow}
+                </p>
+                <p className="mt-2 text-base leading-7 text-slate-800">
+                  {hubCallout.summary}{" "}
+                  <Link
+                    href={hubCallout.href}
+                    className="font-bold text-blue-800 underline underline-offset-4 hover:text-blue-950"
+                  >
+                    {hubCallout.anchorText}
+                  </Link>{" "}
+                  or call{" "}
+                  <a
+                    href={`tel:${siteConfig.phone}`}
+                    data-event="phone_click_blog_callout"
+                    className="font-black text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4"
+                  >
+                    {siteConfig.phoneDisplay}
+                  </a>{" "}
+                  24/7.
+                </p>
+              </div>
+              <EmergencyTriageBox
+                areaLabel="Greater Houston, TX"
+                stepOneTitle={hubCallout.stepOneTitle}
+                stepOneDetail={hubCallout.stepOneDetail}
+                phoneEvent="phone_click_blog_triage"
+              />
+            </div>
+          );
+        })()}
 
         {/* Introduction */}
         {blog.introduction?.length > 0 && (
