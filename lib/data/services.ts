@@ -162,6 +162,48 @@ export const services: Service[] = [
   },
 
   {
+    slug: "gas-water-heater-repair",
+
+    title: "Gas Water Heater Repair Services",
+
+    shortTitle: "Gas Water Heater Repair",
+
+    seoTitle: "Gas Water Heater Repair Houston TX | 24/7 Local Plumbers",
+
+    metaDescription:
+      "No hot water or pilot light out in Houston? Call (877) 587-3986 for 24/7 referral to licensed local gas water heater plumbers for safe same-day repairs.",
+
+    keywords: [
+      "gas hot water heater repair",
+      "gas water heater repair houston tx",
+      "gas hot water repairs",
+      "gas water heater service",
+      "gas water heater repair services",
+      "water heater pilot light repair houston",
+    ],
+
+    heroTitle: "24/7 Gas Water Heater Repair in Houston, TX",
+
+    heroDescription:
+      "Safety-first referral connecting Houston homeowners with independent local plumbers for pilot light shutdowns, thermocouple faults, gas control valves, and leaking gas tanks.",
+
+    description:
+      "When a Houston gas water heater loses its pilot light, flashes a gas control error code, or leaks into an attic drain pan, PipeResque connects you 24/7 with independent licensed local plumbers for diagnostics and repair.",
+
+    benefits: [
+      "Thermocouple & Thermopile Diagnostics",
+      "Gas Control Valve & Burner Service",
+      "Attic Pan, T&P Valve & Flue Safety Checks",
+      "24/7 Referral Line: (877) 587-3986",
+      "Independent Licensed Local Plumbers",
+    ],
+
+    image: "/images/services/water-heater-repair.webp",
+
+    icon: Flame,
+  },
+
+  {
     slug: "leak-detection",
 
     title: "Leak Detection Services",

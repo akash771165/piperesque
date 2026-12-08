@@ -55,6 +55,7 @@ const PRIORITY_WINNER_PATHS = new Set<string>([
   "/services/sewer-line-repair",
   "/services/slab-leak-repair",
   "/services/water-heater-repair",
+  "/services/gas-water-heater-repair",
   "/location/spring/drain-cleaning",
 ]);
 

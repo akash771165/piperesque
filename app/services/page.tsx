@@ -156,6 +156,9 @@ export default function ServicesPage() {
           <Link href="/services/water-heater-repair" className="hover:text-blue-700 hover:underline">
             • Water Heater Leaks
           </Link>
+          <Link href="/services/gas-water-heater-repair" className="hover:text-blue-700 hover:underline">
+            • Gas Water Heaters
+          </Link>
           <Link href="/services/drain-cleaning" className="hover:text-blue-700 hover:underline">
             • Clogged Main Drains
           </Link>

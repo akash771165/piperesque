@@ -1011,10 +1011,16 @@ export default function EmergencyPlumbingPage() {
                     Houston Slab Leak Detection &amp; Rerouting
                   </Link>
                   <Link
+                    href="/services/gas-water-heater-repair"
+                    className="block text-blue-700 font-semibold hover:underline"
+                  >
+                    Gas Water Heater &amp; Pilot Light Repair
+                  </Link>
+                  <Link
                     href="/services/water-heater-repair"
                     className="block text-blue-700 font-semibold hover:underline"
                   >
-                    Gas &amp; Tankless Water Heater Repair
+                    Electric &amp; Tankless Water Heater Repair
                   </Link>
                   <Link
                     href="/location/spring/drain-cleaning"

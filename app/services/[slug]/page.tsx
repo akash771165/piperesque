@@ -631,6 +631,7 @@ const indexableCoreServices = new Set([
   "drain-cleaning",
   "leak-detection",
   "water-heater-repair",
+  "gas-water-heater-repair",
   "pipe-repair",
 ]);
 
@@ -737,6 +738,11 @@ const relatedGuidesByService: Record<
     },
   ],
   "water-heater-repair": [
+    {
+      title: "24/7 Gas Water Heater Repair in Houston, TX",
+      href: "/services/gas-water-heater-repair",
+      summary: "Pilot light shutdowns, thermocouple testing, gas control valves, and gas odor safety protocol.",
+    },
     {
       title: "Water Heater Repair & Replacement in Houston",
       href: "/blog/water-heater-repair-houston-tx",
