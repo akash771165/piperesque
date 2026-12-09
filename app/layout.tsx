@@ -99,9 +99,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "cISOThami1OgkEXgEDJFCmELq48QtmnNTdu7V-Iovu4",
-    other: {
-      "msvalidate.01": "F3D745A737355A821E78CB7B47E9DD92",
-    },
+  },
+  other: {
+    "msvalidate.01": "77D823D2E3012D408AAC0B657D92FCB3",
   },
 };
 
