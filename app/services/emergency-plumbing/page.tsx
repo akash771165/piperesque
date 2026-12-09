@@ -138,7 +138,7 @@ export default function EmergencyPlumbingPage() {
             <div className="inline-flex items-center gap-2 rounded-full bg-red-600/20 px-4 py-2 mb-6">
               <AlertTriangle size={18} className="text-red-400" />
               <span className="text-red-200 font-semibold">
-                Emergency Plumbing Help
+                24/7 Emergency Plumbing Dispatch · Houston, TX
               </span>
             </div>
 
@@ -187,21 +187,21 @@ export default function EmergencyPlumbingPage() {
               <div className="bg-white/10 backdrop-blur rounded-lg p-4 md:p-6">
                 <Clock className="text-green-400 mb-2" size={28} />
                 <p className="font-bold text-white">
-                  Direct Phone Routing
+                  24/7 Direct Phone Routing
                 </p>
               </div>
 
               <div className="bg-white/10 backdrop-blur rounded-lg p-4 md:p-6">
                 <Users className="text-green-400 mb-2" size={28} />
                 <p className="font-bold text-white">
-                  Independent Providers
+                  Independent Local Providers
                 </p>
               </div>
 
               <div className="bg-white/10 backdrop-blur rounded-lg p-4 md:p-6">
                 <Wrench className="text-green-400 mb-2" size={28} />
                 <p className="font-bold text-white">
-                  Availability Varies
+                  Greater Houston Coverage
                 </p>
               </div>
             </div>

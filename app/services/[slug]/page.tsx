@@ -54,7 +54,7 @@ type ServiceContent = {
 
 const serviceContent: Record<string, ServiceContent> = {
   "emergency-plumbing": {
-    heroBadge: "Emergency plumbing information",
+    heroBadge: "24/7 Emergency Plumbing Dispatch",
     intro: [
       "A plumbing emergency can cause significant water damage when it is not addressed quickly. Burst pipes, severe leaks, sewer backups, and major water heater failures can affect walls, floors, cabinets, and other parts of a property.",
       "PipeResque helps visitors find plumbing service options and information. If a plumbing problem is actively causing damage, shutting off the water when safe and contacting an appropriate local plumbing professional can help limit further damage.",
@@ -113,7 +113,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "sewer-line-repair": {
-    heroBadge: "Sewer line repair & emergency backups",
+    heroBadge: "24/7 Sewer Line & Backup Dispatch",
     intro: [
       "When multiple drains slow down at once, toilets gurgle, or wastewater backs up into a downstairs tub, you are usually facing a main sewer stoppage or damaged sewer lateral—not a single fixture clog. Across Houston and nearby Cypress, TX, shifting Beaumont clay soil, aging cast-iron piping, and tree roots are the leading causes of sudden sewer backups.",
       "Effective emergency sewer repair starts with a high-definition video camera inspection through your ground-level cleanout. An independent licensed technician can confirm whether hydro-jetting clears grease and roots or whether cracked joints, pipe bellies, or collapsed cast iron call for localized spot repair, trenchless CIPP relining, or line replacement.",
@@ -179,7 +179,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "drain-cleaning": {
-    heroBadge: "Drain cleaning information",
+    heroBadge: "24/7 Drain Clearing & Hydro-Jetting",
     intro: [
       "Slow or blocked drains are common plumbing problems. Grease, hair, soap residue, mineral buildup, and other debris can restrict water flow through sinks, showers, tubs, and drain lines.",
       "A recurring clog can sometimes indicate a deeper problem in a branch line or main sewer line. The appropriate cleaning method depends on the location and type of obstruction.",
@@ -237,7 +237,7 @@ const serviceContent: Record<string, ServiceContent> = {
       "Drain cleaning restores water flow and can help identify recurring plumbing problems before they become more serious."
   },
     "leak-detection": {
-    heroBadge: "Leak detection information",
+    heroBadge: "Non-Invasive Leak Detection Dispatch",
     intro: [
       "Hidden plumbing leaks can occur behind walls, beneath floors, under cabinets, around fixtures, or near water heaters. If left unresolved, even a small leak can contribute to water waste and property damage.",
       "Leak detection focuses on identifying the likely source of unexplained water loss or moisture. Depending on the situation, a plumbing professional may use visual inspection, pressure testing, acoustic equipment, thermal imaging, or other diagnostic methods.",
@@ -296,7 +296,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "water-heater-repair": {
-    heroBadge: "Water heater information",
+    heroBadge: "Same-Day Water Heater Service",
     intro: [
       "A water heater problem can affect showers, cleaning, laundry, and other daily activities. Common symptoms include inconsistent hot water, unusual noises, visible leaks, or a unit that no longer heats water properly.",
       "A water heater should be diagnosed before deciding whether repair or replacement is appropriate. The problem may involve a heating component, thermostat, connection, valve, sediment buildup, or another part of the system.",
@@ -355,7 +355,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "pipe-repair": {
-    heroBadge: "Pipe repair information",
+    heroBadge: "24/7 Burst & Leaking Pipe Dispatch",
     intro: [
       "A burst or severely damaged pipe can release a large amount of water into a property. Water may enter walls, ceilings, cabinets, floors, or other areas and can cause additional damage if the flow is not controlled.",
       "If a pipe is actively leaking, shutting off the water supply when it is safe to do so can help limit additional water loss. The next step is identifying the failed section and determining the appropriate repair.",
@@ -404,7 +404,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "toilet-repair": {
-    heroBadge: "Toilet repair information",
+    heroBadge: "Same-Day Toilet Repair Referral",
     intro: [
       "Toilet malfunctions can disrupt an entire household. Common issues range from simple flapper leaks and running water to severe clogs, bowl cracks, and recurring backups.",
       "Prompt inspection of toilet leaks is crucial to prevent water damage to subflooring and ceilings below. A professional plumber can determine whether a rebuild, unclogging, or complete fixture replacement is needed.",
@@ -447,7 +447,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "faucet-repair": {
-    heroBadge: "Faucet repair information",
+    heroBadge: "Local Faucet & Fixture Repair",
     intro: [
       "A dripping or leaking faucet wastes gallons of water every day and can lead to water stains, cabinet damage, and elevated utility bills.",
       "Whether in the kitchen, bathroom, or utility room, faucet problems often stem from worn cartridges, degraded O-rings, mineral buildup, or loose supply line fittings.",
@@ -490,7 +490,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "commercial-plumbing": {
-    heroBadge: "Commercial plumbing information",
+    heroBadge: "24/7 Commercial Plumbing Dispatch",
     intro: [
       "Commercial plumbing systems handle much higher usage volumes and operate under strict municipal building codes and sanitation standards.",
       "Businesses, restaurants, offices, retail stores, and commercial facilities in Greater Houston require prompt diagnostic and repair solutions to prevent operational downtime.",
@@ -533,7 +533,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "residential-plumbing": {
-    heroBadge: "Residential plumbing information",
+    heroBadge: "Greater Houston Residential Plumbing",
     intro: [
       "Residential plumbing systems keep clean water flowing into your home and wastewater safely draining away. When components fail, swift attention protects your home's foundation and walls.",
       "From bathroom fixture upgrades to whole-home repiping and valve repairs, residential plumbing encompasses all domestic supply, drainage, and venting systems.",
@@ -576,7 +576,7 @@ const serviceContent: Record<string, ServiceContent> = {
   },
 
   "slab-leak-repair": {
-    heroBadge: "Non-invasive slab leak detection & rerouting",
+    heroBadge: "Non-Invasive Slab Leak Dispatch",
     intro: [
       "When warm spots appear on tile or hardwood flooring, your water bill spikes unexpectedly, or you hear faint hissing behind a bathroom wall with all fixtures turned off, you may have an active pressurized supply line leak beneath your concrete foundation. Across Greater Houston—from Bellaire and Memorial City to Katy, Sugar Land, and Cypress—expansive Beaumont clay soil swells and contracts seasonally, stressing under-slab copper pipes.",
       "Modern slab leak diagnostics start with non-invasive electronic acoustic listening, thermal imaging, and static line-isolation pressure testing to pinpoint the exact leaking line before any flooring or concrete is touched. Once isolated, an independent local plumber can walk you through targeted spot repair, overhead attic PEX rerouting, or under-slab tunneling so you can protect your slab without unnecessary demolition.",
@@ -914,7 +914,7 @@ export default async function ServicePage({ params }: Props) {
   }
 
   const content = serviceContent[service.slug] ?? {
-    heroBadge: `${service.shortTitle} information`,
+    heroBadge: `${service.shortTitle} · 24/7 Local Referral`,
     intro: [service.description],
     warningSigns: [
       "Water pressure irregularities or visible leaks",

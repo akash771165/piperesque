@@ -1,7 +1,7 @@
 export const siteConfig = {
   // Business
-  company: "Piperesque",
-  tagline: "Houston Plumbing Referral Service",
+  company: "PipeResque",
+  tagline: "24/7 Greater Houston Emergency Plumbing Referral Service",
 
   // Website
   website: "https://www.piperesque.com",
@@ -22,12 +22,38 @@ export const siteConfig = {
   stateCode: "TX",
   country: "United States",
   countryCode: "US",
-  zip: "",
+  zip: "77002",
+
+  // Core ZIP coverage (Houston core + high-intent suburb hubs)
+  coreZipCodes: {
+    houstonCoreRange: "77002-77099",
+    springRange: "77373-77389",
+    cypress: ["77429", "77433"],
+    richmond: ["77406", "77469"],
+    featured: [
+      "77002",
+      "77007",
+      "77008",
+      "77024",
+      "77055",
+      "77069",
+      "77099",
+      "77373",
+      "77379",
+      "77386",
+      "77388",
+      "77389",
+      "77429",
+      "77433",
+      "77406",
+      "77469",
+    ],
+  },
 
   // SEO
   businessType: "Plumbing Referral Service",
   primaryKeyword: "Emergency Plumber Houston TX",
-  serviceArea: "Houston, Texas",
+  serviceArea: "Greater Houston, Texas",
 
   // Social (Fill only when real accounts are created)
   facebook: "",
@@ -42,8 +68,8 @@ export const siteConfig = {
   ogImage: "/images/emergency.webp",
 
   // Hours
-  openingHours: "",
-  emergencyService: false,
+  openingHours: "Mo-Su 00:00-23:59",
+  emergencyService: true,
 
   // Google
   googleMaps: "",
@@ -63,6 +89,8 @@ export const siteConfig = {
     "Cypress",
     "Spring",
     "The Woodlands",
-    "Richmond"
-  ]
+    "Richmond",
+  ],
 } as const;
+
+export type SiteConfig = typeof siteConfig;

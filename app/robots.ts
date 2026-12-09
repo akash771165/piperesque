@@ -10,9 +10,10 @@ const privateRoutes = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
+  const siteUrl = siteConfig.website.replace(/\/+$/, "");
+
   return {
     rules: [
-      // Standard search engine crawlers
       {
         userAgent: "Googlebot",
         allow: "/",
@@ -23,30 +24,38 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: privateRoutes,
       },
-      // AI Search & Grounding Crawlers (for real-time citations & answer engines)
       {
-        userAgent: "OAI-SearchBot", // ChatGPT Search engine crawler
+        userAgent: "ClaudeBot",
         allow: "/",
         disallow: privateRoutes,
       },
       {
-        userAgent: "ChatGPT-User", // User-directed browsing in ChatGPT
+        userAgent: "Google-Extended",
         allow: "/",
         disallow: privateRoutes,
       },
       {
-        userAgent: "PerplexityBot", // Perplexity AI search crawler
+        userAgent: "OAI-SearchBot",
         allow: "/",
         disallow: privateRoutes,
       },
-      // Universal fallback for all other legitimate crawlers
+      {
+        userAgent: "ChatGPT-User",
+        allow: "/",
+        disallow: privateRoutes,
+      },
+      {
+        userAgent: "PerplexityBot",
+        allow: "/",
+        disallow: privateRoutes,
+      },
       {
         userAgent: "*",
         allow: "/",
         disallow: privateRoutes,
       },
     ],
-    sitemap: `${siteConfig.website}/sitemap.xml`,
-    host: siteConfig.website,
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

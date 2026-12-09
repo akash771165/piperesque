@@ -1,15 +1,15 @@
 {
-  "lastOptimizedAt": "2026-12-04T05:50:00.000Z",
+  "lastOptimizedAt": "2026-12-09T05:00:00.000Z",
   "pages": {
     "/services/sewer-line-repair": {
       "page": "/services/sewer-line-repair",
-      "title": "Sewer Line Repair Houston TX | Backup & Trenchless Help",
-      "description": "Sewer backup, root intrusion, or shifted clay-soil main line in Houston, TX? Connect 24/7 with an independent sewer repair pro. Call (877) 587-3986.",
+      "title": "24/7 Sewer Line Repair Houston TX | Backup & Root Help",
+      "description": "Sewage backup or gurgling toilets in Houston, TX? Connect 24/7 with an independent local sewer pro for camera checks & repair. Call (877) 587-3986.",
       "topQuery": "emergency sewer repair houston",
       "previousCtr": 0.06,
-      "impressions": 1549,
-      "position": 77.69,
-      "optimizedAt": "2026-12-06T04:55:00.000Z"
+      "impressions": 1577,
+      "position": 77.49,
+      "optimizedAt": "2026-12-09T05:00:00.000Z"
     },
     "/location/houston/emergency-plumbing": {
       "page": "/location/houston/emergency-plumbing",
@@ -74,12 +74,12 @@
     "/service-areas/cypress": {
       "page": "/service-areas/cypress",
       "title": "Cypress TX Emergency Plumber | Sewer & Pipe Repair 24/7",
-      "description": "Sewer stoppage, burst pipe, or water line leak in Cypress, TX (77429, 77433)? Connect 24/7 with an independent local plumber now. Call (877) 587-3986.",
+      "description": "Sewer stoppage, burst pipe, or water line leak in Cypress, TX (77429, 77433)? Connect 24/7 with an independent local plumber. Call (877) 587-3986.",
       "topQuery": "sewer stopage cypress tx",
-      "previousCtr": 0.15,
-      "impressions": 673,
-      "position": 59.62,
-      "optimizedAt": "2026-12-06T04:55:00.000Z"
+      "previousCtr": 0.12,
+      "impressions": 830,
+      "position": 57.43,
+      "optimizedAt": "2026-12-09T05:00:00.000Z"
     },
     "/location/houston/drain-cleaning": {
       "page": "/location/houston/drain-cleaning",
@@ -123,13 +123,13 @@
     },
     "/services/expansion-tank-repair": {
       "page": "/services/expansion-tank-repair",
-      "title": "Water Heater Expansion Tank Repair Houston | Same-Day",
-      "description": "Waterlogged thermal expansion tank or dripping relief valve in Houston & Sugar Land? Same-day pressure checks & replacement. Call (877) 587-3986 now.",
+      "title": "Expansion Tank Repair Houston TX | Same-Day Local Help",
+      "description": "Waterlogged thermal expansion tank or dripping relief valve in Houston, TX? Connect 24/7 with an independent local plumber today. Call (877) 587-3986.",
       "topQuery": "expansion tanks repair houston",
       "previousCtr": 0,
       "impressions": 41,
       "position": 11,
-      "optimizedAt": "2026-12-04T05:50:00.000Z"
+      "optimizedAt": "2026-12-09T05:00:00.000Z"
     },
     "/services/commercial-plumbing": {
       "page": "/services/commercial-plumbing",
@@ -393,13 +393,23 @@
     },
     "/location/spring/drain-cleaning": {
       "page": "/location/spring/drain-cleaning",
-      "title": "Drain Pipe Repair & Clogged Drain Cleaning Spring TX 24/7",
-      "description": "Slow drains, backed-up tubs, or broken drain pipes in Spring, TX (77373-77389)? Connect 24/7 with an independent local drain pro. Call (877) 587-3986.",
+      "title": "24/7 Drain Cleaning Spring TX (77373) | Clog & Pipe Help",
+      "description": "Clogged drain, backed-up tub, or broken drain pipe in Spring, TX (77373-77389)? Connect 24/7 with an independent local plumber. Call (877) 587-3986.",
       "topQuery": "drain pipe repair spring tx",
       "previousCtr": 0,
-      "impressions": 38,
-      "position": 11.8,
-      "optimizedAt": "2026-12-06T04:55:00.000Z"
+      "impressions": 121,
+      "position": 25.45,
+      "optimizedAt": "2026-12-09T05:00:00.000Z"
+    },
+    "/location/richmond/emergency-plumbing": {
+      "page": "/location/richmond/emergency-plumbing",
+      "title": "24/7 Emergency Plumber Richmond TX | Burst Pipe & Leaks",
+      "description": "Burst pipe, active leak, or sewer backup in Richmond, TX (77406, 77469)? Connect 24/7 with an independent local emergency plumber. Call (877) 587-3986.",
+      "topQuery": "emergency plumber richmond tx",
+      "previousCtr": 0,
+      "impressions": 37,
+      "position": 10.95,
+      "optimizedAt": "2026-12-09T05:00:00.000Z"
     },
     "/blog/high-water-bill-hidden-leak-houston": {
       "page": "/blog/high-water-bill-hidden-leak-houston",

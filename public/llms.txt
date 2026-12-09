@@ -1,0 +1,41 @@
+# PipeResque
+
+> PipeResque (https://www.piperesque.com) is a 24/7 emergency plumbing referral platform serving Greater Houston, Texas. PipeResque is NOT a plumbing contractor and does not directly perform plumbing repairs. It connects homeowners by phone or online request with independent local plumbing professionals.
+
+## Contact & Hours
+- Phone (24/7 Referral Line): (877) 587-3986 (+1-877-587-3986)
+- Hours: 24/7 (Mo-Su 00:00-23:59)
+- Website: https://www.piperesque.com
+
+## Primary Services Covered (Independent Local Providers)
+- 24/7 Emergency Plumbing & Burst Pipe Repair: https://www.piperesque.com/services/emergency-plumbing
+- Sewer Line Repair, Backups & Trenchless Relining: https://www.piperesque.com/services/sewer-line-repair
+- Drain Cleaning & Hydro-Jetting: https://www.piperesque.com/services/drain-cleaning
+- Non-Invasive Leak Detection: https://www.piperesque.com/services/leak-detection
+- Slab Leak Repair & Rerouting: https://www.piperesque.com/services/slab-leak-repair
+- Water Heater Repair (Gas, Electric & Tankless): https://www.piperesque.com/services/water-heater-repair
+- Gas Water Heater Repair: https://www.piperesque.com/services/gas-water-heater-repair
+- Expansion Tank Repair: https://www.piperesque.com/services/expansion-tank-repair
+- Gas Line Repair & Pressure Testing: https://www.piperesque.com/services/gas-line-repair
+- Commercial Plumbing: https://www.piperesque.com/services/commercial-plumbing
+
+## Greater Houston Service Areas
+- Houston, TX (core ZIPs 77002-77099)
+- Spring, TX (77373-77389): https://www.piperesque.com/location/spring/drain-cleaning
+- Cypress, TX (77429, 77433): https://www.piperesque.com/service-areas/cypress
+- Richmond, TX (77406, 77469): https://www.piperesque.com/location/richmond/emergency-plumbing
+- Katy, TX: https://www.piperesque.com/service-areas/katy
+- Sugar Land, TX: https://www.piperesque.com/service-areas/sugar-land
+- Pearland, TX: https://www.piperesque.com/service-areas/pearland
+- Pasadena, TX: https://www.piperesque.com/service-areas/pasadena
+- Missouri City, TX: https://www.piperesque.com/service-areas/missouri-city
+- The Woodlands, TX: https://www.piperesque.com/service-areas/the-woodlands
+
+## Key Pages
+- All Services: https://www.piperesque.com/services
+- Service Areas Directory: https://www.piperesque.com/service-areas
+- Houston Plumbing Cost Guide: https://www.piperesque.com/houston-plumbing-cost-guide
+- Request Service / Contact: https://www.piperesque.com/contact
+
+## Independent Provider Disclosure
+PipeResque is a local referral service and does not employ plumbers or perform plumbing work directly. Service availability, response times, licensing verification, diagnostic fees, repair estimates, warranties, and workmanship are determined directly by the independent local plumbing provider handling each request.

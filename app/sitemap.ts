@@ -6,21 +6,57 @@ import { services } from "@/lib/data/services";
 import { cities } from "@/lib/data/cities";
 import { locations } from "@/lib/data/locations";
 import { ENTERPRISE_SERVICES } from "@/data/services";
-import { HOUSTON_AREAS } from "@/data/areas";
 
 const baseUrl = siteConfig.website.replace(/\/+$/, "");
 
 /**
- * Every 301-redirected URL in next.config.ts MUST stay excluded from sitemap.ts
- * so Googlebot crawls ONLY canonical winner URLs.
+ * Manual site-wide fallback date (ISO YYYY-MM-DD).
+ * Update manually on meaningful template/content deploys — never use new Date().toISOString().
  */
-const REDIRECTED_PATHS = new Set<string>([
+const SITE_LAST_UPDATED = "2026-12-09";
+
+/**
+ * Constant per-URL lastmod map for priority pages and hubs.
+ */
+const URL_LAST_MODIFIED: Record<string, string> = {
+  "/": "2026-12-09",
+  "/services": "2026-12-09",
+  "/service-areas": "2026-12-09",
+  "/houston-plumbing-cost-guide": "2026-12-09",
+  "/blog": "2026-12-09",
+  "/about": "2026-12-04",
+  "/contact": "2026-12-04",
+  "/services/emergency-plumbing": "2026-12-09",
+  "/services/sewer-line-repair": "2026-12-09",
+  "/services/slab-leak-repair": "2026-12-09",
+  "/services/water-heater-repair": "2026-12-06",
+  "/services/gas-water-heater-repair": "2026-12-06",
+  "/services/leak-detection": "2026-12-09",
+  "/services/drain-cleaning": "2026-12-09",
+  "/services/expansion-tank-repair": "2026-12-09",
+  "/services/gas-line-repair": "2026-12-09",
+  "/services/commercial-plumbing": "2026-12-09",
+  "/service-areas/cypress": "2026-12-09",
+  "/location/spring/drain-cleaning": "2026-12-09",
+  "/location/richmond/emergency-plumbing": "2026-12-09",
+};
+
+/**
+ * Every 301-redirected or non-canonical URL MUST stay excluded from sitemap.ts
+ * so crawlers index ONLY canonical winner URLs.
+ */
+const EXCLUDED_PATHS = new Set<string>([
+  // Utility / legal / non-target hubs
+  "/areas",
+  "/areas/houston-metro",
+  "/service-areas/houston",
+  "/privacy-policy",
+  "/terms",
+
   // Consolidated suburb/area duplicates
   "/areas/cypress",
-  "/location/cypress",
+  "/areas/memorial",
   "/areas/spring",
-  "/service-areas/spring",
-  "/location/spring",
   "/areas/katy",
   "/areas/sugar-land",
   "/areas/pearland",
@@ -29,150 +65,136 @@ const REDIRECTED_PATHS = new Set<string>([
   "/areas/bellaire",
   "/areas/humble",
   "/areas/baytown",
-
-  // Consolidated Houston service duplicates
-  "/services/24-7-emergency-plumber",
-  "/location/houston/emergency-plumbing",
-  "/location/houston",
-  "/location/houston/sewer-line-repair",
-  "/location/houston/water-heater-repair",
-  "/services/slab-leak-detection",
-
-  // Consolidated emergency blog duplicates
-  "/blog/24-hour-plumber-houston-tx",
-  "/blog/24-hour-emergency-plumber-houston",
-  "/blog/best-plumber-houston-tx",
-
-  // Deleted city service-area pages
+  "/service-areas/spring",
   "/service-areas/tomball",
   "/service-areas/conroe",
   "/service-areas/league-city",
+  "/location/houston",
+  "/location/cypress",
+  "/location/spring",
+  "/location/katy",
+  "/location/sugar-land",
+  "/location/pearland",
+  "/location/pasadena",
+  "/location/richmond",
+  "/location/missouri-city",
+  "/location/the-woodlands",
+  "/location/tomball",
+  "/location/conroe",
+  "/location/league-city",
+
+  // Consolidated Houston service duplicates
+  "/services/24-7-emergency-plumber",
+  "/services/slab-leak-detection",
+
+  // Consolidated / redirected blog posts
+  "/blog/24-hour-plumber-houston-tx",
+  "/blog/24-hour-emergency-plumber-houston",
+  "/blog/best-plumber-houston-tx",
+  "/blog/gas-line-repair-houston-tx",
+  "/blog/commercial-plumbing-houston-tx",
+  "/blog/emergency-plumber-houston-cost-guide",
+  "/blog/emergency-plumber-houston-cost-2026",
+  "/blog/faucet-repair-houston-tx",
+  "/blog/garbage-disposal-repair-houston-tx",
+  "/blog/toilet-repair-houston-tx",
+  "/blog/shower-repair-houston-tx",
+  "/blog/bathtub-repair-houston-tx",
+  "/blog/emergency-drain-cleaning-houston-tx",
+  "/blog/burst-pipe-repair-houston",
 ]);
 
-const PRIORITY_WINNER_PATHS = new Set<string>([
-  "/service-areas/cypress",
-  "/services/emergency-plumbing",
-  "/services/sewer-line-repair",
-  "/services/slab-leak-repair",
-  "/services/water-heater-repair",
-  "/services/gas-water-heater-repair",
-  "/location/spring/drain-cleaning",
+/**
+ * Only these 9 primary suburb slugs emit /location/{slug}/{service} pages.
+ * Excludes `houston` (owned by /services/*) and inner-loop/neighborhood areas
+ * (`huntwick-forest`, `hedwig-village`, `memorial-city`, `the-heights`, `west-university`),
+ * which keep their canonical /service-areas/{area} pages.
+ */
+const ALLOWED_LOCATION_SLUGS = new Set<string>([
+  "katy",
+  "sugar-land",
+  "cypress",
+  "spring",
+  "pearland",
+  "pasadena",
+  "richmond",
+  "missouri-city",
+  "the-woodlands",
 ]);
+
+const CORE_LOCATION_SERVICES = [
+  "emergency-plumbing",
+  "sewer-line-repair",
+  "drain-cleaning",
+  "leak-detection",
+  "water-heater-repair",
+  "pipe-repair",
+] as const;
+
+function resolveLastModified(path: string, explicitDate?: string): string {
+  if (explicitDate && /^\d{4}-\d{2}-\d{2}/.test(explicitDate)) {
+    return explicitDate.slice(0, 10);
+  }
+  return URL_LAST_MODIFIED[path] ?? SITE_LAST_UPDATED;
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const blogs = getAllBlogData();
   const seenUrls = new Set<string>();
   const entries: MetadataRoute.Sitemap = [];
 
-  const pushCanonical = (
-    path: string,
-    opts: {
-      lastModified?: Date;
-      changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
-      priority: number;
-    }
-  ) => {
+  const pushCanonical = (path: string, explicitDate?: string) => {
     const normalizedPath = path === "/" ? "/" : path.replace(/\/+$/, "");
-    if (REDIRECTED_PATHS.has(normalizedPath)) return;
-    const fullUrl = normalizedPath === "/" ? `${baseUrl}/` : `${baseUrl}${normalizedPath}`;
+    if (EXCLUDED_PATHS.has(normalizedPath)) return;
+    if (normalizedPath.startsWith("/areas/")) return;
+    if (normalizedPath.startsWith("/location/houston/")) return;
+
+    const fullUrl =
+      normalizedPath === "/" ? `${baseUrl}/` : `${baseUrl}${normalizedPath}`;
     if (seenUrls.has(fullUrl)) return;
     seenUrls.add(fullUrl);
+
     entries.push({
       url: fullUrl,
-      lastModified: opts.lastModified ?? now,
-      changeFrequency: opts.changeFrequency,
-      priority: PRIORITY_WINNER_PATHS.has(normalizedPath) ? 0.95 : opts.priority,
+      lastModified: resolveLastModified(normalizedPath, explicitDate),
     });
   };
 
-  // 1. Core Static & Linkable Asset Pages
-  pushCanonical("/", { changeFrequency: "daily", priority: 1.0 });
-  pushCanonical("/houston-plumbing-cost-guide", { changeFrequency: "weekly", priority: 0.95 });
-  pushCanonical("/services", { changeFrequency: "weekly", priority: 0.9 });
-  pushCanonical("/areas", { changeFrequency: "weekly", priority: 0.85 });
-  pushCanonical("/service-areas", { changeFrequency: "weekly", priority: 0.9 });
-  pushCanonical("/blog", { changeFrequency: "weekly", priority: 0.8 });
-  pushCanonical("/about", { changeFrequency: "monthly", priority: 0.65 });
-  pushCanonical("/contact", { changeFrequency: "monthly", priority: 0.7 });
-  pushCanonical("/privacy-policy", { changeFrequency: "yearly", priority: 0.3 });
-  pushCanonical("/terms", { changeFrequency: "yearly", priority: 0.3 });
+  // 1. Core Static & Linkable Hub Pages (excludes /areas, /privacy-policy, /terms)
+  pushCanonical("/");
+  pushCanonical("/houston-plumbing-cost-guide");
+  pushCanonical("/services");
+  pushCanonical("/service-areas");
+  pushCanonical("/blog");
+  pushCanonical("/about");
+  pushCanonical("/contact");
 
-  // 2. Canonical Priority & Enterprise Service Pages (excluding 301-redirected duplicates)
+  // 2. Canonical Houston Service Pages (/services/* owns Houston-wide intent)
   for (const service of ENTERPRISE_SERVICES) {
-    pushCanonical(`/services/${service.slug}`, {
-      changeFrequency: "weekly",
-      priority: 0.9,
-    });
+    pushCanonical(`/services/${service.slug}`);
   }
 
   for (const service of services) {
-    pushCanonical(`/services/${service.slug}`, {
-      changeFrequency: "weekly",
-      priority: service.slug === "emergency-plumbing" || service.slug === "sewer-line-repair" || service.slug === "slab-leak-repair" ? 0.95 : 0.85,
-    });
+    pushCanonical(`/services/${service.slug}`);
   }
 
-  // 3. Canonical Service Area City Pages (excludes /service-areas/spring which 301s to /location/spring/drain-cleaning)
+  // 3. Canonical Service Area City & Neighborhood Pages (excludes /service-areas/houston and redirected slugs)
   for (const city of cities) {
-    pushCanonical(`/service-areas/${city.slug}`, {
-      changeFrequency: city.slug === "cypress" ? "weekly" : "monthly",
-      priority: city.slug === "cypress" ? 0.95 : 0.8,
-    });
+    if (city.slug === "houston") continue;
+    pushCanonical(`/service-areas/${city.slug}`);
   }
 
-  // 4. Non-Duplicate Greater Houston Area Pages (only /areas/* slugs that do NOT 301 to /service-areas/*)
-  for (const area of HOUSTON_AREAS) {
-    pushCanonical(`/areas/${area.slug}`, {
-      changeFrequency: "weekly",
-      priority: area.slug === "houston-metro" ? 0.9 : 0.8,
-    });
-  }
-
-  // 5. Canonical Location + Service Matrix Pages (excludes redirected /location/houston/{emergency-plumbing,sewer-line-repair,water-heater-repair})
-  const coreLocationServices = [
-    "emergency-plumbing",
-    "sewer-line-repair",
-    "drain-cleaning",
-    "leak-detection",
-    "water-heater-repair",
-    "pipe-repair",
-  ];
-
-  const allHoustonLocationServices = [
-    ...coreLocationServices,
-    "toilet-repair",
-    "faucet-repair",
-    "commercial-plumbing",
-    "residential-plumbing",
-    "expansion-tank-repair",
-    "polybutylene-pipe-replacement",
-    "slab-leak-repair",
-    "hydro-jetting",
-    "trenchless-sewer-repair",
-    "sewer-camera-inspection",
-    "gas-line-repair",
-  ];
-
+  // 4. Canonical Suburb Location + Service Pages (9 primary suburbs only)
   for (const loc of locations) {
-    const allowedServices =
-      loc.slug === "houston" ? allHoustonLocationServices : coreLocationServices;
-    for (const serviceSlug of allowedServices) {
-      pushCanonical(`/location/${loc.slug}/${serviceSlug}`, {
-        changeFrequency: loc.slug === "spring" && serviceSlug === "drain-cleaning" ? "weekly" : "monthly",
-        priority: loc.slug === "houston" ? 0.8 : 0.75,
-      });
+    if (!ALLOWED_LOCATION_SLUGS.has(loc.slug)) continue;
+    for (const serviceSlug of CORE_LOCATION_SERVICES) {
+      pushCanonical(`/location/${loc.slug}/${serviceSlug}`);
     }
   }
 
-  // 6. Canonical Blog Guides (excludes 301-redirected duplicates)
+  // 5. Canonical Blog Guides (uses blog publishedAt date when valid, excludes redirected slugs)
   for (const blog of blogs) {
-    const publishedDate = new Date(blog.publishedAt);
-    pushCanonical(`/blog/${blog.slug}`, {
-      lastModified: Number.isNaN(publishedDate.getTime()) ? now : publishedDate,
-      changeFrequency: "monthly",
-      priority: 0.75,
-    });
+    pushCanonical(`/blog/${blog.slug}`, blog.publishedAt);
   }
 
   return entries;

@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, type MouseEvent } from "react";
 import { ExternalLink, FileText, Phone, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/lib/config/site";
 
@@ -28,6 +31,26 @@ interface LeadSmartEmbedSectionProps {
     | "phone_click_contact";
 }
 
+type GtagWindow = Window & {
+  gtag?: (
+    command: "event",
+    eventName: string,
+    params?: Record<string, string | number | boolean>
+  ) => void;
+};
+
+function trackGtagEvent(
+  eventName: string,
+  params: Record<string, string | number | boolean>
+) {
+  if (typeof window === "undefined") return;
+  const pagePath = window.location.pathname;
+  (window as GtagWindow).gtag?.("event", eventName, {
+    page_path: pagePath,
+    ...params,
+  });
+}
+
 export default function LeadSmartEmbedSection({
   variant = "quote-form",
   id = "request-referral",
@@ -36,6 +59,10 @@ export default function LeadSmartEmbedSection({
   description = "Compare estimate options from independent local plumbing professionals or call our hotline directly for urgent assistance.",
   phoneEvent = "phone_click_content",
 }: LeadSmartEmbedSectionProps) {
+  const sectionRef = useRef<HTMLDivElement | null>(null);
+  const iframeWrapRef = useRef<HTMLDivElement | null>(null);
+  const hasTrackedViewRef = useRef(false);
+
   const isFullForm = variant === "full-form";
   const iframeSrc = isFullForm
     ? LEADSMART_FULL_IFRAME_URL
@@ -44,8 +71,60 @@ export default function LeadSmartEmbedSection({
     ? "Request a Plumbing Estimate"
     : "Get a Free Plumbing Quote";
 
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || hasTrackedViewRef.current) return;
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !hasTrackedViewRef.current) {
+          hasTrackedViewRef.current = true;
+          trackGtagEvent("leadsmart_section_view", {
+            section_id: id,
+            embed_variant: variant,
+          });
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [id, variant]);
+
+  const handlePhoneClick = (placement: "cta_button" | "disclosure_link") => {
+    trackGtagEvent("phone_click", {
+      event_category: "engagement",
+      placement: phoneEvent,
+      cta_source: placement,
+      phone_number: siteConfig.phone,
+    });
+  };
+
+  const handleOutboundClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    trackGtagEvent("leadsmart_outbound_click", {
+      event_category: "lead",
+      section_id: id,
+      embed_variant: variant,
+      destination: "leadsmart_form",
+    });
+
+    if (typeof window === "undefined") return;
+    const targetEl =
+      iframeWrapRef.current ?? document.getElementById("request-referral");
+    if (targetEl && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div
+      ref={sectionRef}
       id={id}
       className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 md:p-10"
     >
@@ -68,7 +147,9 @@ export default function LeadSmartEmbedSection({
         <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
           <a
             href={`tel:${siteConfig.phone}`}
+            data-tracked-call="true"
             data-event={phoneEvent}
+            onClick={() => handlePhoneClick("cta_button")}
             aria-label={`Call Now at ${siteConfig.phoneDisplay}`}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-black text-slate-950 shadow-md shadow-amber-500/20 transition hover:bg-amber-400 active:scale-[0.98] sm:text-base"
           >
@@ -80,6 +161,9 @@ export default function LeadSmartEmbedSection({
             href={LEADSMART_ESTIMATE_URL}
             target="_blank"
             rel="noopener noreferrer"
+            data-event="leadsmart_outbound_click"
+            data-intent="form"
+            onClick={handleOutboundClick}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-500 active:scale-[0.98] sm:text-base"
           >
             <span>Request Same-Day Service</span>
@@ -89,7 +173,7 @@ export default function LeadSmartEmbedSection({
       </div>
 
       {/* Responsive Iframe Wrapper */}
-      <div className="mt-6">
+      <div ref={iframeWrapRef} className="mt-6 scroll-mt-24">
         <div
           className={
             isFullForm
@@ -125,7 +209,9 @@ export default function LeadSmartEmbedSection({
           backups, call{" "}
           <a
             href={`tel:${siteConfig.phone}`}
+            data-tracked-call="true"
             data-event={phoneEvent}
+            onClick={() => handlePhoneClick("disclosure_link")}
             className="font-bold text-slate-800 underline decoration-amber-500 underline-offset-2 hover:text-blue-700"
           >
             {siteConfig.phoneDisplay}

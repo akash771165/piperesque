@@ -28,11 +28,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.website),
   title: {
-    default: "PipeResque | 24/7 Emergency Plumber Dispatch in Houston, TX",
+    default: "24/7 Emergency Plumber Houston TX | PipeResque",
     template: "%s | PipeResque",
   },
   description:
-    "24/7 paid emergency plumbing repair & installation dispatch across Houston, Katy, Sugar Land, Cypress & 16 local areas. Call 877-587-3986 for burst pipes, slab leaks, sewer backups & water heaters.",
+    "Burst pipe, slab leak, sewer backup, or water heater leak in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.",
   applicationName: "PipeResque",
   referrer: "origin-when-cross-origin",
   formatDetection: {
@@ -73,23 +73,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: `${siteConfig.website}/`,
     siteName: "PipeResque",
-    title: "PipeResque | 24/7 Emergency Plumber Dispatch in Houston, TX",
+    title: "24/7 Emergency Plumber Houston TX | PipeResque",
     description:
-      "Call 877-587-3986 for 24/7 paid emergency plumbing dispatch across Greater Houston for burst pipes, slab leaks, sewer backups, gas lines & water heaters.",
+      "Burst pipe, slab leak, sewer backup, or water heater leak in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.",
     images: [
       {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "PipeResque 24/7 Houston Emergency Plumbing Dispatch",
+        alt: "PipeResque 24/7 Houston Emergency Plumbing Referral",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PipeResque | 24/7 Emergency Plumber Dispatch Houston, TX",
+    title: "24/7 Emergency Plumber Houston TX | PipeResque",
     description:
-      "Paid 24/7 emergency plumbing repair & installation dispatch across 16 Greater Houston areas. Call 877-587-3986.",
+      "Burst pipe, slab leak, sewer backup, or water heater leak in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.",
     images: [siteConfig.ogImage],
   },
   icons: {

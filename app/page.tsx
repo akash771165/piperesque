@@ -19,9 +19,9 @@ import HomeFaqAccordion from "@/components/home/HomeFaqAccordion";
 import { siteConfig } from "@/lib/config/site";
 import { buildPageGraphSchema, serializeJsonLdSafe } from "@/lib/seo/graph-schema";
 
-const HOME_TITLE = "24/7 Emergency Plumbing in Houston | PipeResque Local Dispatch";
+const HOME_TITLE = "24/7 Emergency Plumber Houston TX | PipeResque Dispatch";
 const HOME_DESCRIPTION =
-  "Burst pipes, slab leaks, sewer backups, or water heater failures in Houston? Connect directly with a licensed local plumber 24/7—no forms or waiting.";
+  "Burst pipe, slab leak, sewer backup, or water heater failure in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -134,7 +134,7 @@ const COMPARISON_ROWS = [
 ] as const;
 
 const GREATER_HOUSTON_AREAS = [
-  { name: "Houston", href: "/areas/houston-metro" },
+  { name: "Houston", href: "/services/emergency-plumbing" },
   { name: "Katy", href: "/service-areas/katy" },
   { name: "Cypress", href: "/service-areas/cypress" },
   { name: "Sugar Land", href: "/service-areas/sugar-land" },
