@@ -2,16 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
-  Check,
   Droplets,
   Flame,
   MapPin,
   Phone,
   ShieldCheck,
-  Star,
   Waves,
   Wrench,
-  X,
 } from "lucide-react";
 
 import DispatchAvailabilityChecker from "@/components/home/DispatchAvailabilityChecker";
@@ -19,9 +16,9 @@ import HomeFaqAccordion from "@/components/home/HomeFaqAccordion";
 import { siteConfig } from "@/lib/config/site";
 import { buildPageGraphSchema, serializeJsonLdSafe } from "@/lib/seo/graph-schema";
 
-const HOME_TITLE = "24/7 Emergency Plumber Houston TX | PipeResque Dispatch";
+const HOME_TITLE = "Houston Emergency Plumbing Referrals | PipeResque";
 const HOME_DESCRIPTION =
-  "Burst pipe, slab leak, sewer backup, or water heater failure in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.";
+  "Need plumbing help in Greater Houston? Call PipeResque to ask about a referral to an independent plumbing provider. Provider availability and terms vary.";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -39,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: "/images/emergency.webp",
           width: 1200,
           height: 630,
-          alt: "PipeResque 24/7 Emergency Plumbing in Greater Houston, TX",
+          alt: "PipeResque plumbing referral service in Greater Houston, Texas",
         },
       ],
     },
@@ -57,7 +54,7 @@ const CORE_SERVICES = [
     number: "01",
     title: "Water Heaters",
     description:
-      "Standard gas/electric tank and tankless repair, pilot lights, leaking attic drain pans, and same-day replacement.",
+      "Learn about common tank and tankless water heater issues, repair options, and questions to ask an independent provider.",
     href: "/services/gas-water-heater-repair",
     icon: Flame,
     spanClass: "lg:col-span-2",
@@ -66,7 +63,7 @@ const CORE_SERVICES = [
     number: "02",
     title: "Water & Sewer Lines",
     description:
-      "Main water and sewer line repair, trenchless replacement, clay-soil backups, and HD sewer camera inspections.",
+      "Explore common water and sewer line problems, inspection options, and questions to discuss with a plumbing provider.",
     href: "/services/sewer-line-repair",
     icon: Wrench,
     spanClass: "lg:col-span-2",
@@ -75,7 +72,7 @@ const CORE_SERVICES = [
     number: "03",
     title: "Under-Slab Repairs & Leak Detection",
     description:
-      "Non-invasive acoustic slab leak detection, electronic pinpointing, and overhead PEX or copper repiping.",
+      "Information about slab leaks, leak detection, and repair options offered by independent plumbing providers.",
     href: "/services/slab-leak-repair",
     icon: Droplets,
     spanClass: "lg:col-span-2",
@@ -84,7 +81,7 @@ const CORE_SERVICES = [
     number: "04",
     title: "Drain Cleaning & Hydro-Jetting",
     description:
-      "Fast clearing for clogged kitchen and bath drains, yard drains, oak tree roots, and high-pressure hydro-jetting.",
+      "Read about drain blockages, common inspection methods, and options to discuss with an independent provider.",
     href: "/services/drain-cleaning",
     icon: Waves,
     spanClass: "lg:col-span-3",
@@ -93,43 +90,10 @@ const CORE_SERVICES = [
     number: "05",
     title: "General & Gas Plumbing",
     description:
-      "Burst pipe shutoffs, garbage disposals, showers and tubs, natural gas line leak repair, and CenterPoint red-tag safety inspections.",
+      "Guides to common plumbing and gas-line issues. For a suspected gas leak, leave the area and call emergency services or your gas utility first.",
     href: "/services/gas-line-repair",
     icon: ShieldCheck,
     spanClass: "lg:col-span-3",
-  },
-] as const;
-
-const COMPARISON_ROWS = [
-  {
-    feature: "How You Reach a Plumber",
-    piperesque: { ok: true, label: "1-tap direct local call" },
-    franchise: { ok: false, label: "Multi-department phone trees" },
-    forms: { ok: false, label: "Slow forms & delayed callbacks" },
-  },
-  {
-    feature: "24/7 Nights, Weekends & Holidays",
-    piperesque: { ok: true, label: "24/7/365 live dispatch" },
-    franchise: { ok: false, label: "Limited holiday slots" },
-    forms: { ok: false, label: "Next-business-day follow-up" },
-  },
-  {
-    feature: "Privacy & Spam Protection",
-    piperesque: { ok: true, label: "Single local match" },
-    franchise: { ok: true, label: "One company" },
-    forms: { ok: false, label: "Shared across multiple lists" },
-  },
-  {
-    feature: "Greater Houston Suburb Coverage",
-    piperesque: { ok: true, label: "16 Houston & suburb hubs" },
-    franchise: { ok: true, label: "Higher travel fees outside loop" },
-    forms: { ok: false, label: "Unverified local coverage" },
-  },
-  {
-    feature: "Pricing & Scope Clarity",
-    piperesque: { ok: true, label: "Reviewed on-site before work" },
-    franchise: { ok: false, label: "Large corporate overhead" },
-    forms: { ok: false, label: "Inconsistent blind quotes" },
   },
 ] as const;
 
@@ -152,50 +116,26 @@ const GREATER_HOUSTON_AREAS = [
   { name: "The Woodlands", href: "/service-areas/the-woodlands" },
 ] as const;
 
-const HOMEOWNER_REVIEWS = [
-  {
-    name: "Marcus D.",
-    location: "Cypress, TX (77429)",
-    service: "Main Sewer Line Backup",
-    quote:
-      "Both downstairs tubs backed up at 9 PM on a Sunday. One call connected us with a local Cypress plumber who scoped the cleanout, hydro-jetted the oak roots, and restored flow that night.",
-  },
-  {
-    name: "Elena R.",
-    location: "Katy, TX (77494)",
-    service: "Under-Slab Hot Water Leak",
-    quote:
-      "Our tile floor felt warm and the street meter was spinning. The technician pinpointed the copper slab leak acoustically and walked us through an overhead PEX reroute without jackhammering our kitchen.",
-  },
-  {
-    name: "David T.",
-    location: "Sugar Land, TX (77479)",
-    service: "Attic Gas Water Heater Leak",
-    quote:
-      "Water started dripping into our attic drain pan before a holiday weekend. No forms or waiting—we spoke to a live dispatcher, got upfront on-site options, and had hot water back the same afternoon.",
-  },
-] as const;
-
 const HOME_FAQS = [
   {
-    question: "Are local plumbers really available 24/7 including holidays?",
+    question: "Is PipeResque a plumbing contractor?",
     answer:
-      "Yes. Calling (877) 587-3986 connects Greater Houston homeowners 24/7/365—including nights, weekends, freeze events, and holidays—with independent local plumbers accepting emergency dispatch in your area.",
+      "No. PipeResque is a referral service, not a plumbing contractor. Calling the referral line lets you ask whether an independent provider serving your area is available.",
   },
   {
-    question: "Are the plumbers licensed and insured in Texas?",
+    question: "How do I confirm a provider is right for my job?",
     answer:
-      "PipeResque connects callers with independent local plumbing professionals serving Greater Houston. You can confirm the servicing contractor's Texas plumbing license, insurance, and warranty terms directly before authorizing any repair.",
+      "Ask the provider who would perform the work, confirm the provider's Texas license and insurance, and review the scope, price, timing, and warranty directly before authorizing work.",
   },
   {
-    question: "What happens when I call for an emergency?",
+    question: "What happens when I call?",
     answer:
-      "You speak directly with dispatch—no long web forms or automated dead ends. Share your ZIP code and plumbing issue to confirm live local technician availability, estimated arrival window, and on-site diagnostic terms.",
+      "Share your ZIP code and plumbing issue with the referral line. If a participating independent provider is available, ask them directly about coverage, qualifications, response time, and service terms.",
   },
   {
-    question: "Is there any cost to call PipeResque?",
+    question: "Does a call guarantee a provider or a response time?",
     answer:
-      "No. Calling PipeResque is free with zero obligation. All diagnostic fees, repair estimates, and installation pricing are reviewed directly with you by the independent local plumber before work starts.",
+      "No. Provider participation and availability can change. Any service, diagnosis, price, and response-time details come from the independent provider, who you can choose whether to hire.",
   },
 ] as const;
 
@@ -204,8 +144,8 @@ export default function HomePage() {
     pageUrl: "https://www.piperesque.com/",
     pageName: HOME_TITLE,
     description: HOME_DESCRIPTION,
-    serviceName: "24/7 Emergency Plumbing Dispatch in Greater Houston, TX",
-    serviceType: "Emergency Plumbing Repair & Local Referral",
+    serviceName: "Emergency Plumbing Referrals in Greater Houston, TX",
+    serviceType: "Plumbing Referral Service",
     areaServedName: "Greater Houston",
     breadcrumbs: [{ name: "Home", url: "https://www.piperesque.com/" }],
     faqs: [...HOME_FAQS],
@@ -245,10 +185,10 @@ export default function HomePage() {
               Areas
             </a>
             <a
-              href="#reviews"
+              href="#how-it-works"
               className="shrink-0 whitespace-nowrap transition-colors hover:text-white hover:underline underline-offset-4"
             >
-              Reviews
+              How it works
             </a>
             <a
               href="#faq"
@@ -279,17 +219,18 @@ export default function HomePage() {
               <div className="flex flex-col justify-between lg:col-span-7">
                 <div>
                   <p className="text-xs font-semibold tracking-wide text-orange-400 sm:text-sm">
-                    24/7 Emergency Dispatch · Houston, TX
+                    Plumbing referrals · Houston, TX
                   </p>
 
                   <h1 className="mt-4 max-w-2xl text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.3rem]">
-                    24/7 Emergency Plumbing in Houston — Fast Local Dispatch
+                    Plumbing Help in Houston, TX
                   </h1>
 
                   <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
-                    Burst pipes, slab leaks, sewer backups, or water heater
-                    failures. Connect directly with a licensed local plumber—no
-                    forms or waiting.
+                    PipeResque is a referral service. Call to ask whether an
+                    independent plumbing provider may be available for your ZIP
+                    code and issue. The provider confirms service, credentials,
+                    pricing, and timing directly.
                   </p>
 
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -297,11 +238,11 @@ export default function HomePage() {
                       href={`tel:${siteConfig.phone}`}
                       data-tracked-call="true"
                       data-event="phone_click_hero"
-                      aria-label={`Tap to Call 24/7 Now at ${siteConfig.phoneDisplay}`}
+                      aria-label={`Call PipeResque at ${siteConfig.phoneDisplay}`}
                       className="inline-flex min-h-[58px] items-center justify-center gap-3 whitespace-nowrap rounded-xl bg-orange-600 px-8 py-4 text-base font-extrabold text-white shadow-lg shadow-orange-600/30 transition-all duration-150 hover:bg-orange-700 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 sm:text-lg"
                     >
                       <Phone className="h-5 w-5 shrink-0 fill-white" aria-hidden="true" />
-                      <span>Tap to Call 24/7 Now</span>
+                      <span>Call PipeResque</span>
                     </a>
 
                     <span className="font-mono text-sm font-bold tabular-nums text-slate-200 sm:pl-2">
@@ -311,15 +252,15 @@ export default function HomePage() {
 
                   {/* Clean Unboxed Trust Markers */}
                   <p className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-slate-300 sm:text-sm">
-                    <span>24/7/365 Including Holidays</span>
+                    <span>Independent providers</span>
                     <span aria-hidden="true" className="text-slate-600">
                       ·
                     </span>
-                    <span>Licensed &amp; Insured Pros</span>
+                    <span>Provider details confirmed directly</span>
                     <span aria-hidden="true" className="text-slate-600">
                       ·
                     </span>
-                    <span>Upfront Dispatch</span>
+                    <span>Referral line</span>
                   </p>
                 </div>
 
@@ -351,7 +292,7 @@ export default function HomePage() {
                   Core Plumbing Services
                 </p>
                 <h2 className="mt-2 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                  Full-Service Emergency &amp; Residential Plumbing Across Houston
+                  Plumbing guides for common Houston-area issues
                 </h2>
               </div>
 
@@ -419,20 +360,24 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 4. WHY HOMEOWNERS CALL PIPERESQUE (COMPARISON VS. BIG FRANCHISES) */}
-        <section className="border-y border-slate-200 bg-slate-50 py-16 md:py-20">
+        {/* 4. HOW THE REFERRAL WORKS */}
+        <section
+          id="how-it-works"
+          className="border-y border-slate-200 bg-slate-50 py-16 md:py-20"
+        >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <p className="text-xs font-bold tracking-wide text-orange-600">
-                  Why Homeowners Call PipeResque
+                  How it works
                 </p>
                 <h2 className="mt-2 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                  Direct Local Help Without Big-Franchise Friction
+                  A referral line for plumbing requests
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Skip multi-service call trees and slow quote forms—connect
-                  straight to a licensed Greater Houston plumber in one tap.
+                  PipeResque does not perform plumbing work. Independent
+                  providers decide whether they can take a request and set their
+                  own service terms.
                 </p>
               </div>
 
@@ -447,75 +392,34 @@ export default function HomePage() {
               </a>
             </div>
 
-            <div className="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-              <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200">
-                    <th className="px-5 py-4 font-bold text-slate-700">
-                      Comparison Point
-                    </th>
-                    <th className="bg-slate-900 px-5 py-4 font-extrabold text-white">
-                      PipeResque
-                    </th>
-                    <th className="bg-slate-50 px-5 py-4 font-bold text-slate-700">
-                      Giant Multi-Service Franchises
-                    </th>
-                    <th className="bg-slate-50 px-5 py-4 font-bold text-slate-700">
-                      Slow Quote Forms
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {COMPARISON_ROWS.map((row) => (
-                    <tr key={row.feature}>
-                      <td className="px-5 py-4 font-semibold text-slate-900">
-                        {row.feature}
-                      </td>
-                      <td className="bg-slate-900/[0.03] px-5 py-4 font-bold text-slate-900">
-                        <span className="inline-flex items-center gap-2">
-                          <Check
-                            className="h-4 w-4 shrink-0 text-emerald-700"
-                            aria-hidden="true"
-                          />
-                          <span>{row.piperesque.label}</span>
-                        </span>
-                      </td>
-                      <td className="px-5 py-4 text-slate-600">
-                        <span className="inline-flex items-center gap-2">
-                          {row.franchise.ok ? (
-                            <Check
-                              className="h-4 w-4 shrink-0 text-slate-500"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <X
-                              className="h-4 w-4 shrink-0 text-red-600"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span>{row.franchise.label}</span>
-                        </span>
-                      </td>
-                      <td className="px-5 py-4 text-slate-600">
-                        <span className="inline-flex items-center gap-2">
-                          {row.forms.ok ? (
-                            <Check
-                              className="h-4 w-4 shrink-0 text-slate-500"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <X
-                              className="h-4 w-4 shrink-0 text-red-600"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span>{row.forms.label}</span>
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  title: "1. Share the basics",
+                  description:
+                    "Call and share your ZIP code and plumbing issue so the request can be routed appropriately.",
+                },
+                {
+                  title: "2. Check provider availability",
+                  description:
+                    "A participating independent provider may be available. Coverage and response time are not guaranteed.",
+                },
+                {
+                  title: "3. Review before hiring",
+                  description:
+                    "Confirm the contractor, license, insurance, scope, price, and timing directly before authorizing work.",
+                },
+              ].map((step) => (
+                <article
+                  key={step.title}
+                  className="rounded-2xl border border-slate-200 bg-white p-6"
+                >
+                  <h3 className="font-extrabold text-slate-900">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {step.description}
+                  </p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -529,7 +433,7 @@ export default function HomePage() {
                   Greater Houston Service Areas
                 </p>
                 <h2 className="mt-2 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                  Local Emergency Plumbers Across 16 Houston Communities
+                  Plumbing referral information across Greater Houston
                 </h2>
               </div>
 
@@ -566,65 +470,19 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 6. CUSTOMER REVIEWS + SHORT FAQ */}
+        {/* 6. FAQ */}
         <section
-          id="reviews"
+          id="faq"
           className="border-t border-slate-200 bg-slate-50 py-16 md:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-bold tracking-wide text-orange-600">
-                Local Homeowner Experiences
-              </p>
-              <h2 className="mt-2 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                Trusted During Late-Night Leaks &amp; Weekend Backups
-              </h2>
-            </div>
-
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {HOMEOWNER_REVIEWS.map((review) => (
-                <figure
-                  key={review.name}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6"
-                >
-                  <div>
-                    <div
-                      className="flex items-center gap-0.5 text-orange-500"
-                      aria-label="5 out of 5 stars"
-                    >
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className="h-4 w-4 fill-orange-500"
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                    <blockquote className="mt-3 text-sm leading-6 text-slate-700">
-                      &ldquo;{review.quote}&rdquo;
-                    </blockquote>
-                  </div>
-
-                  <figcaption className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                    <span className="font-bold text-slate-900">{review.name}</span>
-                    <span aria-hidden="true"> · </span>
-                    <span>{review.location}</span>
-                    <div className="mt-0.5 font-medium text-slate-600">
-                      {review.service}
-                    </div>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-
-            {/* 4-Question FAQ */}
-            <div id="faq" className="mx-auto mt-16 max-w-3xl">
+            <div className="mx-auto max-w-3xl">
               <div className="text-center">
                 <p className="text-xs font-bold tracking-wide text-orange-600">
-                  Quick Answers
+                  Frequently asked questions
                 </p>
                 <h2 className="mt-2 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                  Emergency Plumbing FAQs
+                  Before you call
                 </h2>
               </div>
 
@@ -634,11 +492,12 @@ export default function HomePage() {
 
               <div className="mt-8 rounded-2xl bg-slate-900 p-6 text-center text-white sm:p-8">
                 <h3 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                  Dealing With a Plumbing Emergency Right Now?
+                  Need plumbing help in Greater Houston?
                 </h3>
                 <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-300">
-                  Tap once to connect directly with 24/7 local Greater Houston
-                  plumbing dispatch—no forms, no waiting.
+                  Call the referral line with your ZIP code and issue. Provider
+                  availability and service terms are confirmed directly by the
+                  independent provider.
                 </p>
                 <a
                   href={`tel:${siteConfig.phone}`}
@@ -647,7 +506,7 @@ export default function HomePage() {
                   className="mt-5 inline-flex min-h-[54px] items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-orange-600 px-8 py-3.5 text-base font-extrabold text-white shadow-lg shadow-orange-600/25 transition-colors hover:bg-orange-700"
                 >
                   <Phone className="h-5 w-5 shrink-0 fill-white" aria-hidden="true" />
-                  <span>Tap to Call {siteConfig.phoneDisplay} Now</span>
+                  <span>Call {siteConfig.phoneDisplay}</span>
                 </a>
               </div>
             </div>
@@ -664,7 +523,7 @@ export default function HomePage() {
                 Pipe<span className="text-orange-500">Resque</span>
               </p>
               <p className="mt-1 text-xs text-slate-400">
-                24/7 Emergency Dispatch · Greater Houston, TX ·{" "}
+                Plumbing referral line · Greater Houston, TX ·{" "}
                 <a
                   href={`tel:${siteConfig.phone}`}
                   className="font-mono font-semibold text-white hover:text-orange-400"
@@ -699,10 +558,9 @@ export default function HomePage() {
               aria-hidden="true"
             />
             <p>
-              PipeResque connects homeowners in Greater Houston with independent
-              licensed plumbing providers. Availability, response times,
-              licensing, pricing, and warranties are provided directly by the
-              independent contractor handling your request. ©{" "}
+              PipeResque is a plumbing referral service that may connect homeowners
+              with independent providers in Greater Houston. Provider availability, credentials, response times, pricing, and warranties
+              must be confirmed directly with the independent contractor. ©{" "}
               {new Date().getFullYear()} PipeResque.
             </p>
           </div>

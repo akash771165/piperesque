@@ -22,16 +22,16 @@ import {
 import { siteConfig } from "@/lib/config/site";
 
 export const metadata: Metadata = {
-  title: "Contact PipeResque | 24/7 Houston Emergency Plumbing Line",
+  title: "Contact PipeResque | Houston Plumbing Referrals",
   description:
-    "Need urgent plumbing help in Houston, TX? Call (877) 587-3986 or request a fast callback online to connect 24/7 with an independent local plumber.",
+    "Contact PipeResque about a plumbing referral in Greater Houston. Independent providers confirm their own coverage, availability, qualifications, and service terms.",
   alternates: {
     canonical: `${siteConfig.website}/contact`,
   },
   openGraph: {
-    title: "Contact PipeResque | 24/7 Houston Emergency Plumbing Line",
+    title: "Contact PipeResque | Houston Plumbing Referrals",
     description:
-      "Need urgent plumbing help in Houston, TX? Call (877) 587-3986 or request a fast callback online to connect 24/7 with an independent local plumber.",
+      "Contact PipeResque about a plumbing referral in Greater Houston. Independent providers confirm their own coverage, availability, qualifications, and service terms.",
     url: `${siteConfig.website}/contact`,
     type: "website",
   },
@@ -53,7 +53,7 @@ export default function ContactPage() {
       <section className="relative overflow-hidden bg-slate-950 py-24 text-white md:py-28">
         <Image
           src="/images/contact.webp"
-          alt="Contact PipeResque 24/7 plumbing referral line in Houston, TX"
+          alt="Contact PipeResque plumbing referral line in Houston, Texas"
           fill
           priority
           sizes="100vw"
@@ -65,7 +65,7 @@ export default function ContactPage() {
         <div className="container-custom relative z-10 text-center">
           <div className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-blue-200">
             <Phone size={14} aria-hidden="true" />
-            24/7 Houston Phone &amp; Callback Routing
+            Houston plumbing referral line
           </div>
 
           <h1 className="mt-6 text-4xl font-black tracking-tight text-white sm:text-5xl md:text-6xl">
@@ -73,10 +73,9 @@ export default function ContactPage() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-slate-300 md:text-xl">
-            Dealing with a burst pipe, sewer backup, slab leak, or leaking water heater in
-            Greater Houston? Call {siteConfig.phoneDisplay} for immediate routing or submit
-            the online callback request form below to connect with an independent local
-            plumbing professional.
+            Need plumbing help in Greater Houston? Call {siteConfig.phoneDisplay} to ask
+            about a referral or use the third-party request form below. Independent
+            providers confirm their own coverage and availability.
           </p>
 
           {/* Primary Phone Call CTA and Secondary Callback Form CTA (no scrapeable email) */}
@@ -122,7 +121,7 @@ export default function ContactPage() {
 
                 <div className="mt-6">
                   <span className="text-xs font-bold uppercase tracking-wider text-amber-900">
-                    Fastest Response • Tap to Call 24/7
+                    Call the referral line
                   </span>
                   <h2 className="mt-1 text-2xl font-black text-slate-900">
                     Direct Phone Referral Line
@@ -135,7 +134,7 @@ export default function ContactPage() {
 
                 <div className="mt-6">
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    24/7 Houston Hotline
+                    Houston referral line
                   </p>
                   <p className="mt-1 text-2xl font-black text-slate-900">
                     {siteConfig.phoneDisplay}
@@ -165,23 +164,23 @@ export default function ContactPage() {
 
                 <div className="mt-6">
                   <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
-                    Scheduled Service &amp; Callbacks
+                    Third-Party Plumbing Request
                   </span>
                   <h2 className="mt-1 text-2xl font-black text-slate-900">
                     Online Service Request Form
                   </h2>
                   <p className="mt-3 text-slate-600 leading-7">
-                    Prefer a callback for a slab leak inspection, sewer camera scope, water heater
-                    replacement, or general inquiry? Submit your ZIP code and issue details below.
+                    Submit the third-party form with your ZIP code and issue details to request
+                    information from an independent provider.
                   </p>
                 </div>
 
                 <div className="mt-6">
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Covered Suburbs &amp; ZIPs
+                    Greater Houston
                   </p>
                   <p className="mt-1 text-base font-bold text-slate-900">
-                    Houston, Cypress, Spring, Katy, Sugar Land &amp; Bellaire
+                    Provider coverage and availability vary by request.
                   </p>
                 </div>
               </div>
@@ -192,7 +191,7 @@ export default function ContactPage() {
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-6 py-3.5 text-base font-bold text-slate-800 transition hover:bg-slate-100"
                 >
                   <ClipboardList size={18} aria-hidden="true" />
-                  Open Callback Form Below
+                  Open Third-Party Form Below
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
@@ -203,7 +202,7 @@ export default function ContactPage() {
           <div id="callback-request" className="mt-12 scroll-mt-24">
             <LeadSmartEmbedSection
               variant="quote-form"
-              heading="Request Plumbing Service or Callback in Houston"
+              heading="Third-Party Plumbing Service Request"
               phoneEvent="phone_click_contact"
             />
           </div>

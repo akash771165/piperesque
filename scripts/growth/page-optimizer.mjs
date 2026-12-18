@@ -84,7 +84,7 @@ export class PageOptimizer {
         // Check 2: Meta Description Length Optimization (> 160 chars)
         if (currentDesc.length > GROWTH_CONFIG.DESCRIPTION_MAX_LENGTH) {
           const kw = (article.seo?.focusKeyword || article.keywords?.[0] || "plumbing service").toLowerCase();
-          const optimizedDesc = `Need ${kw} in Houston? Connect with independent licensed plumbing contractors through PipeResque for prompt, professional service.`;
+          const optimizedDesc = `Need ${kw} in Houston? Call (877) 587-3986 to ask about a referral to an independent provider. Coverage, availability, and terms vary.`;
           
           if (optimizedDesc.length <= GROWTH_CONFIG.DESCRIPTION_MAX_LENGTH) {
             changes.push(`Streamlined meta description from ${currentDesc.length} to ${optimizedDesc.length} chars`);

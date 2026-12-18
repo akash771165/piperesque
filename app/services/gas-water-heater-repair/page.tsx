@@ -27,9 +27,9 @@ import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 const PAGE_PATH = "/services/gas-water-heater-repair";
 const PAGE_URL = `https://www.piperesque.com${PAGE_PATH}`;
 
-const DEFAULT_TITLE = "Gas Water Heater Repair Houston TX | 24/7 Local Plumbers";
+const DEFAULT_TITLE = "Gas Water Heater Information and Referrals | PipeResque";
 const DEFAULT_DESCRIPTION =
-  "No hot water or pilot light out in Houston? Call (877) 587-3986 for 24/7 referral to licensed local gas water heater plumbers for safe same-day repairs.";
+  "Read gas water heater troubleshooting information and ask about independent plumbing providers in Greater Houston. Availability, credentials, and pricing vary.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const override = getPageSeoOverride(PAGE_PATH);
@@ -61,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: "/images/services/water-heater-repair.webp",
           width: 1200,
           height: 630,
-          alt: "24/7 Gas Water Heater Repair in Houston, TX",
+          alt: "Gas water heater information in Houston, TX",
         },
       ],
     },
@@ -114,7 +114,7 @@ const GAS_WATER_HEATER_FAQS: FAQItem[] = [
   {
     question: "Does PipeResque perform gas water heater repairs directly?",
     answer:
-      "No. PipeResque is a transparent 24/7 local referral service that connects Houston, Cypress, Katy, Spring, and Sugar Land homeowners with independent local plumbing professionals. All arrival windows, diagnostic fees, repair quotes, licensing, permits, and warranties are provided directly by the independent contractor.",
+      "No. PipeResque provides plumbing information and referrals to independent providers serving Greater Houston. Availability, credentials, arrival windows, pricing, permits, and warranties must be confirmed directly with the provider.",
   },
 ];
 
@@ -530,7 +530,7 @@ export default function GasWaterHeaterRepairPage() {
             {/* H2 #4: How Our 24/7 Independent Houston Plumber Referral Works */}
             <div>
               <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-                How Our 24/7 Independent Houston Plumber Referral Works
+                How Independent Houston Plumbing Referrals Work
               </h2>
 
               <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
@@ -691,7 +691,7 @@ export default function GasWaterHeaterRepairPage() {
                       href="/services/emergency-plumbing"
                       className="font-semibold text-blue-700 hover:underline"
                     >
-                      24-Hour Emergency Plumber Houston
+                      Emergency Plumbing Referrals in Houston
                     </Link>
                   </li>
                 </ul>

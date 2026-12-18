@@ -28,11 +28,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.website),
   title: {
-    default: "24/7 Emergency Plumber Houston TX | PipeResque",
+    default: "Houston Plumbing Referrals and Guides | PipeResque",
     template: "%s | PipeResque",
   },
   description:
-    "Burst pipe, slab leak, sewer backup, or water heater leak in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.",
+    "PipeResque shares plumbing information and connects Greater Houston visitors with independent service providers. Provider availability, credentials, and pricing vary.",
   applicationName: "PipeResque",
   referrer: "origin-when-cross-origin",
   formatDetection: {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     email: false,
   },
   keywords: [
-    "24/7 emergency plumber Houston",
+    "Houston plumbing referrals",
     "burst pipe repair Houston TX",
     "slab leak detection Houston",
     "sewer line backup hydro jetting Houston",
@@ -73,23 +73,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: `${siteConfig.website}/`,
     siteName: "PipeResque",
-    title: "24/7 Emergency Plumber Houston TX | PipeResque",
+    title: "Houston Plumbing Referrals and Guides | PipeResque",
     description:
-      "Burst pipe, slab leak, sewer backup, or water heater leak in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.",
+      "PipeResque shares plumbing information and connects Greater Houston visitors with independent service providers. Provider availability, credentials, and pricing vary.",
     images: [
       {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "PipeResque 24/7 Houston Emergency Plumbing Referral",
+        alt: "PipeResque Houston Plumbing Referral Information",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "24/7 Emergency Plumber Houston TX | PipeResque",
+    title: "Houston Plumbing Referrals and Guides | PipeResque",
     description:
-      "Burst pipe, slab leak, sewer backup, or water heater leak in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.",
+      "PipeResque shares plumbing information and connects Greater Houston visitors with independent service providers. Provider availability, credentials, and pricing vary.",
     images: [siteConfig.ogImage],
   },
   icons: {

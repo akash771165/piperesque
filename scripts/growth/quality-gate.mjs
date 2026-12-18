@@ -67,6 +67,18 @@ export class QualityGate {
       violations.push("VIOLATION_UNSUPPORTED_PRICING: Independent providers set their own quotes; exact price guarantees are prohibited.");
     }
 
+    // 5. Unverified availability, dispatch, and arrival promises
+    const unsupportedServicePromises = [
+      /\b24\/7(?:\/365)?\s+(?:emergency\s+)?(?:dispatch|service|plumber|plumbing)\b/i,
+      /\b(?:same[- ]day|same day)\s+(?:service|repair|response|arrival|replacement)\b/i,
+      /\b(?:arrival|response)\s+(?:within|in)\s+\d{1,3}\s*(?:minutes?|hours?)\b/i,
+      /\b\d{1,2}\s*[-–]\s*\d{1,2}\s*(?:minutes?|hours?)\b/i,
+      /\b\d+\s+(?:local\s+)?(?:plumbers|plumbing pros|technicians)\b/i,
+    ];
+    if (unsupportedServicePromises.some((pattern) => pattern.test(fullText))) {
+      violations.push("VIOLATION_UNVERIFIED_AVAILABILITY: Remove unverified 24/7, same-day, arrival-time, or provider-count promises. Independent providers confirm availability directly.");
+    }
+
     // If zero-tolerance violations occur, score drops to 0 immediately
     if (violations.length > 0) {
       return {

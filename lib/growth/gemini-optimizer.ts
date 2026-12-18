@@ -44,7 +44,7 @@ const GEMINI_OPTIMIZER_TIMEOUT_MS = 8000;
 
 /**
  * Generates an affiliate-compliant, high-CTR Meta Title (<60 chars) and Meta
- * Description (145-155 chars) for a low-CTR Greater Houston plumbing page using
+ * Description (120-155 chars) for a low-CTR Greater Houston plumbing page using
  * the official `@google/genai` SDK on the server.
  *
  * Strictly falls back to deterministic `buildHighCtrPlumbingMetadata()` when
@@ -102,10 +102,11 @@ export async function generateCompliantSeoMetadataWithGemini(
       "",
       "STRICT COMPLIANCE & FORMAT RULES:",
       "1. Title MUST be 35 to 58 characters (strictly under 60 characters).",
-      "2. Description MUST be 145 to 155 characters and include 'Call (877) 587-3986'.",
+      "2. Description MUST be 120 to 155 characters and include 'Call (877) 587-3986'. Describe PipeResque as a referral service.",
       "3. NEVER use prohibited phrases: 'free estimate', 'best in town', '#1 plumber', 'cheapest', 'lowest price', 'senior discount', 'guaranteed', or any '$' dollar prices.",
-      "4. NEVER claim PipeResque owns a fleet of trucks or holds a plumbing license directly; refer to connecting homeowners with licensed local technicians.",
-      "5. Return valid JSON matching the schema with keys `title` and `description`.",
+      "4. Do not promise 24/7 service, same-day service, immediate dispatch, arrival times, or provider availability. State that independent providers confirm coverage and terms directly.",
+      "5. Do not claim PipeResque employs plumbers, owns service trucks, or holds a plumbing license.",
+      "6. Return valid JSON matching the schema with keys `title` and `description`.",
     ].join("\n");
 
     const timeoutMs = options.timeoutMs ?? GEMINI_OPTIMIZER_TIMEOUT_MS;
@@ -158,7 +159,7 @@ export async function generateCompliantSeoMetadataWithGemini(
     const titleValid =
       candidateTitle.length >= 20 && candidateTitle.length <= 59;
     const descriptionValid =
-      candidateDescription.length >= 145 &&
+      candidateDescription.length >= 120 &&
       candidateDescription.length <= 155 &&
       candidateDescription.includes("(877) 587-3986");
 

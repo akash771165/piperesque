@@ -1,7 +1,7 @@
 export const siteConfig = {
   // Business
   company: "PipeResque",
-  tagline: "24/7 Greater Houston Emergency Plumbing Referral Service",
+  tagline: "Greater Houston Plumbing Referral Service",
 
   // Website
   website: "https://www.piperesque.com",
@@ -66,10 +66,6 @@ export const siteConfig = {
   logo: "/logo.png",
   favicon: "/favicon.ico",
   ogImage: "/images/emergency.webp",
-
-  // Hours
-  openingHours: "Mo-Su 00:00-23:59",
-  emergencyService: true,
 
   // Google
   googleMaps: "",

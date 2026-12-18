@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Clock, MapPin, Phone, ShieldCheck, Wrench } from "lucide-react";
+import { MapPin, Phone, ShieldCheck, Wrench } from "lucide-react";
 import { fireCallTrackingBeacon } from "@/components/CallButton";
 import { siteConfig } from "@/lib/config/site";
 
@@ -25,60 +25,51 @@ type IssueKey =
 const AREAS: {
   key: AreaKey;
   label: string;
-  zips: string;
-  plumbers: number;
-  eta: string;
 }[] = [
-  { key: "houston", label: "Houston", zips: "77002–77098", plumbers: 5, eta: "30–45 mins" },
-  { key: "katy", label: "Katy", zips: "77449, 77450, 77494", plumbers: 3, eta: "35–45 mins" },
-  { key: "cypress", label: "Cypress", zips: "77410, 77429, 77433", plumbers: 3, eta: "35–50 mins" },
-  { key: "sugar-land", label: "Sugar Land", zips: "77478, 77479, 77498", plumbers: 3, eta: "35–50 mins" },
-  { key: "pearland", label: "Pearland", zips: "77581, 77584", plumbers: 3, eta: "35–50 mins" },
-  { key: "spring", label: "Spring", zips: "77373, 77379, 77386", plumbers: 3, eta: "35–50 mins" },
-  { key: "the-woodlands", label: "The Woodlands", zips: "77380–77389", plumbers: 2, eta: "40–55 mins" },
-  { key: "baytown", label: "Baytown", zips: "77520–77523", plumbers: 2, eta: "40–55 mins" },
+  { key: "houston", label: "Houston" },
+  { key: "katy", label: "Katy" },
+  { key: "cypress", label: "Cypress" },
+  { key: "sugar-land", label: "Sugar Land" },
+  { key: "pearland", label: "Pearland" },
+  { key: "spring", label: "Spring" },
+  { key: "the-woodlands", label: "The Woodlands" },
+  { key: "baytown", label: "Baytown" },
 ];
 
 const ISSUES: {
   key: IssueKey;
   label: string;
   serviceSlug: string;
-  truckNote: string;
   shutoffTip: string;
 }[] = [
   {
     key: "water-heater",
     label: "Water Heater",
     serviceSlug: "gas-water-heater-repair",
-    truckNote: "Standard tank & tankless repair, gas valves, and attic leak shutoffs",
     shutoffTip: "Close the cold inlet valve above the tank; evacuate first if smelling gas.",
   },
   {
     key: "water-sewer",
     label: "Water & Sewer Line",
     serviceSlug: "sewer-line-repair",
-    truckNote: "Main line repair, sewer camera inspection & trenchless options",
     shutoffTip: "Stop showers, toilets, and washers immediately during a sewer backup.",
   },
   {
     key: "slab-leak",
     label: "Slab / Leak",
     serviceSlug: "slab-leak-repair",
-    truckNote: "Acoustic slab leak detection, electronic locating & PEX repiping",
     shutoffTip: "Shut off your main water valve near the garage or street meter box.",
   },
   {
     key: "drain-jetting",
     label: "Drain / Hydro-Jet",
     serviceSlug: "drain-cleaning",
-    truckNote: "Motorized drain augering, yard drains & high-pressure hydro-jetting",
     shutoffTip: "Skip chemical drain openers so the technician can clear the line safely.",
   },
   {
     key: "general-gas",
     label: "Burst Pipe / Gas",
     serviceSlug: "gas-line-repair",
-    truckNote: "Burst pipes, disposals, fixtures, gas line repair & safety checks",
     shutoffTip: "For natural gas odor, evacuate & call CenterPoint Energy (713-659-2111) first.",
   },
 ];
@@ -108,14 +99,14 @@ export default function DispatchAvailabilityChecker() {
         <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
           <div>
             <p className="text-xs font-semibold text-orange-600">
-              Check Local Availability
+              Plumbing referral line
             </p>
             <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-slate-900">
-              Estimated Response Near You
+              Tell us what you need
             </h2>
           </div>
           <span className="font-mono text-xs font-semibold tabular-nums text-slate-500">
-            24/7 CST
+            {area.label}
           </span>
         </div>
 
@@ -183,34 +174,18 @@ export default function DispatchAvailabilityChecker() {
           </div>
         </div>
 
-        {/* Live Availability Result */}
+        {/* Selected request and safety information */}
         <div
           aria-live="polite"
           className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 tabular-nums">
-              <CheckCircle2
-                className="h-4 w-4 shrink-0 text-emerald-700"
-                aria-hidden="true"
-              />
-              <span>
-                {area.plumbers} Local Pros Near {area.label}
-              </span>
-            </p>
-            <span className="inline-flex items-center gap-1 font-mono text-xs font-bold tabular-nums text-slate-700">
-              <Clock className="h-3.5 w-3.5 text-orange-600" aria-hidden="true" />
-              Est. {area.eta}
-            </span>
-          </div>
-
-          <p className="mt-2 text-xs leading-5 text-slate-700">
-            <strong className="font-semibold text-slate-900">
-              {issue.label} ({area.zips}):
-            </strong>{" "}
-            {issue.truckNote}.
+          <p className="text-sm font-extrabold text-slate-900">
+            {issue.label} near {area.label}
           </p>
-
+          <p className="mt-2 text-xs leading-5 text-slate-700">
+            Call with your ZIP code to ask whether an independent provider is
+            available. Coverage and response time are not guaranteed.
+          </p>
           <p className="mt-2 border-t border-slate-200 pt-2 text-[11px] leading-4 text-slate-600">
             <strong className="font-semibold text-slate-800">Before calling:</strong>{" "}
             {issue.shutoffTip}
@@ -225,18 +200,18 @@ export default function DispatchAvailabilityChecker() {
           onClick={handleCallClick}
           data-tracked-call="true"
           data-event="phone_click_availability_checker"
-          aria-label={`Call ${siteConfig.phoneDisplay} for ${issue.label} service near ${area.label}`}
+          aria-label={`Call ${siteConfig.phoneDisplay} to ask about ${issue.label} near ${area.label}`}
           className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-orange-600/20 transition-all duration-150 hover:bg-orange-700 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 focus-visible:ring-offset-2 sm:text-base"
         >
           <Phone className="h-4 w-4 shrink-0 fill-white" aria-hidden="true" />
           <span className="truncate">
-            Tap to Call {siteConfig.phoneDisplay} · {area.label}
+            Call about {issue.label} near {area.label}
           </span>
         </a>
 
         <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-500">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          <span>24/7/365 local referral · Live arrival window confirmed on call</span>
+          <span>Independent provider · Confirm coverage and timing directly</span>
         </p>
       </div>
     </div>

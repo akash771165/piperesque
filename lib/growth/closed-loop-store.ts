@@ -1137,9 +1137,8 @@ function inferCityFromPage(pagePath: string): string {
 /**
  * Strictly sanitizes marketing copy, meta titles, and meta descriptions to
  * comply with Pay-Per-Call & Affiliate network policies:
- * - Strips/replaces unsubstantiated superlatives & restricted claims
- *   ("free estimate(s)", "best in town", "#1 plumber", "cheapest",
- *   "lowest price(s)", "senior discount(s)", "guaranteed").
+ * - Strips/replaces unsubstantiated availability, timing, and superlative claims.
+ * - Removes restricted incentives and pricing from marketing metadata.
  * - Strips all `$` dollar pricing mentions (e.g., "$99", "$50 off", "$75/hr").
  */
 export function enforceAffiliateCompliance(text: string): string {
@@ -1148,38 +1147,21 @@ export function enforceAffiliateCompliance(text: string): string {
   }
 
   let cleaned = text
-    // Replace "free estimate(s)" (including truncated "free estimat...") with compliant phrasing
-    .replace(
-      /\b(?:get|request)\s+(?:a\s+)?free\s+estimat\w*\b/gi,
-      "request same-day service"
-    )
-    .replace(/\b(?:&|and)\s+free\s+estimat\w*\b/gi, "& same-day service")
-    .replace(/\bor\s+(?:a\s+)?free\s+estimat\w*\b/gi, "or same-day service")
-    .replace(/\bfree\s+estimat\w*\b/gi, "same-day service")
-    // Strip/replace unsubstantiated superlatives & prohibited affiliate claims
-    .replace(/\bbest\s+in\s+town\b/gi, "local")
-    .replace(
-      /#\s*1\s+(?:rated\s+)?(?:plumber|plumbers|plumbing(?:\s+company|\s+service|\s+services)?)\b/gi,
-      "local licensed plumbers"
-    )
-    .replace(/\bcheapest\b/gi, "fast local")
-    .replace(/\blowest\s+prices?\b/gi, "local service")
+    .replace(/\b(?:get|request)\s+(?:a\s+)?free\s+estimat\w*\b/gi, "request a plumbing referral")
+    .replace(/\bfree\s+estimat\w*\b/gi, "plumbing referral information")
+    .replace(/\b(?:24[- ]?hour|24\/7(?:\/365)?)\s+(?:emergency\s+)?(?:plumber|plumbers|dispatch|service|response|availability)\b/gi, "plumbing referral information")
+    .replace(/\b(?:same[- ]day|same day|immediate|rapid|fast)\s+(?:service|response|dispatch|arrival|repair)\b/gi, "provider availability")
+    .replace(/\b(?:arrival|response)\s+(?:within|in)\s+\d{1,3}\s*(?:minutes?|hours?)\b/gi, "provider response time")
+    .replace(/\bbest\s+in\s+town\b/gi, "plumbing referral service")
+    .replace(/#\s*1\s+(?:rated\s+)?(?:plumber|plumbers|plumbing(?:\s+company|\s+service|\s+services)?)\b/gi, "plumbing referral information")
+    .replace(/\bcheapest\b/gi, "service options")
+    .replace(/\blowest\s+prices?\b/gi, "service options")
     .replace(/\b(?:with\s+|for\s+|&\s+|and\s+)?senior\s+discounts?\b/gi, "")
     .replace(/\bguaranteed\b/gi, "")
-    // Strip dollar pricing expressions (e.g. "only $99", "save $50 off", "$79.99/hr", "$49+")
-    .replace(
-      /(?:\b(?:only|just|from|starting\s+at|save|up\s+to|for)\s+)?\$\s*\d[\d,]*(?:\.\d{1,2})?(?:\s*(?:\+|off|flat(?:\s+rate)?|per\s+\w+|\/(?:hr|hour|visit|call|service)))?/gi,
-      ""
-    )
-    // Strip any stray dollar signs remaining in marketing copy
+    .replace(/(?:\b(?:only|just|from|starting\s+at|save|up\s+to|for)\s+)?\$\s*\d[\d,]*(?:\.\d{1,2})?(?:\s*(?:\+|off|flat(?:\s+rate)?|per\s+\w+|\/(?:hr|hour|visit|call|service)))?/gi, "")
     .replace(/\$/g, "");
 
-  // Clean up duplicate phrases and punctuation artifacts left after stripping
   cleaned = cleaned
-    .replace(
-      /\bsame-day service(?:\s*(?:&|and|,)\s*same-day service)+\b/gi,
-      "same-day service"
-    )
     .replace(/\s*&\s*(?=[.,!?;:]|$)/g, "")
     .replace(/\s*\b(?:and|or|with|for)\s*(?=[.,!?;:]|$)/gi, "")
     .replace(/\|\s*\|/g, "|")
@@ -1194,9 +1176,8 @@ export function enforceAffiliateCompliance(text: string): string {
 }
 
 /**
- * Generates an upgraded, high-CTR emergency Houston plumbing Meta Title (<60 chars)
- * & Meta Description (145-155 chars) template for pages with impressions > 100
- * and CTR < 2.5%, strictly sanitized via `enforceAffiliateCompliance`.
+ * Generates a short Houston plumbing referral title and a transparent
+ * description for low-CTR pages, without inventing service hours or ETAs.
  */
 export function buildHighCtrPlumbingMetadata(metric: GscPageMetric): {
   title: string;
@@ -1204,66 +1185,21 @@ export function buildHighCtrPlumbingMetadata(metric: GscPageMetric): {
 } {
   const serviceLabel = inferServiceFromPage(metric.page);
   const cityLabel = inferCityFromPage(metric.page);
-  const cleanQuery = enforceAffiliateCompliance(
-    sanitizeText(metric.topQuery, 70, "")
+  const title = sanitizeText(
+    `${serviceLabel} ${cityLabel}, TX | PipeResque Referral`,
+    60,
+    `${serviceLabel} ${cityLabel}, TX`
   );
-
-  const cityPattern = new RegExp(
-    `\\b(${cityLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|houston|tx|texas|near me|cost|price|pricing)\\b`,
-    "gi"
-  );
-  const strippedQuery = cleanQuery
-    .replace(cityPattern, " ")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-  const queryTitle = strippedQuery ? titleCase(strippedQuery) : serviceLabel;
-
-  const focusTopic =
-    queryTitle && queryTitle.length >= 6 && queryTitle.length <= 24
-      ? queryTitle
-      : serviceLabel;
-
-  const titleCandidates = [
-    `24/7 ${focusTopic} ${cityLabel}, TX | Fast Dispatch`,
-    `24/7 ${serviceLabel} ${cityLabel}, TX | Fast Dispatch`,
-    `24/7 ${serviceLabel} ${cityLabel}, TX | Call Now`,
-    `${serviceLabel} ${cityLabel}, TX | PipeResque`,
-  ].map((candidate) => enforceAffiliateCompliance(candidate));
-
-  const selectedTitle =
-    titleCandidates.find((candidate) => candidate.length <= 60) ??
-    enforceAffiliateCompliance(`${serviceLabel} ${cityLabel}, TX`).slice(0, 60);
-
-  const topicLower = focusTopic.toLowerCase();
   const serviceLower = serviceLabel.toLowerCase();
-  const descriptionCandidates = [
-    `Need fast ${topicLower} in ${cityLabel}, TX? Connect for 24/7 emergency dispatch & same-day service with licensed local technicians. Call (877) 587-3986 now.`,
-    `Need fast ${topicLower} in ${cityLabel}, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.`,
-    `Need fast ${topicLower} in ${cityLabel}, TX? 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986.`,
-    `Need ${serviceLower} in ${cityLabel}, TX? Connect for 24/7 emergency dispatch & same-day service with licensed local technicians. Call (877) 587-3986 now.`,
-    `Need ${serviceLower} in ${cityLabel}, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.`,
-    `24/7 ${serviceLower} in ${cityLabel}, TX. Fast local response & same-day service from licensed local technicians in Houston & nearby areas. Call (877) 587-3986.`,
-  ].map((candidate) => enforceAffiliateCompliance(candidate));
-
-  const idealDescription =
-    descriptionCandidates.find(
-      (candidate) => candidate.length >= 145 && candidate.length <= 155
-    ) ??
-    descriptionCandidates.find((candidate) => candidate.length <= 155) ??
-    enforceAffiliateCompliance(
-      `Need ${serviceLower} in ${cityLabel}, TX? 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.`
-    );
+  const description =
+    `Need ${serviceLower} in ${cityLabel}, TX? Call (877) 587-3986 about a referral. Independent providers confirm coverage and availability.`;
 
   return {
-    title: sanitizeText(
-      enforceAffiliateCompliance(selectedTitle),
-      60,
-      `24/7 ${serviceLabel} ${cityLabel}, TX | Call Now`
-    ),
+    title: enforceAffiliateCompliance(title),
     description: sanitizeText(
-      enforceAffiliateCompliance(idealDescription),
+      enforceAffiliateCompliance(description),
       155,
-      `Need ${serviceLower} in ${cityLabel}, TX? Get 24/7 emergency dispatch & same-day service from licensed local technicians. Call (877) 587-3986 now.`
+      `Call (877) 587-3986 about ${serviceLower} in ${cityLabel}, TX. Independent providers confirm service coverage and availability.`
     ),
   };
 }

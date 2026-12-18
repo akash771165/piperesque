@@ -54,9 +54,9 @@ function trackGtagEvent(
 export default function LeadSmartEmbedSection({
   variant = "quote-form",
   id = "request-referral",
-  eyebrow = "Free Online Plumbing Estimate",
-  heading = "Get a Free Plumbing Quote in Houston",
-  description = "Compare estimate options from independent local plumbing professionals or call our hotline directly for urgent assistance.",
+  eyebrow = "Third-Party Service Request Form",
+  heading = "Request Plumbing Information",
+  description = "This form is provided by Lead Smart. Independent providers decide whether to respond and confirm availability, qualifications, pricing, and service terms directly.",
   phoneEvent = "phone_click_content",
 }: LeadSmartEmbedSectionProps) {
   const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -69,7 +69,7 @@ export default function LeadSmartEmbedSection({
     : LEADSMART_QUOTE_IFRAME_URL;
   const iframeTitle = isFullForm
     ? "Request a Plumbing Estimate"
-    : "Get a Free Plumbing Quote";
+    : "Third-Party Plumbing Request Form";
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -166,7 +166,7 @@ export default function LeadSmartEmbedSection({
             onClick={handleOutboundClick}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-500 active:scale-[0.98] sm:text-base"
           >
-            <span>Request Same-Day Service</span>
+            <span>Open Service Request Form</span>
             <ExternalLink size={16} aria-hidden="true" />
           </a>
         </div>

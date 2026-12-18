@@ -13,14 +13,14 @@ import { services } from "@/lib/data/services";
 
 const SERVICES_HUB_FAQS: FAQItem[] = [
   {
-    question: "Which plumbing services are available across Houston and surrounding areas?",
+    question: "What plumbing topics does PipeResque cover?",
     answer:
-      "PipeResque connects property owners across Greater Houston with independent licensed local technicians for 24/7 emergency plumbing, sewer line repair, hydro-jetting, drain cleaning, slab leak detection, water heater repair, expansion tank repair, and pipe replacement.",
+      "PipeResque publishes information about common plumbing issues and may refer property owners to independent providers. Each provider decides what work it offers and where it operates.",
   },
   {
-    question: "How quickly can I connect with a licensed local plumber for urgent repairs?",
+    question: "How do I ask whether a provider is available?",
     answer:
-      "Call (877) 587-3986 anytime for 24/7 emergency dispatch routing to independent plumbing professionals serving Houston, Katy, Cypress, Sugar Land, Spring, Pearland, and nearby communities. Same-day arrival windows depend on live contractor availability.",
+      "Call (877) 587-3986 with your ZIP code and issue to ask whether a participating independent provider may be available. Coverage and response times vary and are confirmed by the provider.",
   },
   {
     question: "How is pricing determined for plumbing repairs in Houston, TX?",
@@ -30,7 +30,7 @@ const SERVICES_HUB_FAQS: FAQItem[] = [
   {
     question: "What should I do before a plumber arrives for an active water leak or sewer backup?",
     answer:
-      "Shut off the nearest fixture supply valve or main water shutoff valve if safe to reach, pause appliances during a sewer backup, avoid caustic chemical drain cleaners, and call (877) 587-3986 for fast local response.",
+      "If safe, shut off the nearest fixture valve or main water valve, pause water use during a sewer backup, and avoid mixing chemical drain cleaners. For gas odor, leave and contact emergency services or your gas utility first.",
   },
   {
     question: "Does PipeResque perform plumbing repairs directly?",
@@ -40,9 +40,9 @@ const SERVICES_HUB_FAQS: FAQItem[] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Plumbing Services in Houston, TX",
+  title: "Houston Plumbing Guides & Referrals | PipeResque",
   description:
-    "Find fast plumbing assistance in Houston for emergency plumbing, drain cleaning, leak detection, water heaters, and sewer repair. Call (877) 587-3986.",
+    "Explore Houston plumbing guides and call PipeResque to ask about a referral to an independent provider. Availability and service terms vary.",
   keywords: [
     "Houston Plumber",
     "Emergency Plumber Houston",

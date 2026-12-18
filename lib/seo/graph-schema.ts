@@ -26,12 +26,12 @@ export interface PageGraphSchemaInput {
 }
 
 const SITE_ORIGIN = "https://www.piperesque.com";
-const DISPATCH_PHONE = "+1-877-587-3986";
+const REFERRAL_PHONE = "+1-877-587-3986";
 
 /**
  * Builds a single consolidated Schema.org `@graph` JSON-LD document combining:
- * - `Plumber` (local referral & emergency dispatch network entity)
- * - `Service` (service-specific or area-specific plumbing dispatch)
+ * - `Organization` (the plumbing referral service)
+ * - `Service` (service-specific referral information)
  * - `BreadcrumbList` (canonical hierarchy)
  * - `FAQPage` (rich snippet Q&A)
  * - Optional `Article` (for linkable research reports like the 2026 Houston Cost Guide)
@@ -41,7 +41,7 @@ export function buildPageGraphSchema(input: PageGraphSchemaInput): Record<string
     ? input.pageUrl
     : `${SITE_ORIGIN}${input.pageUrl.startsWith("/") ? input.pageUrl : `/${input.pageUrl}`}`;
 
-  const plumberId = `${SITE_ORIGIN}/#plumber`;
+  const organizationId = `${SITE_ORIGIN}/#organization`;
   const serviceId = `${canonicalUrl}#service`;
   const breadcrumbId = `${canonicalUrl}#breadcrumb`;
   const faqId = `${canonicalUrl}#faq`;
@@ -67,58 +67,35 @@ export function buildPageGraphSchema(input: PageGraphSchemaInput): Record<string
 
   const graph: Record<string, unknown>[] = [
     {
-      "@type": "Plumber",
-      "@id": plumberId,
-      name: "PipeResque — Houston Plumbing Dispatch Referral",
+      "@type": "Organization",
+      "@id": organizationId,
+      name: "PipeResque",
       url: SITE_ORIGIN,
-      telephone: DISPATCH_PHONE,
-      priceRange: "$$",
+      telephone: REFERRAL_PHONE,
       image: `${SITE_ORIGIN}/images/emergency.webp`,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Houston",
-        addressRegion: "TX",
-        addressCountry: "US",
-      },
       areaServed: areaServedNodes,
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-          ],
-          opens: "00:00",
-          closes: "23:59",
-        },
-      ],
       description:
-        "24/7 Houston emergency plumbing referral & consumer connection line connecting homeowners with independent licensed local plumbers via Plumbing Work Pros (Leads Smart Inc.).",
+        "PipeResque is a plumbing referral and information service. Independent providers determine whether to accept a request and set their own qualifications, availability, pricing, and service terms.",
     },
     {
       "@type": "Service",
       "@id": serviceId,
       name: input.serviceName || input.pageName,
-      serviceType: input.serviceType || "Emergency Plumbing Repair & Dispatch",
+      serviceType: input.serviceType || "Plumbing Referral Information",
       description: input.description,
       url: canonicalUrl,
       provider: {
-        "@id": plumberId,
+        "@id": organizationId,
       },
       areaServed: areaServedNodes,
       availableChannel: {
         "@type": "ServiceChannel",
         servicePhone: {
           "@type": "ContactPoint",
-          telephone: DISPATCH_PHONE,
-          contactType: "Emergency Dispatch",
+          telephone: REFERRAL_PHONE,
+          contactType: "Customer Referral",
           areaServed: "US-TX",
-          availableLanguage: ["English", "Spanish"],
+          availableLanguage: ["English"],
         },
       },
     },
@@ -165,7 +142,7 @@ export function buildPageGraphSchema(input: PageGraphSchemaInput): Record<string
         url: SITE_ORIGIN,
       },
       publisher: {
-        "@id": plumberId,
+        "@id": organizationId,
       },
       mainEntityOfPage: {
         "@type": "WebPage",

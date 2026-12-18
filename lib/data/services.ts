@@ -42,10 +42,10 @@ export const services: Service[] = [
 
     shortTitle: "Emergency Plumbing",
 
-    seoTitle: "24-Hour Emergency Plumber Houston | Rapid Burst Pipe Help",
+    seoTitle: "Houston Emergency Plumbing Referrals | PipeResque",
 
     metaDescription:
-      "Burst pipe, active leak, or sewage backup in Houston, TX? Connect directly with an independent 24/7 local emergency plumber now. Call (877) 587-3986.",
+      "Burst pipe or sewer backup in Houston? Call PipeResque to ask about a referral to an independent provider. Coverage and availability vary.",
 
     keywords: [
       "emergency plumbing houston tx",
@@ -59,10 +59,10 @@ export const services: Service[] = [
     heroTitle: "Emergency Plumbing Services in Houston, TX",
 
     heroDescription:
-      "Urgent assistance connecting Houston and Cypress homeowners with independent licensed plumbing contractors for burst pipes, active flooding, and sewer backups.",
+      "Call PipeResque to ask whether an independent plumbing provider may be available for a Houston-area request. Provider terms are confirmed directly.",
 
     description:
-      "Emergency plumbing problems can cause severe water damage and property disruption. PipeResque connects you with independent licensed plumbing contractors who can evaluate burst supply lines, sewer overflows, and active flooding across Greater Houston.",
+      "PipeResque is a referral service, not a plumbing contractor. It provides information about common emergencies and may refer callers to an independent provider.",
 
     benefits: [
       "Urgent Phone Referral Matching",
@@ -294,10 +294,10 @@ export const services: Service[] = [
 
     shortTitle: "Sewer Line Repair",
 
-    seoTitle: "Sewer Line Repair Houston TX | Backup & Trenchless Help",
+    seoTitle: "Sewer Line Repair Houston, TX | Referral Information",
 
     metaDescription:
-      "Sewer backup, root intrusion, or shifted clay-soil main line in Houston, TX? Connect 24/7 with an independent sewer repair pro. Call (877) 587-3986.",
+      "Learn about sewer-line symptoms and options in Houston. Call PipeResque to ask about an independent-provider referral; availability varies.",
 
     keywords: [
       "sewer line repair houston tx",
@@ -312,10 +312,10 @@ export const services: Service[] = [
     heroTitle: "Emergency Sewer Line Repair & Replacement in Houston, TX",
 
     heroDescription:
-      "Connect with independent Houston and Cypress plumbing contractors specializing in emergency sewer stoppages, video camera inspections, hydro-jetting, and pipe replacement.",
+      "Read about sewer-line issues and repair options, then call to ask whether an independent provider serving your ZIP code may be available.",
 
     description:
-      "Sewer line problems can cause raw wastewater to back up into bathtubs, toilets, and floor drains. Houston's expansive clay soil and mature tree roots often crack or belly underground sewer laterals. PipeResque connects you with independent licensed contractors for camera evaluations, hydro-jetting, trenchless CIPP lining, and excavation.",
+      "Sewer line problems can cause wastewater to back up into tubs, toilets, and floor drains. This guide covers common signs and options to discuss with a plumbing provider.",
 
     benefits: [
       "High-Definition Video Camera Inspections",

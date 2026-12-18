@@ -14,9 +14,9 @@ import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
 import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 
 const DEFAULT_EMERGENCY_TITLE =
-  "24-Hour Emergency Plumber Houston | Rapid Burst Pipe Help";
+  "Houston Emergency Plumbing Referrals | PipeResque";
 const DEFAULT_EMERGENCY_DESCRIPTION =
-  "Burst pipe, active leak, or sewage backup in Houston, TX? Connect directly with an independent 24/7 local emergency plumber now. Call (877) 587-3986.";
+  "Burst pipe or sewer backup in Houston? Call PipeResque to ask about a referral to an independent plumbing provider. Availability and terms vary.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const override = getPageSeoOverride("/services/emergency-plumbing");
@@ -61,9 +61,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const EMERGENCY_PLUMBING_FAQS: FAQItem[] = [
   {
-    question: "How do I reach a 24-hour emergency plumber in Houston, TX right now?",
+    question: "How do I ask about an emergency plumbing referral in Houston?",
     answer:
-      "Call our 24/7 local referral line at (877) 587-3986 or submit the callback form below to connect directly with an independent Houston emergency plumber serving Greater Houston, Cypress, Katy, Spring, and Sugar Land. Independent providers confirm their own arrival windows, diagnostic fees, and repair terms directly.",
+      "Call PipeResque at (877) 587-3986 or use the third-party request form below. Independent providers decide whether they can take a request and confirm coverage, qualifications, timing, and service terms directly.",
   },
   {
     question: "What should I do immediately for a burst pipe in Houston?",
@@ -102,8 +102,8 @@ export default function EmergencyPlumbingPage() {
     <main className="overflow-x-hidden bg-white">
       <PlumbingJsonLd
         pageUrl="https://www.piperesque.com/services/emergency-plumbing"
-        serviceName="24-Hour Emergency Plumber & Burst Pipe Referral in Houston, TX"
-        serviceType="Emergency Plumbing"
+        serviceName="Emergency Plumbing Referral Information in Houston, TX"
+        serviceType="Plumbing Referral Information"
         description={DEFAULT_EMERGENCY_DESCRIPTION}
         areaServed={["Houston", "Cypress", "Katy", "Spring", "Sugar Land"]}
         breadcrumbs={[
