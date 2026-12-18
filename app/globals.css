@@ -59,6 +59,8 @@
 ========================================================= */
 
 :root {
+  --font-jakarta: "Arial";
+  --font-jetbrains-mono: ui-monospace;
   /* Brand */
   --brand-blue: #0b5fff;
   --brand-blue-dark: #0848c7;
