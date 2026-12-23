@@ -14,9 +14,9 @@ import { getPageSeoOverride } from "@/lib/growth/closed-loop-store";
 import { mergeCompliantFaqs } from "@/lib/seo/gsc-faqs";
 
 const DEFAULT_EMERGENCY_TITLE =
-  "24-Hour Emergency Plumber Houston | Rapid Burst Pipe Help";
+  "Emergency Plumber Help in Houston, TX";
 const DEFAULT_EMERGENCY_DESCRIPTION =
-  "Burst pipe, active leak, or sewage backup in Houston, TX? Connect directly with an independent 24/7 local emergency plumber now. Call (877) 587-3986.";
+  "Burst pipe, leak or sewer backup in Houston? Call PipeResque to request a referral to an independent local plumber.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const override = getPageSeoOverride("/services/emergency-plumbing");
