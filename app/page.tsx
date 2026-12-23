@@ -19,9 +19,9 @@ import HomeFaqAccordion from "@/components/home/HomeFaqAccordion";
 import { siteConfig } from "@/lib/config/site";
 import { buildPageGraphSchema, serializeJsonLdSafe } from "@/lib/seo/graph-schema";
 
-const HOME_TITLE = "24/7 Emergency Plumber Houston TX | PipeResque Dispatch";
+const HOME_TITLE = "Find a Plumber in Houston, TX | PipeResque";
 const HOME_DESCRIPTION =
-  "Burst pipe, slab leak, sewer backup, or water heater failure in Greater Houston? Connect 24/7 with an independent local plumber. Call (877) 587-3986.";
+  "Need help with a leak, sewer backup or water heater? Call PipeResque to request a referral to an independent local plumber in Greater Houston.";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: "/images/emergency.webp",
           width: 1200,
           height: 630,
-          alt: "PipeResque 24/7 Emergency Plumbing in Greater Houston, TX",
+          alt: "PipeResque plumbing referrals in Greater Houston, TX",
         },
       ],
     },
