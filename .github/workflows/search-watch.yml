@@ -1,0 +1,88 @@
+name: Daily public SEO checks
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/search-watch.yml']
+permissions:
+  contents: read
+concurrency: public-search-watch
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check public HTML without scripts, tracking, credentials or writes
+        run: |
+          python3 - <<'PY'
+          import datetime, os, time, re, html, urllib.request as u, xml.etree.ElementTree as ET
+          from urllib.parse import urlsplit
+          from html.parser import HTMLParser
+          base = 'https://www.piperesque.com'
+          priority = ['/', '/location/houston', '/location/houston/emergency-plumbing',
+                      '/service-areas/cypress', '/location/cypress/pipe-repair',
+                      '/location/richmond/emergency-plumbing', '/location/katy/water-heater-repair',
+                      '/services/gas-water-heater-repair', '/location/richmond/water-heater-repair']
+          class Direct(u.HTTPRedirectHandler):
+              def redirect_request(self, *args): return None
+          client = u.build_opener(Direct)
+          def fetch(path):
+              req = u.Request(base+path,headers={'User-Agent':'PipeResque-Site-Health/1.0'})
+              with client.open(req,timeout=10) as r:
+                  if r.status != 200: raise ValueError(r.status)
+                  return r.read(3000000).decode('utf-8','replace'),r.headers.get('X-Robots-Tag','')
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.h1=0
+                  self.phone=False
+                  self.canonical=[]
+                  self.desc=''
+                  self.robots=''
+                  self.title=''
+                  self.in_title=False
+              def handle_starttag(self,t,a):
+                  d=dict(a)
+                  if t=='title': self.in_title=True
+                  if t=='h1': self.h1+=1
+                  if t=='a' and d.get('href')=='tel:+18775873986': self.phone=True
+                  if t=='link' and d.get('rel')=='canonical': self.canonical.append(d.get('href'))
+                  if t=='meta' and d.get('name')=='description': self.desc=d.get('content') or ''
+                  if t=='meta' and d.get('name') in ('robots','googlebot'): self.robots+=d.get('content') or ''
+              def handle_endtag(self,t):
+                  if t=='title': self.in_title=False
+              def handle_data(self,data):
+                  if self.in_title: self.title+=data
+          errors=[]
+          robots=fetch('/robots.txt')[0]
+          if base+'/sitemap.xml' not in robots: errors.append('Missing sitemap directive')
+          root=ET.fromstring(fetch('/sitemap.xml')[0])
+          paths=[urlsplit(e.text).path for e in root.findall('{*}url/{*}loc') if e.text and e.text.startswith(base+'/')]
+          if not paths: raise ValueError('No local sitemap pages')
+          if len(paths)!=len(set(paths)): errors.append('Duplicate sitemap URLs')
+          pool=sorted(set(p for p in paths if re.fullmatch(r'/(?:services|service-areas|location|blog)/[a-z0-9/-]+',p)) - set(priority))
+          day=datetime.datetime.now(datetime.timezone.utc).date().toordinal()
+          batch=[pool[(day*12+i)%len(pool)] for i in range(min(12,len(pool)))]
+          seen={}
+          for p in priority+batch:
+              time.sleep(1)
+              try:
+                  body,header=fetch(p)
+                  doc=Page()
+                  doc.feed(body)
+                  checks={'missing title':not doc.title.strip(),'missing description':not doc.desc.strip(),
+                          'canonical mismatch':doc.canonical!=[base+p], 'H1 count':doc.h1!=1,
+                          'noindex':'noindex' in (doc.robots+header).lower(),
+                          'phone link missing':p in priority and not doc.phone,
+                          'not in sitemap':p not in paths,
+                          'duplicate title in sample':doc.title in seen}
+                  seen[doc.title]=p
+                  errors.extend(p+' '+msg for msg,bad in checks.items() if bad)
+              except Exception as e:
+                  errors.append(p+' '+str(getattr(e,'code',type(e).__name__)))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              print('Checked',len(priority+batch),'pages from',len(paths),'sitemap entries. Findings:',len(errors),file=out)
+              for msg in errors: print('- '+html.escape(msg),file=out)
+          if errors: raise SystemExit('Review findings in the job summary')
+          PY
