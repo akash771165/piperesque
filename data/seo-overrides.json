@@ -403,13 +403,13 @@
     },
     "/location/richmond/emergency-plumbing": {
       "page": "/location/richmond/emergency-plumbing",
-      "title": "24/7 Emergency Plumber Richmond TX | Burst Pipe & Leaks",
-      "description": "Burst pipe, active leak, or sewer backup in Richmond, TX (77406, 77469)? Connect 24/7 with an independent local emergency plumber. Call (877) 587-3986.",
+      "title": "Emergency Plumber in Richmond, TX | Burst Pipes & Backups",
+      "description": "Burst pipe, overflowing toilet or sewer backup in Richmond, TX? Call (877) 587-3986 for a plumber referral. Ask about arrival time and after-hours fees.",
       "topQuery": "emergency plumber richmond tx",
       "previousCtr": 0,
-      "impressions": 37,
-      "position": 10.95,
-      "optimizedAt": "2026-12-09T05:00:00.000Z"
+      "impressions": 39,
+      "position": 10.67,
+      "optimizedAt": "2026-12-25T05:45:24.771Z"
     },
     "/blog/high-water-bill-hidden-leak-houston": {
       "page": "/blog/high-water-bill-hidden-leak-houston",
@@ -430,6 +430,46 @@
       "impressions": 14,
       "position": 9.4,
       "optimizedAt": "2026-12-06T04:55:00.000Z"
+    },
+    "/location/cypress/pipe-repair": {
+      "page": "/location/cypress/pipe-repair",
+      "title": "Water Line & Pipe Repair in Cypress, TX",
+      "description": "Wet yard, low pressure or an unexplained water bill in Cypress? Ask about main water line leak detection and repair options. Call (877) 587-3986 for a referral.",
+      "topQuery": "",
+      "impressions": 101,
+      "position": 40.88,
+      "previousCtr": 0,
+      "optimizedAt": "2026-12-25T05:45:24.771Z"
+    },
+    "/services/gas-water-heater-repair": {
+      "page": "/services/gas-water-heater-repair",
+      "title": "Gas Water Heater Repair in Houston, TX | Pilot Light Issues",
+      "description": "No hot water or a pilot light that keeps going out? Review common gas water heater problems and call (877) 587-3986 for a Houston plumber referral.",
+      "topQuery": "",
+      "impressions": 38,
+      "position": 18.55,
+      "previousCtr": 0,
+      "optimizedAt": "2026-12-25T05:45:24.771Z"
+    },
+    "/location/katy/water-heater-repair": {
+      "page": "/location/katy/water-heater-repair",
+      "title": "Water Heater Repair in Katy, TX | Leaks & No Hot Water",
+      "description": "Water in the drain pan or showers turning cold in Katy, TX? Compare repair and replacement options and ask a local plumber about diagnostic fees.",
+      "topQuery": "",
+      "impressions": 71,
+      "position": 25.45,
+      "previousCtr": 0,
+      "optimizedAt": "2026-12-25T05:45:24.771Z"
+    },
+    "/location/richmond/water-heater-repair": {
+      "page": "/location/richmond/water-heater-repair",
+      "title": "Water Heater Repair in Richmond, TX | Gas & Electric",
+      "description": "No hot water in Richmond, TX? Have the heater type, age and symptoms ready when you call (877) 587-3986 for an independent plumber referral.",
+      "topQuery": "",
+      "impressions": 29,
+      "position": 20.52,
+      "previousCtr": 0,
+      "optimizedAt": "2026-12-25T05:45:24.771Z"
     }
   },
   "topServices": [],
